@@ -1,17 +1,18 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import React, { useState, useRef, useEffect } from "react";
 import { categories, homeSubLinks } from "./header/headerData";
 import SidebarDrawer from "./header/SidebarDrawer";
 import CartDropdown from "./header/CartDropdown";
 
 export default function MainHeader() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All Categories");
-  const [categoryOpen, setCategoryOpen] = useState(false);
+
   const [homeOpen, setHomeOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryOpen, setCategoryOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("All Categories");
 
   const categoryRef = useRef<HTMLDivElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
