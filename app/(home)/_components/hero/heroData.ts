@@ -335,9 +335,7 @@ export const departmentCategories: DepartmentCategory[] = [
           title: "Accessories",
           links: [
             { label: "Home v1", href: "/" },
-            { label: "Home v2", href: "/home-v2" },
-            { label: "Home v3", href: "/home-v3" },
-            { label: "Home v4", href: "/home-v4" },
+         
           ],
         },
       ],

@@ -11,21 +11,14 @@ export const categories = [
 ];
 
 export const homeSubLinks = [
-  { label: "Home v1", href: "/" },
-  { label: "Home v2", href: "/home-v2" },
-  { label: "Home v3", href: "/home-v3" },
-  { label: "Home v4", href: "/home-v4" },
+ 
 ];
 
 export const sidebarSections = [
   {
     title: "Home & Static Pages",
     links: [
-      { label: "Home v1", href: "/" },
-      { label: "Home v2", href: "/home-v2" },
-      { label: "Home v3", href: "/home-v3" },
-      { label: "Home v4", href: "/home-v4" },
-      { label: "Home v7", href: "/" },
+     
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
       { label: "FAQ", href: "/faqs" },
