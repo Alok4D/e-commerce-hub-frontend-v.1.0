@@ -29,7 +29,7 @@ export default function ShopTopBanner({
         {topCategoryCards.map((card) => (
           <div
             key={card.title}
-            className="group flex items-center gap-5 border border-[#ebebeb] bg-white p-5 transition-shadow duration-300 hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
+            className="group flex items-center gap-5 rounded-[8px] border border-[#ebebeb] bg-white p-5 transition-shadow duration-300 hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
           >
             <div className="h-[110px] w-[110px] shrink-0 overflow-hidden">
               <img
@@ -50,7 +50,7 @@ export default function ShopTopBanner({
                 </button>
               </h2>
 
-              <ul className="mb-2.5 space-y-1 text-[12.5px] text-[#636363]">
+              <ul className="mb-3 space-y-1 text-[12.5px] text-[#636363]">
                 {card.links.map((sub) => (
                   <li key={sub}>
                     <button
@@ -67,9 +67,23 @@ export default function ShopTopBanner({
               <button
                 type="button"
                 onClick={() => onSelectCategory(card.title)}
-                className="cursor-pointer text-[12px] font-medium text-black underline transition-colors hover:text-[#F03333]"
+                className="group/btn inline-flex h-[28px] cursor-pointer items-center rounded-full border border-[#ebebeb] bg-white pl-[12px] pr-[5px] text-[12px] font-medium text-black transition-all duration-200 hover:border-[#F03333] hover:bg-[#F03333] hover:text-white"
               >
-                View more
+                <span>View more</span>
+                <span className="ml-[8px] flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#F03333] text-white transition-all duration-200 group-hover/btn:bg-white group-hover/btn:text-[#F03333]">
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </span>
               </button>
             </div>
           </div>

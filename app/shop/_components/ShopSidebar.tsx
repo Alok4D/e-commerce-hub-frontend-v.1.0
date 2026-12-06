@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import {
   shopCategories,
@@ -37,25 +37,25 @@ export default function ShopSidebar({
   const featuredProducts = shopProducts.slice(0, 3);
 
   return (
-    <aside className="w-full shrink-0 space-y-8 font-poppins text-[13px] text-[#636363] lg:w-[270px]">
-      {/* Categories Widget */}
-      <div className="border border-[#ebebeb] bg-white p-5">
-        <h3 className="mb-4 border-b border-[#ebebeb] pb-2.5 text-[16px] font-medium text-black">
+    <aside className="w-full shrink-0 space-y-8 font-poppins text-[13px] text-[#636363] lg:w-[328px]">
+      {/* Categories Widget (exact 328x41 header, 14px uppercase #000000, padding 10px 20px) */}
+      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Categories
         </h3>
-        <ul className="space-y-2.5">
+        <ul className="divide-y divide-[#ebebeb]">
           <li>
             <button
               type="button"
               onClick={() => onSelectCategory("All")}
-              className={`flex w-full cursor-pointer items-center justify-between text-left transition-colors hover:text-[#F03333] ${
+              className={`flex w-full cursor-pointer items-center justify-between px-[20px] py-[11px] text-left transition-colors hover:text-[#F03333] ${
                 selectedCategory === "All"
                   ? "font-medium text-[#F03333]"
                   : "text-[#636363]"
               }`}
             >
               <span>All Categories</span>
-              <span>({shopProducts.length})</span>
+              <span className="text-[#999999]">({shopProducts.length})</span>
             </button>
           </li>
           {shopCategories.map((cat) => {
@@ -63,7 +63,7 @@ export default function ShopSidebar({
             const isSelected = selectedCategory === cat.name;
             return (
               <li key={cat.name}>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between px-[20px] py-[11px]">
                   <button
                     type="button"
                     onClick={() => onSelectCategory(cat.name)}
@@ -80,7 +80,7 @@ export default function ShopSidebar({
                       setExpandedCat(isExpanded ? null : cat.name)
                     }
                     aria-label={`Toggle ${cat.name}`}
-                    className="cursor-pointer p-1 text-[#999999] hover:text-black"
+                    className="cursor-pointer p-1 text-[#636363] hover:text-black"
                   >
                     <ChevronDown
                       className={`h-3.5 w-3.5 transition-transform duration-200 ${
@@ -91,15 +91,16 @@ export default function ShopSidebar({
                 </div>
 
                 {isExpanded && (
-                  <ul className="mt-2 space-y-1.5 pl-3.5 text-[12.5px]">
+                  <ul className="space-y-2 border-t border-[#ebebeb] px-[20px] py-[12px] text-[13px]">
                     {cat.children.map((child) => (
                       <li key={child}>
                         <button
                           type="button"
                           onClick={() => onSelectCategory(cat.name)}
-                          className="cursor-pointer text-[#7c7c7c] transition-colors hover:text-[#F03333]"
+                          className="flex cursor-pointer items-center gap-2 text-[#868686] transition-colors hover:text-[#F03333]"
                         >
-                          {child}
+                          <span className="text-[10px]">▸</span>
+                          <span>{child} (0)</span>
                         </button>
                       </li>
                     ))}
@@ -112,10 +113,11 @@ export default function ShopSidebar({
       </div>
 
       {/* Price Filter */}
-      <div className="border border-[#ebebeb] bg-white p-5">
-        <h3 className="mb-4 border-b border-[#ebebeb] pb-2.5 text-[16px] font-medium text-black">
+      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Price
         </h3>
+        <div className="p-[20px]">
         <input
           type="range"
           min={50}
@@ -137,14 +139,15 @@ export default function ShopSidebar({
             Reset
           </button>
         </div>
+        </div>
       </div>
 
       {/* Color Swatches */}
-      <div className="border border-[#ebebeb] bg-white p-5">
-        <h3 className="mb-4 border-b border-[#ebebeb] pb-2.5 text-[16px] font-medium text-black">
+      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Color
         </h3>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2.5 p-[20px]">
           {shopColors.map((c) => {
             const isActive = selectedColor === c.name;
             return (
@@ -167,11 +170,11 @@ export default function ShopSidebar({
       </div>
 
       {/* Brand Filter */}
-      <div className="border border-[#ebebeb] bg-white p-5">
-        <h3 className="mb-4 border-b border-[#ebebeb] pb-2.5 text-[16px] font-medium text-black">
+      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Brands
         </h3>
-        <ul className="space-y-2">
+        <ul className="space-y-2 p-[20px]">
           <li>
             <button
               type="button"
@@ -204,11 +207,11 @@ export default function ShopSidebar({
       </div>
 
       {/* Feature Products */}
-      <div className="border border-[#ebebeb] bg-white p-5">
-        <h3 className="mb-4 border-b border-[#ebebeb] pb-2.5 text-[16px] font-medium text-black">
+      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Feature Product
         </h3>
-        <ul className="space-y-4">
+        <ul className="space-y-4 p-[20px]">
           {featuredProducts.map((p) => (
             <li key={p.id} className="flex items-center gap-3">
               <img
