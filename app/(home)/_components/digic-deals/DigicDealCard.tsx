@@ -53,9 +53,9 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
               aria-label="Add to cart"
               className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 7h12l1 13H5L6 7Z" />
-                <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="6" width="16" height="15" rx="1.5" />
+                <path d="M9 10a3 3 0 0 0 6 0" />
               </svg>
             </Link>
             <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
@@ -70,7 +70,7 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
               aria-label="Wishlist"
               className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
               </svg>
             </Link>
@@ -86,11 +86,12 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
               aria-label="Compare"
               className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17 2l3 3-3 3" />
-                <path d="M3 11v-1a5 5 0 0 1 5-5h12" />
-                <path d="M7 22l-3-3 3-3" />
-                <path d="M21 13v1a5 5 0 0 1-5 5H4" />
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 3h5v5" />
+                <path d="M4 20 21 3" />
+                <path d="M21 16v5h-5" />
+                <path d="m15 15 6 6" />
+                <path d="M4 4l5 5" />
               </svg>
             </Link>
             <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
@@ -105,7 +106,7 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
               aria-label="Quick View"
               className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
@@ -144,7 +145,7 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
           {/* Category */}
           <Link
             href="/shop"
-            className="mb-1 text-[13px] font-normal text-[#636363] transition-colors hover:text-[#222222]"
+            className="mb-1 text-[13px] font-normal text-[#636363] transition-colors hover:text-[#F03333]"
           >
             {product.category}
           </Link>
