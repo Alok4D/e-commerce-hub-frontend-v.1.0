@@ -1,0 +1,154 @@
+import Link from "next/link";
+import { DigicDealProduct } from "./digicDealsData";
+
+interface DigicDealCardProps {
+  product: DigicDealProduct;
+}
+
+export default function DigicDealCard({ product }: DigicDealCardProps) {
+  return (
+    <div className="group relative flex h-full flex-col border border-[#e9e9e9]/50 bg-white transition-shadow duration-300 hover:shadow-[0_4px_20px_rgba(0,0,0,0.12)]">
+      {/* Badges */}
+      {product.discountBadge && (
+        <span className="absolute left-3 top-3 z-10 inline-flex h-[18px] min-w-[40px] items-center justify-center rounded-full bg-[#FF0404] px-[5px] text-[11px] font-medium leading-[18px] text-white">
+          {product.discountBadge}
+        </span>
+      )}
+      {product.isHot && (
+        <span className="absolute right-3 top-3 z-10 inline-flex h-[18px] min-w-[40px] items-center justify-center rounded-full bg-[#ff9900] px-[5px] text-[11px] font-medium leading-[18px] text-white">
+          Hot
+        </span>
+      )}
+
+      {/* Product Image with Exact Digic 263x263 Square Aspect & Slide Hover */}
+      <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden p-[5px]">
+        <Link
+          href={product.href}
+          className="relative block h-full w-full overflow-hidden"
+        >
+          <img
+            src={product.frontImage}
+            alt={product.title}
+            className="h-full w-full object-contain transition-all duration-500 ease-in-out group-hover:translate-x-full group-hover:opacity-0"
+          />
+          <img
+            src={product.backImage}
+            alt={product.title}
+            className="absolute inset-0 h-full w-full -translate-x-6 object-contain opacity-0 transition-all duration-500 ease-in-out group-hover:translate-x-0 group-hover:opacity-100"
+          />
+        </Link>
+
+        {/* Out of Stock Badge */}
+        {product.outOfStock && (
+          <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-[#333e48]/85 px-2.5 py-0.5 text-[11px] font-medium text-white transition-opacity duration-200 group-hover:opacity-0">
+            Out Of Stock
+          </span>
+        )}
+
+        {/* Exact .product-button Slide-Up White Bar */}
+        <div className="invisible absolute bottom-0 left-0 z-20 flex w-full translate-y-full justify-center gap-2.5 bg-white px-[15px] py-[6px] opacity-0 transition-all duration-300 ease-in-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+          <Link
+            href={product.href}
+            title="Add to cart"
+            aria-label="Add to cart"
+            className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+          </Link>
+          <Link
+            href="/wishlist"
+            title="Add to wishlist"
+            aria-label="Add to wishlist"
+            className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+          </Link>
+          <Link
+            href="/compare"
+            title="Compare"
+            aria-label="Compare"
+            className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M17 2l3 3-3 3" />
+              <path d="M3 11v-1a5 5 0 0 1 5-5h12" />
+              <path d="M7 22l-3-3 3-3" />
+              <path d="M21 13v1a5 5 0 0 1-5 5H4" />
+            </svg>
+          </Link>
+          <Link
+            href={product.href}
+            title="Quick View"
+            aria-label="Quick View"
+            className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </Link>
+        </div>
+      </div>
+
+      {/* Product Content (matches .content-product2 .products-content: 13px Poppins #636363, padding 20px, min-height 150px) */}
+      <div className="flex min-h-[150px] flex-1 flex-col p-[20px] text-[13px] text-[#636363]">
+        {/* Rating */}
+        <div className="mb-1.5 flex items-center gap-1.5">
+          <div className="flex items-center text-[#ffb800]">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <svg
+                key={star}
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill={star <= Math.round(product.rating) ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            ))}
+          </div>
+          <span className="text-[12px] text-[#636363]">({product.reviews})</span>
+        </div>
+
+        {/* Category */}
+        <Link
+          href="/shop"
+          className="mb-1 text-[13px] font-normal text-[#636363] transition-colors hover:text-[#222222]"
+        >
+          {product.category}
+        </Link>
+
+        {/* Title */}
+        <h3 className="mb-1.5 text-[14px] font-normal leading-[1.35] text-[#0066cc]">
+          <Link href={product.href} className="hover:underline">
+            {product.title}
+          </Link>
+        </h3>
+
+        {/* Price */}
+        <div className="mt-auto flex items-center gap-2 pt-1 text-[15px]">
+          {product.originalPrice ? (
+            <>
+              <del className="text-[13px] font-normal text-[#636363]">
+                {product.originalPrice}
+              </del>
+              <span className="font-normal text-[#FF0404]">
+                {product.price}
+              </span>
+            </>
+          ) : (
+            <span className="font-normal text-black">{product.price}</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

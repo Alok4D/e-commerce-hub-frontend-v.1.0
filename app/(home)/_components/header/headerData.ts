@@ -10,7 +10,7 @@ export const categories = [
   "Accessories",
 ];
 
-export const homeSubLinks = [
+export const homeSubLinks: { label: string; href: string }[] = [
  
 ];
 
