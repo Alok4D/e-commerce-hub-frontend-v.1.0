@@ -164,6 +164,31 @@
   animation: electroZoomIn 0.65s ease both;
 }
 
+@keyframes digicCategoryWobble {
+  16.65% {
+    transform: rotate(15deg);
+  }
+  33.33% {
+    transform: rotate(-13deg);
+  }
+  49.95% {
+    transform: rotate(10deg);
+  }
+  66.6% {
+    transform: rotate(-8deg);
+  }
+  83.25% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.group\/img:hover .digic-cat-img {
+  animation: digicCategoryWobble 2s ease-in-out 1;
+}
+
 button, a{
   cursor: pointer;
 }

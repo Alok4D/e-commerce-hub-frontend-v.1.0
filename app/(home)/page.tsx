@@ -1,6 +1,7 @@
 import TopHeader from "./_components/TopHeader";
 import MainHeader from "./_components/MainHeader";
 import HeroSection from "./_components/HeroSection";
+import DigicCategoriesSection from "./_components/DigicCategoriesSection";
 import DealsOfTheDay from "./_components/DealsOfTheDay";
 import DigicDealsSection from "./_components/DigicDealsSection";
 import FullPromoBanner from "./_components/sections/FullPromoBanner";
@@ -18,6 +19,7 @@ export default function Page() {
       <TopHeader />
       <MainHeader />
       <HeroSection />
+      <DigicCategoriesSection />
       {/* <DealsOfTheDay /> */}
       <DigicDealsSection />
       <FullPromoBanner />
