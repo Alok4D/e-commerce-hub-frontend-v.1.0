@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { DigicDealProduct } from "./digicDealsData";
@@ -16,6 +17,11 @@ export default function QuickViewModal({
 }: QuickViewModalProps) {
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     setActiveImgIndex(0);
@@ -31,11 +37,11 @@ export default function QuickViewModal({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [product, onClose]);
 
-  if (!product) return null;
+  if (!product || !mounted) return null;
 
   const images = [product.frontImage, product.backImage];
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 font-poppins"
       onClick={onClose}
@@ -228,6 +234,7 @@ export default function QuickViewModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
