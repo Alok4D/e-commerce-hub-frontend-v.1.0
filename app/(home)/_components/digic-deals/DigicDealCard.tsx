@@ -20,8 +20,8 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
         </span>
       )}
 
-      {/* Product Image with Exact Digic 263x263 Square Aspect & Slide Hover */}
-      <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden p-[5px]">
+      {/* Product Image with Exact Digic Slide-Out / Slide-In Hover Swap */}
+      <div className="relative flex aspect-square w-full items-center justify-center p-[5px]">
         <Link
           href={product.href}
           className="relative block h-full w-full overflow-hidden"
@@ -45,54 +45,76 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
           </span>
         )}
 
-        {/* Exact .product-button Slide-Up White Bar */}
-        <div className="invisible absolute bottom-0 left-0 z-20 flex w-full translate-y-full justify-center gap-2.5 bg-white px-[15px] py-[6px] opacity-0 transition-all duration-300 ease-in-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-          <Link
-            href={product.href}
-            title="Add to cart"
-            aria-label="Add to cart"
-            className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
-          </Link>
-          <Link
-            href="/wishlist"
-            title="Add to wishlist"
-            aria-label="Add to wishlist"
-            className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-            </svg>
-          </Link>
-          <Link
-            href="/compare"
-            title="Compare"
-            aria-label="Compare"
-            className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 2l3 3-3 3" />
-              <path d="M3 11v-1a5 5 0 0 1 5-5h12" />
-              <path d="M7 22l-3-3 3-3" />
-              <path d="M21 13v1a5 5 0 0 1-5 5H4" />
-            </svg>
-          </Link>
-          <Link
-            href={product.href}
-            title="Quick View"
-            aria-label="Quick View"
-            className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-          </Link>
+        {/* Exact .product-button Slide-Up White Bar with Black Tooltips */}
+        <div className="invisible absolute bottom-0 left-0 z-20 flex w-full translate-y-4 justify-center gap-2.5 bg-white px-[15px] py-[6px] opacity-0 transition-all duration-300 ease-in-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+          <div className="group/btn relative">
+            <Link
+              href={product.href}
+              aria-label="Add to cart"
+              className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 7h12l1 13H5L6 7Z" />
+                <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+              </svg>
+            </Link>
+            <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
+              Add to cart
+              <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-black" />
+            </span>
+          </div>
+
+          <div className="group/btn relative">
+            <Link
+              href="/wishlist"
+              aria-label="Wishlist"
+              className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+            </Link>
+            <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
+              Wishlist
+              <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-black" />
+            </span>
+          </div>
+
+          <div className="group/btn relative">
+            <Link
+              href="/compare"
+              aria-label="Compare"
+              className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 2l3 3-3 3" />
+                <path d="M3 11v-1a5 5 0 0 1 5-5h12" />
+                <path d="M7 22l-3-3 3-3" />
+                <path d="M21 13v1a5 5 0 0 1-5 5H4" />
+              </svg>
+            </Link>
+            <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
+              Compare
+              <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-black" />
+            </span>
+          </div>
+
+          <div className="group/btn relative">
+            <Link
+              href={product.href}
+              aria-label="Quick View"
+              className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </Link>
+            <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
+              Quick View
+              <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-black" />
+            </span>
+          </div>
         </div>
       </div>
 
