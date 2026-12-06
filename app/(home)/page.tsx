@@ -27,9 +27,9 @@ export default function Page() {
       <DigicDualBanners />
       <DigicSuperValueBanner />
       <FullPromoBanner />
-      <PopularCategories />
+      {/* <PopularCategories /> */}
       <MidPromoBanners />
-      <CategoryProductShowcase
+      {/* <CategoryProductShowcase
         title="Headphones"
         tabs={["Top 20", "Accessories", "All in One", "Audio Speakers"]}
         bannerImage="/images/sections/side-banner-1.jpg"
@@ -40,7 +40,7 @@ export default function Page() {
         tabs={["Top 20", "Smartphones", "Tablets", "Accessories"]}
         bannerImage="/images/sections/side-banner-2.jpg"
         bannerAlt="Smartphones and tablets promo"
-      />
+      /> */}
       <RecommendationSection />
       <BottomPromoBanners />
       <BrandCarousel />
