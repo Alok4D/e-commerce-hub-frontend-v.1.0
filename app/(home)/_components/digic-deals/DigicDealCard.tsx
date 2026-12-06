@@ -3,21 +3,39 @@ import { DigicDealProduct } from "./digicDealsData";
 
 interface DigicDealCardProps {
   product: DigicDealProduct;
+  variant?: "deals" | "showcase";
 }
 
-export default function DigicDealCard({ product }: DigicDealCardProps) {
+export default function DigicDealCard({
+  product,
+  variant = "deals",
+}: DigicDealCardProps) {
+  const isShowcase = variant === "showcase";
+
   return (
-    <div className="group relative flex h-full flex-col border border-[#e9e9e9]/50 bg-white transition-shadow duration-300 hover:shadow-[0_4px_20px_rgba(0,0,0,0.12)]">
+    <div
+      className={`group relative flex h-full flex-col bg-white transition-shadow duration-300 ${
+        isShowcase
+          ? "border-r border-[#ebebeb]"
+          : "border border-[#e9e9e9]/50 hover:shadow-[0_4px_20px_rgba(0,0,0,0.12)]"
+      }`}
+    >
       {/* Badges */}
       {product.discountBadge && (
         <span className="absolute left-3 top-3 z-10 inline-flex h-[18px] min-w-[40px] items-center justify-center rounded-full bg-[#FF0404] px-[5px] text-[11px] font-medium leading-[18px] text-white">
           {product.discountBadge}
         </span>
       )}
-      {product.isHot && (
-        <span className="absolute right-3 top-3 z-10 inline-flex h-[18px] min-w-[40px] items-center justify-center rounded-full bg-[#ff9900] px-[5px] text-[11px] font-medium leading-[18px] text-white">
-          Hot
+      {product.outOfStock ? (
+        <span className="absolute right-3 top-3 z-10 inline-flex h-[18px] items-center justify-center rounded-full bg-[#b3b3b3] px-2 text-[11px] font-medium leading-[18px] text-white">
+          Out Of Stock
         </span>
+      ) : (
+        product.isHot && (
+          <span className="absolute right-3 top-3 z-10 inline-flex h-[18px] min-w-[40px] items-center justify-center rounded-full bg-[#ff9900] px-[5px] text-[11px] font-medium leading-[18px] text-white">
+            Hot
+          </span>
+        )
       )}
 
       {/* Product Image with Exact Digic Slide-Out / Slide-In Hover Swap */}
@@ -38,12 +56,7 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
           />
         </Link>
 
-        {/* Out of Stock Badge */}
-        {product.outOfStock && (
-          <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-[#333e48]/85 px-2.5 py-0.5 text-[11px] font-medium text-white transition-opacity duration-200 group-hover:opacity-0">
-            Out Of Stock
-          </span>
-        )}
+        {/* Out of Stock Badge removed from bottom (now top-right) */}
 
         {/* Exact .product-button Slide-Up White Bar with Black Tooltips */}
         <div className="invisible absolute bottom-0 left-0 z-20 flex w-full translate-y-4 justify-center gap-2.5 bg-white px-[15px] py-[6px] opacity-0 transition-all duration-300 ease-in-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
@@ -124,14 +137,24 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
         <div className="flex flex-col">
           {/* Rating */}
           <div className="mb-1 flex items-center gap-1.5">
-            <div className="flex items-center text-[#ffb800]">
+            <div
+              className={`flex items-center ${
+                product.rating > 0 ? "text-[#ffb800]" : "text-[#d4d4d4]"
+              }`}
+            >
               {[1, 2, 3, 4, 5].map((star) => (
                 <svg
                   key={star}
                   width="12"
                   height="12"
                   viewBox="0 0 24 24"
-                  fill={star <= Math.round(product.rating) ? "currentColor" : "none"}
+                  fill={
+                    product.rating > 0 && star <= Math.round(product.rating)
+                      ? "currentColor"
+                      : product.rating === 0
+                        ? "currentColor"
+                        : "none"
+                  }
                   stroke="currentColor"
                   strokeWidth="1.5"
                 >

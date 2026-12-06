@@ -6,6 +6,8 @@ import DealsOfTheDay from "./_components/DealsOfTheDay";
 import DigicDealsSection from "./_components/DigicDealsSection";
 import DigicDualBanners from "./_components/DigicDualBanners";
 import DigicSuperValueBanner from "./_components/DigicSuperValueBanner";
+import DigicCategoryShowcase from "./_components/DigicCategoryShowcase";
+import { laptopProducts, mobileProducts } from "./_components/digic-deals/digicDealsData";
 import FullPromoBanner from "./_components/sections/FullPromoBanner";
 import PopularCategories from "./_components/sections/PopularCategories";
 import MidPromoBanners from "./_components/sections/MidPromoBanners";
@@ -26,6 +28,22 @@ export default function Page() {
       <DigicDealsSection />
       <DigicDualBanners />
       <DigicSuperValueBanner />
+      <DigicCategoryShowcase
+        title="Laptops & Computers"
+        bannerTitle="MacBook Air 2020"
+        bannerSubtitle="Small chip. Giant leap."
+        bannerImage="/images/digic-banners/macbook-air.jpg"
+        tabs={["Asus", "Dell", "Acer", "HP", "Lenovo", "MSI"]}
+        products={laptopProducts}
+      />
+      <DigicCategoryShowcase
+        title="Mobile & Tablet"
+        bannerTitle="SMARTPHONE X11"
+        bannerSubtitle="Innovation & Performance"
+        bannerImage="/images/digic-banners/smartphone-x11.jpg"
+        tabs={["Apple", "Samsung", "Xiaomi", "Realme", "Nokia"]}
+        products={mobileProducts}
+      />
       <FullPromoBanner />
       {/* <PopularCategories /> */}
       <MidPromoBanners />
