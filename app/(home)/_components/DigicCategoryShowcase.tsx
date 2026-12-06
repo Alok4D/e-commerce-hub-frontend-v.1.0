@@ -112,8 +112,8 @@ export default function DigicCategoryShowcase({
 
         {/* Left Banner (295px) + Right 4-Column Product Carousel aligned at top & bottom */}
         <div className="flex flex-col gap-[15px] lg:flex-row lg:items-stretch">
-          {/* Left Vertical Banner (.bwp-widget-banner.layout-4) */}
-          <div className="group relative w-full shrink-0 overflow-hidden bg-[#f5f5f5] lg:w-[270px] xl:w-[295px]">
+          {/* Left Vertical Banner (.bwp-widget-banner.layout-4: 264x387) */}
+          <div className="group relative w-full shrink-0 overflow-hidden bg-[#f5f5f5] lg:w-[264px]">
             <Link href={bannerHref} className="block h-full">
               <img
                 src={bannerImage}
@@ -131,10 +131,10 @@ export default function DigicCategoryShowcase({
               </div>
               <Link
                 href={bannerHref}
-                className="group/btn pointer-events-auto inline-flex h-[28px] items-center rounded-[15px] bg-white pl-[12px] pr-[6px] text-[12px] font-medium text-black transition-all duration-200 hover:bg-[#F03333] hover:text-white"
+                className="group/btn pointer-events-auto inline-flex h-[28px] items-center rounded-[15px] bg-white px-[10px] text-[12px] font-medium text-black transition-all duration-200 hover:bg-[#F03333] hover:text-white"
               >
                 <span>Shop now</span>
-                <span className="ml-[8px] flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#F03333] text-white transition-all duration-200 group-hover/btn:bg-white group-hover/btn:text-[#F03333]">
+                <span className="ml-[5px] flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#F03333] text-white transition-all duration-200 group-hover/btn:bg-white group-hover/btn:text-[#F03333]">
                   <svg
                     width="10"
                     height="10"
