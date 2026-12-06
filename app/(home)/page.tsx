@@ -18,7 +18,7 @@ export default function Page() {
       <TopHeader />
       <MainHeader />
       <HeroSection />
-      <DealsOfTheDay />
+      {/* <DealsOfTheDay /> */}
       <DigicDealsSection />
       <FullPromoBanner />
       <PopularCategories />
