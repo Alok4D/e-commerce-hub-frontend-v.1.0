@@ -5,6 +5,7 @@ import DigicCategoriesSection from "./_components/DigicCategoriesSection";
 import DealsOfTheDay from "./_components/DealsOfTheDay";
 import DigicDealsSection from "./_components/DigicDealsSection";
 import DigicDualBanners from "./_components/DigicDualBanners";
+import DigicSuperValueBanner from "./_components/DigicSuperValueBanner";
 import FullPromoBanner from "./_components/sections/FullPromoBanner";
 import PopularCategories from "./_components/sections/PopularCategories";
 import MidPromoBanners from "./_components/sections/MidPromoBanners";
@@ -24,6 +25,7 @@ export default function Page() {
       {/* <DealsOfTheDay /> */}
       <DigicDealsSection />
       <DigicDualBanners />
+      <DigicSuperValueBanner />
       <FullPromoBanner />
       <PopularCategories />
       <MidPromoBanners />
