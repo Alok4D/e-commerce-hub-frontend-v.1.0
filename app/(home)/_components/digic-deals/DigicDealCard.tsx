@@ -1,5 +1,9 @@
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
 import { DigicDealProduct } from "./digicDealsData";
+import QuickViewModal from "./QuickViewModal";
 
 interface DigicDealCardProps {
   product: DigicDealProduct;
@@ -10,6 +14,7 @@ export default function DigicDealCard({
   product,
   variant = "deals",
 }: DigicDealCardProps) {
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
   const isShowcase = variant === "showcase";
 
   return (
@@ -114,16 +119,17 @@ export default function DigicDealCard({
           </div>
 
           <div className="group/btn relative">
-            <Link
-              href={product.href}
+            <button
+              type="button"
+              onClick={() => setQuickViewOpen(true)}
               aria-label="Quick View"
-              className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+              className="flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
-            </Link>
+            </button>
             <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
               Quick View
               <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-black" />
@@ -197,6 +203,11 @@ export default function DigicDealCard({
           </div>
         </div>
       </div>
+
+      <QuickViewModal
+        product={quickViewOpen ? product : null}
+        onClose={() => setQuickViewOpen(false)}
+      />
     </div>
   );
 }

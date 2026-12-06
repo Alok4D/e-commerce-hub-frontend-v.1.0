@@ -59,9 +59,9 @@ export default function Page() {
         bannerImage="/images/sections/side-banner-2.jpg"
         bannerAlt="Smartphones and tablets promo"
       /> */}
-      <RecommendationSection />
+      {/* <RecommendationSection /> */}
       <BottomPromoBanners />
-      <BrandCarousel />
+      {/* <BrandCarousel /> */}
       <Footer />
     </div>
   );
