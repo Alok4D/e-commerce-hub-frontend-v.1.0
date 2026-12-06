@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { digicDealsProducts } from "./digic-deals/digicDealsData";
 import DigicDealCard from "./digic-deals/DigicDealCard";
 
@@ -112,40 +113,18 @@ export default function DigicDealsSection() {
               type="button"
               onClick={handlePrev}
               aria-label="Previous deals"
-              className="invisible absolute left-[-35px] top-[calc(50%-16px)] z-20 hidden cursor-pointer p-1 text-white opacity-0 transition-all duration-300 ease-in-out hover:text-[#F03333] group-hover/carousel:visible group-hover/carousel:opacity-100 lg:block"
+              className="invisible absolute left-[-54px] top-[calc(50%-24px)] z-20 hidden cursor-pointer p-1 text-white opacity-0 transition-all duration-300 ease-in-out hover:text-[#F03333] group-hover/carousel:visible group-hover/carousel:opacity-100 lg:block"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m15 18-6-6 6-6" />
-              </svg>
+              <ChevronLeft strokeWidth={0.75} className="h-12 w-12" />
             </button>
 
             <button
               type="button"
               onClick={handleNext}
               aria-label="Next deals"
-              className="invisible absolute right-[-35px] top-[calc(50%-16px)] z-20 hidden cursor-pointer p-1 text-white opacity-0 transition-all duration-300 ease-in-out hover:text-[#F03333] group-hover/carousel:visible group-hover/carousel:opacity-100 lg:block"
+              className="invisible absolute right-[-46px] top-[calc(50%-24px)] z-20 hidden cursor-pointer p-1 text-white opacity-0 transition-all duration-300 ease-in-out hover:text-[#F03333] group-hover/carousel:visible group-hover/carousel:opacity-100 lg:block"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m9 18 6-6-6-6" />
-              </svg>
+              <ChevronRight strokeWidth={0.75} className="h-12 w-12" />
             </button>
           </div>
         </div>
