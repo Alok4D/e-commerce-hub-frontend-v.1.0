@@ -96,57 +96,59 @@ export default function DigicDealCard({ product }: DigicDealCardProps) {
         </div>
       </div>
 
-      {/* Product Content (matches .content-product2 .products-content: 13px Poppins #636363, padding 20px, min-height 150px) */}
-      <div className="flex min-h-[150px] flex-1 flex-col p-[20px] text-[13px] text-[#636363]">
-        {/* Rating */}
-        <div className="mb-1.5 flex items-center gap-1.5">
-          <div className="flex items-center text-[#ffb800]">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <svg
-                key={star}
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill={star <= Math.round(product.rating) ? "currentColor" : "none"}
-                stroke="currentColor"
-                strokeWidth="1.5"
-              >
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-            ))}
+      {/* Product Content (.products-content: 263x150, padding 20px) */}
+      <div className="min-h-[150px] p-[20px] text-[13px] text-[#636363]">
+        <div className="flex flex-col">
+          {/* Rating */}
+          <div className="mb-1 flex items-center gap-1.5">
+            <div className="flex items-center text-[#ffb800]">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <svg
+                  key={star}
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill={star <= Math.round(product.rating) ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              ))}
+            </div>
+            <span className="text-[12px] text-[#636363]">({product.reviews})</span>
           </div>
-          <span className="text-[12px] text-[#636363]">({product.reviews})</span>
-        </div>
 
-        {/* Category */}
-        <Link
-          href="/shop"
-          className="mb-1 text-[13px] font-normal text-[#636363] transition-colors hover:text-[#222222]"
-        >
-          {product.category}
-        </Link>
-
-        {/* Title */}
-        <h3 className="mb-1.5 text-[14px] font-normal leading-[1.35] text-[#0066cc]">
-          <Link href={product.href} className="hover:underline">
-            {product.title}
+          {/* Category */}
+          <Link
+            href="/shop"
+            className="mb-1 text-[13px] font-normal text-[#636363] transition-colors hover:text-[#222222]"
+          >
+            {product.category}
           </Link>
-        </h3>
 
-        {/* Price */}
-        <div className="mt-auto flex items-center gap-2 pt-1 text-[15px]">
-          {product.originalPrice ? (
-            <>
-              <del className="text-[13px] font-normal text-[#636363]">
-                {product.originalPrice}
-              </del>
-              <span className="font-normal text-[#FF0404]">
-                {product.price}
-              </span>
-            </>
-          ) : (
-            <span className="font-normal text-black">{product.price}</span>
-          )}
+          {/* Title */}
+          <h3 className="mb-1 text-[14px] font-normal leading-[1.35] text-[#0066cc]">
+            <Link href={product.href} className="hover:underline">
+              {product.title}
+            </Link>
+          </h3>
+
+          {/* Price */}
+          <div className="flex items-center gap-2 pt-0.5 text-[15px]">
+            {product.originalPrice ? (
+              <>
+                <del className="text-[13px] font-normal text-[#636363]">
+                  {product.originalPrice}
+                </del>
+                <span className="font-normal text-[#FF0404]">
+                  {product.price}
+                </span>
+              </>
+            ) : (
+              <span className="font-normal text-black">{product.price}</span>
+            )}
+          </div>
         </div>
       </div>
     </div>
