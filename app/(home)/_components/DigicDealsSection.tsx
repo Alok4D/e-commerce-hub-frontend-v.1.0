@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { digicDealsProducts } from "./digic-deals/digicDealsData";
 import DigicDealCard from "./digic-deals/DigicDealCard";
 
 export default function DigicDealsSection() {
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [slidesToShow, setSlidesToShow] = useState(4);
   const [secondsLeft, setSecondsLeft] = useState(0);
