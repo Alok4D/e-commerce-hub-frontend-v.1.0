@@ -9,9 +9,11 @@ import {
 } from "@/app/(home)/_components/digic-deals/digicDealsData";
 
 export default function WishlistClient() {
+
   const [items, setItems] = useState<DigicDealProduct[]>(
     digicDealsProducts.slice(0, 3)
   );
+  
   const [addedId, setAddedId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
