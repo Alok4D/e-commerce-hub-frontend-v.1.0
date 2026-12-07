@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Heart, Shuffle } from "lucide-react";
 import { ProductDetailData } from "./productLookup";
+import WishlistModal from "@/app/(home)/_components/digic-deals/WishlistModal";
 
 interface ProductSummaryProps {
   product: ProductDetailData;
@@ -12,6 +13,7 @@ interface ProductSummaryProps {
 export default function ProductSummary({ product }: ProductSummaryProps) {
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
@@ -187,13 +189,14 @@ export default function ProductSummary({ product }: ProductSummaryProps) {
 
       {/* Wishlist & Compare */}
       <div className="mt-4 flex flex-wrap items-center gap-6 border-b border-[#ebebeb] pb-5">
-        <Link
-          href="/wishlist"
-          className="inline-flex items-center gap-2 text-[13px] text-black transition-colors hover:text-[#F03333]"
+        <button
+          type="button"
+          onClick={() => setWishlistOpen(true)}
+          className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-black transition-colors hover:text-[#F03333]"
         >
           <Heart className="h-4 w-4" />
           <span>Browse wishlist</span>
-        </Link>
+        </button>
 
         <Link
           href="/compare"
@@ -203,6 +206,12 @@ export default function ProductSummary({ product }: ProductSummaryProps) {
           <span>Compare</span>
         </Link>
       </div>
+
+      <WishlistModal
+        open={wishlistOpen}
+        initialProduct={product}
+        onClose={() => setWishlistOpen(false)}
+      />
 
       {/* Product Meta */}
       <div className="mt-5 space-y-1.5 text-[13px]">
