@@ -37,32 +37,29 @@ export default function ShopSidebar({
   onChangeMaxPrice,
   onResetFilters,
 }: ShopSidebarProps) {
-  const [expandedCat, setExpandedCat] = useState<string | null>("Accessories");
+  const [expandedCat, setExpandedCat] = useState<string | null>(null);
 
   const featuredProducts = shopProducts.slice(0, 3);
 
   return (
     <aside className="w-full shrink-0 space-y-8 font-poppins text-[13px] text-[#636363] lg:w-[328px]">
-      {/* Categories Widget */}
+      {/* Categories Widget (all 9 categories, collapsed by default with smooth accordion) */}
       <div className="rounded-[4px] border border-[#ebebeb] bg-white">
-        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
-          Categories
-        </h3>
-        <ul className="divide-y divide-[#ebebeb]">
-          <li>
+        <div className="flex items-center justify-between border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px]">
+          <h3 className="text-[14px] font-medium uppercase text-black">
+            Categories
+          </h3>
+          {selectedCategory !== "All" && (
             <button
               type="button"
               onClick={() => onSelectCategory("All")}
-              className={`flex w-full cursor-pointer items-center justify-between px-[20px] py-[11px] text-left transition-colors hover:text-[#F03333] ${
-                selectedCategory === "All"
-                  ? "font-medium text-[#F03333]"
-                  : "text-[#636363]"
-              }`}
+              className="cursor-pointer text-[11px] font-medium text-[#F03333] hover:underline"
             >
-              <span>All Categories</span>
-              <span className="text-[#999999]">({shopProducts.length})</span>
+              Clear
             </button>
-          </li>
+          )}
+        </div>
+        <ul className="divide-y divide-[#ebebeb]">
           {shopCategories.map((cat) => {
             const isExpanded = expandedCat === cat.name;
             const isSelected = selectedCategory === cat.name;
@@ -71,7 +68,9 @@ export default function ShopSidebar({
                 <div className="flex items-center justify-between px-[20px] py-[11px]">
                   <button
                     type="button"
-                    onClick={() => onSelectCategory(cat.name)}
+                    onClick={() =>
+                      onSelectCategory(isSelected ? "All" : cat.name)
+                    }
                     className={`cursor-pointer text-left transition-colors hover:text-[#F03333] ${
                       isSelected ? "font-medium text-[#F03333]" : "text-[#636363]"
                     }`}
@@ -85,32 +84,40 @@ export default function ShopSidebar({
                       setExpandedCat(isExpanded ? null : cat.name)
                     }
                     aria-label={`Toggle ${cat.name}`}
-                    className="cursor-pointer p-1 text-[#636363] hover:text-black"
+                    className="cursor-pointer p-1 text-[#636363] transition-colors hover:text-black"
                   >
                     <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      className={`h-3.5 w-3.5 transition-transform duration-300 ${
                         isExpanded ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                 </div>
 
-                {isExpanded && (
-                  <ul className="space-y-2 border-t border-[#ebebeb] px-[20px] py-[12px] text-[13px]">
-                    {cat.children.map((child) => (
-                      <li key={child}>
-                        <button
-                          type="button"
-                          onClick={() => onSelectCategory(cat.name)}
-                          className="flex cursor-pointer items-center gap-2 text-[#868686] transition-colors hover:text-[#F03333]"
-                        >
-                          <span className="text-[10px]">▸</span>
-                          <span>{child} (0)</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <div
+                  className={`grid transition-all duration-300 ease-in-out ${
+                    isExpanded
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <ul className="space-y-2 border-t border-[#ebebeb] px-[20px] py-[12px] text-[13px]">
+                      {cat.children.map((child) => (
+                        <li key={child}>
+                          <button
+                            type="button"
+                            onClick={() => onSelectCategory(cat.name)}
+                            className="flex cursor-pointer items-center gap-2 text-[#868686] transition-colors hover:text-[#F03333]"
+                          >
+                            <span className="text-[10px]">▸</span>
+                            <span>{child} (0)</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </li>
             );
           })}

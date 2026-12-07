@@ -84,6 +84,11 @@ export const shopCategories: ShopCategoryGroup[] = [
     count: 1,
     children: ["Portable Speakers", "Bluetooth Speakers"],
   },
+  {
+    name: "Television",
+    count: 0,
+    children: ["OLED TV", "Smart TV", "4K Ultra HD"],
+  },
 ];
 
 export const shopBrands = [
