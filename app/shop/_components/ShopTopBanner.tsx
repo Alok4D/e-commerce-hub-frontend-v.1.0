@@ -69,33 +69,30 @@ export default function ShopTopBanner({
 
                   <div className="min-w-0 flex-1">
                     <h2 className="mb-2 text-[16px] font-medium text-black">
-                      <button
-                        type="button"
-                        onClick={() => onSelectCategory(card.title)}
-                        className="cursor-pointer text-left transition-colors hover:text-[#F03333]"
+                      <Link
+                        href={`/category/${card.slug}`}
+                        className="transition-colors hover:text-[#F03333]"
                       >
                         {card.title}
-                      </button>
+                      </Link>
                     </h2>
 
                     <ul className="mb-3 space-y-1 text-[12.5px] text-[#636363]">
                       {card.links.map((sub) => (
                         <li key={sub}>
-                          <button
-                            type="button"
-                            onClick={() => onSelectCategory(card.title)}
-                            className="cursor-pointer transition-colors hover:text-[#F03333]"
+                          <Link
+                            href={`/category/${card.slug}`}
+                            className="transition-colors hover:text-[#F03333]"
                           >
                             {sub}
-                          </button>
+                          </Link>
                         </li>
                       ))}
                     </ul>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectCategory(card.title)}
-                      className="group/btn inline-flex h-[28px] cursor-pointer items-center rounded-full border border-[#ebebeb] bg-white pl-[12px] pr-[5px] text-[12px] font-medium text-black transition-all duration-200 hover:border-[#F03333] hover:bg-[#F03333] hover:text-white"
+                    <Link
+                      href={`/category/${card.slug}`}
+                      className="group/btn inline-flex h-[28px] items-center rounded-full border border-[#ebebeb] bg-white pl-[12px] pr-[5px] text-[12px] font-medium text-black transition-all duration-200 hover:border-[#F03333] hover:bg-[#F03333] hover:text-white"
                     >
                       <span>View more</span>
                       <span className="ml-[8px] flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#F03333] text-white transition-all duration-200 group-hover/btn:bg-white group-hover/btn:text-[#F03333]">
@@ -112,7 +109,7 @@ export default function ShopTopBanner({
                           <path d="m9 18 6-6-6-6" />
                         </svg>
                       </span>
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </div>

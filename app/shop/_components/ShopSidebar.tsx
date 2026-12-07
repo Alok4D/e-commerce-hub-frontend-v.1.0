@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import {
   shopCategories,
@@ -66,18 +67,15 @@ export default function ShopSidebar({
             return (
               <li key={cat.name}>
                 <div className="flex items-center justify-between px-[20px] py-[11px]">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSelectCategory(isSelected ? "All" : cat.name)
-                    }
-                    className={`cursor-pointer text-left transition-colors hover:text-[#F03333] ${
+                  <Link
+                    href={`/category/${cat.slug}`}
+                    className={`transition-colors hover:text-[#F03333] ${
                       isSelected ? "font-medium text-[#F03333]" : "text-[#636363]"
                     }`}
                   >
                     {cat.name}{" "}
                     <span className="text-[#999999]">({cat.count})</span>
-                  </button>
+                  </Link>
                   <button
                     type="button"
                     onClick={() =>
@@ -105,14 +103,13 @@ export default function ShopSidebar({
                     <ul className="space-y-2 border-t border-[#ebebeb] px-[20px] py-[12px] text-[13px]">
                       {cat.children.map((child) => (
                         <li key={child}>
-                          <button
-                            type="button"
-                            onClick={() => onSelectCategory(cat.name)}
-                            className="flex cursor-pointer items-center gap-2 text-[#868686] transition-colors hover:text-[#F03333]"
+                          <Link
+                            href={`/category/${cat.slug}`}
+                            className="flex items-center gap-2 text-[#868686] transition-colors hover:text-[#F03333]"
                           >
                             <span className="text-[10px]">▸</span>
                             <span>{child} (0)</span>
-                          </button>
+                          </Link>
                         </li>
                       ))}
                     </ul>

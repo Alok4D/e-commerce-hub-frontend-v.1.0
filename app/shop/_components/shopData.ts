@@ -14,6 +14,7 @@ export interface ShopProduct extends DigicDealProduct {
 
 export interface ShopCategoryGroup {
   name: string;
+  slug: string;
   count: number;
   children: string[];
 }
@@ -21,6 +22,7 @@ export interface ShopCategoryGroup {
 export const shopCategories: ShopCategoryGroup[] = [
   {
     name: "Accessories",
+    slug: "accessories",
     count: 8,
     children: [
       "Car Electronics",
@@ -31,6 +33,7 @@ export const shopCategories: ShopCategoryGroup[] = [
   },
   {
     name: "Audio & Video",
+    slug: "audio-video",
     count: 10,
     children: [
       "Displayport Cable",
@@ -41,11 +44,13 @@ export const shopCategories: ShopCategoryGroup[] = [
   },
   {
     name: "Computer & Laptop",
+    slug: "computer-laptop",
     count: 5,
     children: ["Desktop PC", "Graphic Card", "Laptop", "PC Gaming"],
   },
   {
     name: "Digital Cameras",
+    slug: "cameras",
     count: 0,
     children: [
       "Film Photography",
@@ -56,6 +61,7 @@ export const shopCategories: ShopCategoryGroup[] = [
   },
   {
     name: "Game & Video",
+    slug: "game-video",
     count: 4,
     children: [
       "Nintendo Switch",
@@ -66,6 +72,7 @@ export const shopCategories: ShopCategoryGroup[] = [
   },
   {
     name: "Headphone",
+    slug: "headphones",
     count: 0,
     children: [
       "On-Ear Headphones",
@@ -76,16 +83,19 @@ export const shopCategories: ShopCategoryGroup[] = [
   },
   {
     name: "Mobile & Tablet",
+    slug: "mobile-tablet",
     count: 5,
     children: ["Smartphones", "Tablets", "Cases & Covers"],
   },
   {
     name: "Speakers",
+    slug: "speakers",
     count: 1,
     children: ["Portable Speakers", "Bluetooth Speakers"],
   },
   {
     name: "Television",
+    slug: "televisions",
     count: 0,
     children: ["OLED TV", "Smart TV", "4K Ultra HD"],
   },
@@ -118,11 +128,13 @@ export const shopRatings = [
 export const topCategoryCards = [
   {
     title: "Accessories",
+    slug: "accessories",
     image: "/images/shop/cat-accessories.jpg",
     links: ["Car Electronics", "Garden Tools", "Office Electronics", "Watch"],
   },
   {
     title: "Audio & Video",
+    slug: "audio-video",
     image: "/images/shop/cat-audio.jpg",
     links: [
       "Displayport Cable",
@@ -133,11 +145,13 @@ export const topCategoryCards = [
   },
   {
     title: "Computer & Laptop",
+    slug: "computer-laptop",
     image: "/images/shop/cat-laptop.jpg",
     links: ["Desktop PC", "Graphic Card", "Laptop", "PC Gaming"],
   },
   {
     title: "Digital Cameras",
+    slug: "cameras",
     image: "/images/digic-categories/cate-7.jpg",
     links: [
       "Film Photography",
@@ -148,6 +162,7 @@ export const topCategoryCards = [
   },
   {
     title: "Game & Video",
+    slug: "game-video",
     image: "/images/hero/promo-1.png",
     links: [
       "Nintendo Switch",
@@ -158,6 +173,7 @@ export const topCategoryCards = [
   },
   {
     title: "Headphone",
+    slug: "headphones",
     image: "/images/digic-categories/cate-5.jpg",
     links: [
       "On-Ear Headphones",
