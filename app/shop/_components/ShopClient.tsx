@@ -4,15 +4,21 @@ import React, { useState, useMemo } from "react";
 import { shopProducts } from "./shopData";
 import ShopTopBanner from "./ShopTopBanner";
 import ShopSidebar from "./ShopSidebar";
+import ShopCarouselRow from "./ShopCarouselRow";
 import ShopToolbar, { ViewMode, SortOption } from "./ShopToolbar";
 import ShopListCard from "./ShopListCard";
 import DigicDealCard from "@/app/(home)/_components/digic-deals/DigicDealCard";
+import {
+  laptopProducts,
+  mobileProducts,
+} from "@/app/(home)/_components/digic-deals/digicDealsData";
 
 export default function ShopClient() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedBrand, setSelectedBrand] = useState("All");
   const [selectedColor, setSelectedColor] = useState("");
-  const [maxPrice, setMaxPrice] = useState(400);
+  const [selectedRating, setSelectedRating] = useState<number | null>(null);
+  const [maxPrice, setMaxPrice] = useState(350);
   const [viewMode, setViewMode] = useState<ViewMode>("grid-4");
   const [sortBy, setSortBy] = useState<SortOption>("default");
   const [perPage, setPerPage] = useState(12);
@@ -25,6 +31,12 @@ export default function ShopClient() {
         return false;
       }
       if (selectedBrand !== "All" && p.brand !== selectedBrand) {
+        return false;
+      }
+      if (selectedColor && p.color !== selectedColor) {
+        return false;
+      }
+      if (selectedRating !== null && Math.floor(p.rating) < selectedRating) {
         return false;
       }
       if (p.numericPrice > maxPrice) {
@@ -44,7 +56,7 @@ export default function ShopClient() {
       sorted.sort((a, b) => b.numericPrice - a.numericPrice);
     }
     return sorted;
-  }, [selectedCategory, selectedBrand, maxPrice, sortBy]);
+  }, [selectedCategory, selectedBrand, selectedColor, selectedRating, maxPrice, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / perPage));
   const safePage = Math.min(currentPage, totalPages);
@@ -57,7 +69,8 @@ export default function ShopClient() {
     setSelectedCategory("All");
     setSelectedBrand("All");
     setSelectedColor("");
-    setMaxPrice(400);
+    setSelectedRating(null);
+    setMaxPrice(350);
     setSortBy("default");
     setCurrentPage(1);
   };
@@ -87,7 +100,15 @@ export default function ShopClient() {
                 setCurrentPage(1);
               }}
               selectedColor={selectedColor}
-              onSelectColor={setSelectedColor}
+              onSelectColor={(c) => {
+                setSelectedColor(c);
+                setCurrentPage(1);
+              }}
+              selectedRating={selectedRating}
+              onSelectRating={(r) => {
+                setSelectedRating(r);
+                setCurrentPage(1);
+              }}
               maxPrice={maxPrice}
               onChangeMaxPrice={(price) => {
                 setMaxPrice(price);
@@ -131,7 +152,15 @@ export default function ShopClient() {
                     setMobileFiltersOpen(false);
                   }}
                   selectedColor={selectedColor}
-                  onSelectColor={setSelectedColor}
+                  onSelectColor={(c) => {
+                    setSelectedColor(c);
+                    setCurrentPage(1);
+                  }}
+                  selectedRating={selectedRating}
+                  onSelectRating={(r) => {
+                    setSelectedRating(r);
+                    setCurrentPage(1);
+                  }}
                   maxPrice={maxPrice}
                   onChangeMaxPrice={(price) => {
                     setMaxPrice(price);
@@ -145,6 +174,13 @@ export default function ShopClient() {
 
           {/* Main Product Area */}
           <div className="min-w-0 flex-1">
+            {/* Best Seller Items & Featured Items Carousels */}
+            <ShopCarouselRow
+              title="Best Seller Items"
+              products={laptopProducts}
+            />
+            <ShopCarouselRow title="Featured Items" products={mobileProducts} />
+
             <ShopToolbar
               totalResults={filteredProducts.length}
               showingCount={paginatedProducts.length}

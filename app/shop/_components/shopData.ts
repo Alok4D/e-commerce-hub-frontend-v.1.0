@@ -8,6 +8,7 @@ import {
 export interface ShopProduct extends DigicDealProduct {
   numericPrice: number;
   brand: string;
+  color: string;
   popularity: number;
 }
 
@@ -44,32 +45,69 @@ export const shopCategories: ShopCategoryGroup[] = [
     children: ["Desktop PC", "Graphic Card", "Laptop", "PC Gaming"],
   },
   {
+    name: "Digital Cameras",
+    count: 0,
+    children: [
+      "Film Photography",
+      "Lighting & Studio",
+      "Simulated Cameras",
+      "Video Surveillance",
+    ],
+  },
+  {
     name: "Game & Video",
     count: 4,
-    children: ["Consoles", "Controllers", "Headsets"],
+    children: [
+      "Nintendo Switch",
+      "PlayStation 5",
+      "PlayStation Vita",
+      "Xbox 360",
+    ],
+  },
+  {
+    name: "Headphone",
+    count: 0,
+    children: [
+      "On-Ear Headphones",
+      "Sports & Exercise",
+      "Volume Control",
+      "Water-Resistant",
+    ],
   },
   {
     name: "Mobile & Tablet",
-    count: 6,
+    count: 5,
     children: ["Smartphones", "Tablets", "Cases & Covers"],
+  },
+  {
+    name: "Speakers",
+    count: 1,
+    children: ["Portable Speakers", "Bluetooth Speakers"],
   },
 ];
 
 export const shopBrands = [
-  "Apple",
-  "Samsung",
-  "Xiaomi",
-  "Asus",
-  "Dell",
-  "Sony",
+  { name: "Dell", count: 6 },
+  { name: "Iphone", count: 5 },
+  { name: "Nokia", count: 3 },
+  { name: "Realme", count: 5 },
+  { name: "Samsung", count: 6 },
+  { name: "Xiaomi", count: 7 },
 ];
 
 export const shopColors = [
-  { name: "Black", hex: "#111111" },
-  { name: "Red", hex: "#F03333" },
-  { name: "Blue", hex: "#2563eb" },
-  { name: "Silver", hex: "#d1d5db" },
-  { name: "Gold", hex: "#d4a359" },
+  { name: "Green", hex: "#52b745" },
+  { name: "Orange", hex: "#dd9933" },
+  { name: "Pink", hex: "#f45a8d" },
+  { name: "Red", hex: "#dd3333" },
+];
+
+export const shopRatings = [
+  { stars: 5, count: 6 },
+  { stars: 4, count: 1 },
+  { stars: 3, count: 0 },
+  { stars: 2, count: 0 },
+  { stars: 1, count: 0 },
 ];
 
 export const topCategoryCards = [
@@ -81,16 +119,52 @@ export const topCategoryCards = [
   {
     title: "Audio & Video",
     image: "/images/shop/cat-audio.jpg",
-    links: ["Displayport Cable", "Displayport to Vga", "iPod Touch", "Speaker Box"],
+    links: [
+      "Displayport Cable",
+      "Displayport to Vga",
+      "iPod Touch",
+      "Speaker Box",
+    ],
   },
   {
     title: "Computer & Laptop",
     image: "/images/shop/cat-laptop.jpg",
     links: ["Desktop PC", "Graphic Card", "Laptop", "PC Gaming"],
   },
+  {
+    title: "Digital Cameras",
+    image: "/images/digic-categories/cate-7.jpg",
+    links: [
+      "Film Photography",
+      "Lighting & Studio",
+      "Simulated Cameras",
+      "Video Surveillance",
+    ],
+  },
+  {
+    title: "Game & Video",
+    image: "/images/hero/promo-1.png",
+    links: [
+      "Nintendo Switch",
+      "PlayStation 5",
+      "PlayStation Vita",
+      "Xbox 360",
+    ],
+  },
+  {
+    title: "Headphone",
+    image: "/images/digic-categories/cate-5.jpg",
+    links: [
+      "On-Ear Headphones",
+      "Sports & Exercise",
+      "Volume Control",
+      "Water-Resistant",
+    ],
+  },
 ];
 
-const brandCycle = ["Apple", "Samsung", "Xiaomi", "Asus", "Dell", "Sony"];
+const brandCycle = ["Dell", "Iphone", "Nokia", "Realme", "Samsung", "Xiaomi"];
+const colorCycle = ["Green", "Orange", "Pink", "Red"];
 
 function parseNumericPrice(price: string): number {
   const match = price.match(/\$([\d,.]+)/);
@@ -107,5 +181,6 @@ export const shopProducts: ShopProduct[] = combinedRaw.map((item, idx) => ({
   ...item,
   numericPrice: parseNumericPrice(item.price),
   brand: brandCycle[idx % brandCycle.length],
+  color: colorCycle[idx % colorCycle.length],
   popularity: 100 - idx * 4,
 }));

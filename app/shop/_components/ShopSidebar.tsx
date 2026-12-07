@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import {
   shopCategories,
   shopBrands,
   shopColors,
+  shopRatings,
   shopProducts,
 } from "./shopData";
 
@@ -16,6 +17,8 @@ interface ShopSidebarProps {
   onSelectBrand: (brand: string) => void;
   selectedColor: string;
   onSelectColor: (color: string) => void;
+  selectedRating: number | null;
+  onSelectRating: (rating: number | null) => void;
   maxPrice: number;
   onChangeMaxPrice: (price: number) => void;
   onResetFilters: () => void;
@@ -28,6 +31,8 @@ export default function ShopSidebar({
   onSelectBrand,
   selectedColor,
   onSelectColor,
+  selectedRating,
+  onSelectRating,
   maxPrice,
   onChangeMaxPrice,
   onResetFilters,
@@ -38,7 +43,7 @@ export default function ShopSidebar({
 
   return (
     <aside className="w-full shrink-0 space-y-8 font-poppins text-[13px] text-[#636363] lg:w-[328px]">
-      {/* Categories Widget (exact 328x41 header, 14px uppercase #000000, padding 10px 20px) */}
+      {/* Categories Widget */}
       <div className="rounded-[4px] border border-[#ebebeb] bg-white">
         <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Categories
@@ -112,33 +117,33 @@ export default function ShopSidebar({
         </ul>
       </div>
 
-      {/* Price Filter */}
+      {/* Price Filter ($30 - $350) */}
       <div className="rounded-[4px] border border-[#ebebeb] bg-white">
         <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Price
         </h3>
         <div className="p-[20px]">
-        <input
-          type="range"
-          min={50}
-          max={400}
-          step={10}
-          value={maxPrice}
-          onChange={(e) => onChangeMaxPrice(Number(e.target.value))}
-          className="w-full cursor-pointer accent-[#F03333]"
-        />
-        <div className="mt-2.5 flex items-center justify-between text-[13px]">
-          <span>
-            Range: <strong className="text-black">$50 — ${maxPrice}</strong>
-          </span>
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="cursor-pointer text-[12px] font-medium text-[#F03333] hover:underline"
-          >
-            Reset
-          </button>
-        </div>
+          <input
+            type="range"
+            min={30}
+            max={350}
+            step={10}
+            value={maxPrice}
+            onChange={(e) => onChangeMaxPrice(Number(e.target.value))}
+            className="w-full cursor-pointer accent-[#F03333]"
+          />
+          <div className="mt-2.5 flex items-center justify-between text-[13px]">
+            <span>
+              Range : <strong className="text-black">$30 - ${maxPrice}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="cursor-pointer text-[12px] font-medium text-[#F03333] hover:underline"
+            >
+              Reset
+            </button>
+          </div>
         </div>
       </div>
 
@@ -147,23 +152,26 @@ export default function ShopSidebar({
         <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Color
         </h3>
-        <div className="flex flex-wrap gap-2.5 p-[20px]">
+        <div className="flex flex-wrap gap-3 p-[20px]">
           {shopColors.map((c) => {
             const isActive = selectedColor === c.name;
             return (
-              <button
-                key={c.name}
-                type="button"
-                title={c.name}
-                onClick={() => onSelectColor(isActive ? "" : c.name)}
-                className={`h-7 w-7 cursor-pointer rounded-full border transition-transform hover:scale-110 ${
-                  isActive
-                    ? "ring-2 ring-[#F03333] ring-offset-2"
-                    : "border-[#dcdcdc]"
-                }`}
-                style={{ backgroundColor: c.hex }}
-                aria-label={`Filter by ${c.name}`}
-              />
+              <div key={c.name} className="group/color relative">
+                <button
+                  type="button"
+                  onClick={() => onSelectColor(isActive ? "" : c.name)}
+                  className={`h-7 w-7 cursor-pointer rounded-full border transition-transform hover:scale-110 ${
+                    isActive
+                      ? "ring-2 ring-[#F03333] ring-offset-2"
+                      : "border-[#dcdcdc]"
+                  }`}
+                  style={{ backgroundColor: c.hex }}
+                  aria-label={`Filter by ${c.name}`}
+                />
+                <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2 py-0.5 text-[11px] text-white opacity-0 transition-opacity duration-150 group-hover/color:visible group-hover/color:opacity-100">
+                  {c.name}
+                </span>
+              </div>
             );
           })}
         </div>
@@ -174,7 +182,7 @@ export default function ShopSidebar({
         <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
           Brands
         </h3>
-        <ul className="space-y-2 p-[20px]">
+        <ul className="space-y-2.5 p-[20px]">
           <li>
             <button
               type="button"
@@ -188,21 +196,87 @@ export default function ShopSidebar({
               All Brands
             </button>
           </li>
-          {shopBrands.map((brand) => (
-            <li key={brand}>
-              <button
-                type="button"
-                onClick={() => onSelectBrand(brand)}
-                className={`cursor-pointer transition-colors hover:text-[#F03333] ${
-                  selectedBrand === brand
-                    ? "font-medium text-[#F03333]"
-                    : "text-[#636363]"
-                }`}
-              >
-                {brand}
-              </button>
-            </li>
-          ))}
+          {shopBrands.map((brand) => {
+            const isSelected = selectedBrand === brand.name;
+            return (
+              <li key={brand.name}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectBrand(isSelected ? "All" : brand.name)
+                  }
+                  className={`flex w-full cursor-pointer items-center justify-between text-left transition-colors hover:text-[#F03333] ${
+                    isSelected
+                      ? "font-medium text-[#F03333]"
+                      : "text-[#636363]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <span
+                      className={`flex h-3.5 w-3.5 items-center justify-center border ${
+                        isSelected
+                          ? "border-[#F03333] bg-[#F03333] text-white"
+                          : "border-[#cccccc] bg-white"
+                      }`}
+                    >
+                      {isSelected && <span className="text-[9px]">✓</span>}
+                    </span>
+                    <span>{brand.name}</span>
+                  </span>
+                  <span className="text-[#999999]">({brand.count})</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* Ratings Filter */}
+      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
+          Ratings
+        </h3>
+        <ul className="space-y-2.5 p-[20px]">
+          {shopRatings.map((r) => {
+            const isSelected = selectedRating === r.stars;
+            return (
+              <li key={r.stars}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectRating(isSelected ? null : r.stars)
+                  }
+                  className="flex w-full cursor-pointer items-center justify-between text-left transition-colors hover:text-[#F03333]"
+                >
+                  <span className="flex items-center gap-2">
+                    <span
+                      className={`flex h-3.5 w-3.5 items-center justify-center border ${
+                        isSelected
+                          ? "border-[#F03333] bg-[#F03333] text-white"
+                          : "border-[#cccccc] bg-white"
+                      }`}
+                    >
+                      {isSelected && <span className="text-[9px]">✓</span>}
+                    </span>
+                    <span className="flex items-center text-[#ffb800]">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <svg
+                          key={star}
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill={star <= r.stars ? "currentColor" : "#e5e5e5"}
+                        >
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg>
+                      ))}
+                    </span>
+                  </span>
+                  <span className="text-[#999999]">({r.count})</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
