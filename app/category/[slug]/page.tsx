@@ -17,7 +17,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     <div className="min-h-screen bg-white font-poppins text-[#636363]">
       <TopHeader />
       <MainHeader />
-      <CategoryBreadcrumb title={meta.title} description={meta.description} />
+      <CategoryBreadcrumb title={meta.title} />
       <CategoryClient initialCategory={meta.categoryFilter} />
       <Footer />
     </div>
