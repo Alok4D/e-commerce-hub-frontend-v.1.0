@@ -1,0 +1,254 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { Heart, Shuffle } from "lucide-react";
+import { ProductDetailData } from "./productLookup";
+
+interface ProductSummaryProps {
+  product: ProductDetailData;
+}
+
+export default function ProductSummary({ product }: ProductSummaryProps) {
+  const [quantity, setQuantity] = useState(1);
+  const [addedToCart, setAddedToCart] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+
+  useEffect(() => {
+    setSecondsLeft(2 * 86400 + 14 * 3600 + 35 * 60 + 20);
+    const interval = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const days = String(Math.floor(secondsLeft / 86400)).padStart(2, "0");
+  const hours = String(Math.floor((secondsLeft % 86400) / 3600)).padStart(2, "0");
+  const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
+  const secs = String(secondsLeft % 60).padStart(2, "0");
+
+  const handleAddToCart = () => {
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 2000);
+  };
+
+  return (
+    <div className="font-poppins text-[13px] text-[#636363]">
+      <h1 className="text-[26px] font-medium leading-[1.25] text-black sm:text-[30px]">
+        {product.title}
+      </h1>
+
+      {/* Brand + Rating */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-4">
+        <div>
+          <span className="text-[#636363]">Brand : </span>
+          <Link
+            href="/shop"
+            className="font-medium text-black transition-colors hover:text-[#F03333]"
+          >
+            {product.brand}
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <div
+            className={`flex items-center ${
+              product.rating > 0 ? "text-[#ffb800]" : "text-[#d4d4d4]"
+            }`}
+          >
+            {[1, 2, 3, 4, 5].map((star) => (
+              <svg
+                key={star}
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            ))}
+          </div>
+          <span>({product.reviews} customer review)</span>
+        </div>
+      </div>
+
+      {/* Price + Discount */}
+      <div className="mt-4 flex items-center gap-3 border-b border-[#ebebeb] pb-4">
+        {product.originalPrice ? (
+          <>
+            <del className="text-[18px] text-[#999999]">
+              {product.originalPrice}
+            </del>
+            <span className="text-[24px] font-medium text-[#FF0404]">
+              {product.price}
+            </span>
+          </>
+        ) : (
+          <span className="text-[24px] font-medium text-black">
+            {product.price}
+          </span>
+        )}
+        {product.discountBadge && (
+          <span className="rounded-full bg-[#FF0404] px-2.5 py-0.5 text-[11px] font-medium text-white">
+            {product.discountBadge}
+          </span>
+        )}
+      </div>
+
+      {/* Vendor */}
+      <div className="mt-4 text-[13px]">
+        <span className="text-[#636363]">Sold By : </span>
+        <Link
+          href="/shop"
+          className="font-medium text-[#0066cc] hover:underline"
+        >
+          {product.vendor}
+        </Link>
+      </div>
+
+      {/* Bullet Specs */}
+      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13px] text-[#636363]">
+        {product.specs.map((spec) => (
+          <li key={spec}>{spec}</li>
+        ))}
+      </ul>
+
+      {/* Countdown Box */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border border-[#ebebeb] bg-[#fafafa] px-5 py-3.5">
+        <div>
+          <h2 className="text-[14px] font-semibold uppercase text-[#F03333]">
+            HungRy Up !
+          </h2>
+          <p className="text-[12px] text-[#636363]">Offer end in :</p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {[
+            { val: days, label: "Days" },
+            { val: hours, label: "Hours" },
+            { val: mins, label: "Mins" },
+            { val: secs, label: "Secs" },
+          ].map((u) => (
+            <div key={u.label} className="text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e5e5e5] bg-white text-[14px] font-semibold tabular-nums text-black">
+                {u.val}
+              </div>
+              <span className="mt-1 block text-[10px] uppercase text-[#636363]">
+                {u.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Quantity + Add to cart + Buy Now */}
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="flex h-[46px] items-center border border-[#dcdcdc]">
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            aria-label="Decrease quantity"
+            className="flex h-full w-10 cursor-pointer items-center justify-center text-[16px] text-black hover:bg-[#f5f5f5]"
+          >
+            -
+          </button>
+          <span className="w-12 text-center text-[14px] font-medium text-black">
+            {quantity}
+          </span>
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => q + 1)}
+            aria-label="Increase quantity"
+            className="flex h-full w-10 cursor-pointer items-center justify-center text-[16px] text-black hover:bg-[#f5f5f5]"
+          >
+            +
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          className="flex h-[46px] flex-1 cursor-pointer items-center justify-center bg-black px-6 text-[13px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
+        >
+          {addedToCart
+            ? "Added to cart ✓"
+            : product.outOfStock
+              ? "Read more"
+              : "Add to cart"}
+        </button>
+
+        <Link
+          href="/checkout"
+          className="flex h-[46px] items-center justify-center bg-[#F03333] px-7 text-[13px] font-medium uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+        >
+          Buy Now
+        </Link>
+      </div>
+
+      {/* Wishlist & Compare */}
+      <div className="mt-4 flex flex-wrap items-center gap-6 border-b border-[#ebebeb] pb-5">
+        <Link
+          href="/wishlist"
+          className="inline-flex items-center gap-2 text-[13px] text-black transition-colors hover:text-[#F03333]"
+        >
+          <Heart className="h-4 w-4" />
+          <span>Browse wishlist</span>
+        </Link>
+
+        <Link
+          href="/compare"
+          className="inline-flex items-center gap-2 text-[13px] text-black transition-colors hover:text-[#F03333]"
+        >
+          <Shuffle className="h-4 w-4" />
+          <span>Compare</span>
+        </Link>
+      </div>
+
+      {/* Product Meta */}
+      <div className="mt-5 space-y-1.5 text-[13px]">
+        <div>
+          <span className="text-[#999999]">SKU: </span>
+          <span className="text-black">{product.sku}</span>
+        </div>
+        <div>
+          <span className="text-[#999999]">Category: </span>
+          <Link
+            href={`/category/${product.categorySlug}`}
+            className="text-black transition-colors hover:text-[#F03333]"
+          >
+            {product.category}
+          </Link>
+        </div>
+        <div>
+          <span className="text-[#999999]">Tags: </span>
+          <span className="text-black">{product.tags.join(", ")}</span>
+        </div>
+        <div>
+          <span className="text-[#999999]">Brand: </span>
+          <Link
+            href="/shop"
+            className="text-black transition-colors hover:text-[#F03333]"
+          >
+            {product.brand}
+          </Link>
+        </div>
+      </div>
+
+      {/* Share */}
+      <div className="mt-4 flex items-center gap-3">
+        <span className="text-[#999999]">Share :</span>
+        {["Facebook", "Twitter", "LinkedIn", "Pinterest"].map((platform) => (
+          <a
+            key={platform}
+            href={`https://${platform.toLowerCase()}.com`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded border border-[#ebebeb] px-2.5 py-1 text-[11px] text-[#636363] transition-colors hover:border-[#F03333] hover:text-[#F03333]"
+          >
+            {platform}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
