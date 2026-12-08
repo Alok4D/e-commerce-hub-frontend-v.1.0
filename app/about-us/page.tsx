@@ -2,8 +2,9 @@ import Link from "next/link";
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
 import Footer from "@/app/(home)/_components/Footer";
+import AboutUsPage from "./_components/AboutUsPage";
 
-export default function CheckoutPage() {
+export default function AboutPage() {
   return (
     <div className="min-h-screen bg-white font-poppins text-[#636363]">
       <TopHeader />
@@ -11,7 +12,7 @@ export default function CheckoutPage() {
 
       {/* Breadcrumb */}
       <div
-        className="mb-[35px] w-full bg-cover bg-center bg-no-repeat py-[30px]"
+        className="mb-[50px] w-full bg-cover bg-center bg-no-repeat py-[30px]"
         style={{ backgroundImage: "url('/images/shop/breadcrumb-bg.jpg')" }}
       >
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
@@ -20,12 +21,12 @@ export default function CheckoutPage() {
               Home
             </Link>
             <span className="text-[#999999]">&gt;</span>
-            <span className="text-[#F03333]"> About Us</span>
+            <span className="text-[#F03333]">About Us</span>
           </div>
         </div>
       </div>
 
-     
+      <AboutUsPage />
       <Footer />
     </div>
   );
