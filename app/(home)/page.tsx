@@ -31,7 +31,7 @@ export default function Page() {
       <DigicDealsSection />
      
       <DigicDualBanners />
-      <DigicSuperValueBanner />
+     
       <DigicCategoryShowcase
         title="Laptops & Computers"
         bannerTitle="MacBook Air 2020"
@@ -49,8 +49,10 @@ export default function Page() {
         products={mobileProducts}
       />
        <HotAccessoriesSection />
-      <FullPromoBanner />
+      <BottomPromoBanners />
       {/* <PopularCategories /> */}
+      <DigicSuperValueBanner />
+      <FullPromoBanner />
       <MidPromoBanners />
       {/* <CategoryProductShowcase
         title="Headphones"
@@ -65,7 +67,6 @@ export default function Page() {
         bannerAlt="Smartphones and tablets promo"
       /> */}
       {/* <RecommendationSection /> */}
-      <BottomPromoBanners />
       {/* <BrandCarousel /> */}
       <Footer />
     </div>
