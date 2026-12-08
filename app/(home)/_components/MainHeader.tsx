@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { categories } from "./header/headerData";
 import SidebarDrawer from "./header/SidebarDrawer";
 import CartDropdown from "./header/CartDropdown";
+import ElectronicMegaMenu from "./header/ElectronicMegaMenu";
 import { Menu, ChevronDown, ChevronRight, Truck } from "lucide-react";
 import { useCompare } from "@/app/compare/_components/CompareContext";
 
@@ -712,6 +713,9 @@ export default function MainHeader() {
                   </div>
                 </div>
               </div>
+
+              {/* ELECTRONIC 4-Column + 2 Promo Banners Mega Menu */}
+              <ElectronicMegaMenu />
 
               {/* BLOG Mega Menu */}
               <div className="group/nav relative">
