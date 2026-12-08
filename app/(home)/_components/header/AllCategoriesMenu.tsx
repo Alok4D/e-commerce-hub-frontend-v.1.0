@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Menu, ChevronDown, ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronDown, ChevronRight, ArrowRight } from "lucide-react";
 
 interface FlyoutColumn {
   title: string;
@@ -240,19 +240,27 @@ export default function AllCategoriesMenu() {
 
   return (
     <div className="group/dept relative z-30 shrink-0 font-poppins" ref={menuRef}>
-      {/* Trigger Button (z-20 sits above sliding dropdown so menu glides down smoothly from behind) */}
+      {/* Trigger Button with Exact Digic 22px/13px/29px Red 3-Bar Icon */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="relative z-20 flex h-[50px] w-[220px] cursor-pointer items-center justify-between bg-white pr-6 text-[14px] font-medium text-black transition-colors hover:text-[#F03333] sm:w-[245px] lg:w-[255px]"
+        className="relative z-20 flex h-[50px] w-[220px] cursor-pointer items-center bg-white pr-4 text-[14px] font-medium text-black transition-colors hover:text-[#F03333] sm:w-[245px] lg:w-[255px]"
       >
-        <span className="inline-flex items-center gap-3">
-          <Menu className="h-4 w-4 text-[#F03333]" />
-          <span>All Categories</span>
+        {/* Exact Digic .categories-vertical-menu .widget-title i (top: 22px, mid: 13px, bottom: 29px) */}
+        <span
+          aria-hidden="true"
+          className="relative mr-[22px] inline-flex h-[14px] w-[29px] shrink-0 flex-col justify-between"
+        >
+          <span className="block h-[2px] w-[22px] bg-[#f03333]" />
+          <span className="block h-[2px] w-[13px] bg-[#f03333]" />
+          <span className="block h-[2px] w-[29px] bg-[#f03333]" />
         </span>
+
+        <span>All Departments</span>
+
         <ChevronDown
-          className={`h-3.5 w-3.5 text-[#333333] transition-transform duration-300 ease-in-out group-hover/dept:rotate-180 ${
+          className={`ml-[6px] h-3.5 w-3.5 text-[#333333] transition-transform duration-300 ease-in-out group-hover/dept:rotate-180 ${
             open ? "rotate-180" : ""
           }`}
         />

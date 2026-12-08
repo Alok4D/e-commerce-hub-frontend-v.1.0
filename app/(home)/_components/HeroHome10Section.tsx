@@ -1,7 +1,7 @@
 "use client";
 
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
-import React, { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface HeroSlide {
@@ -18,7 +18,7 @@ interface HeroSlide {
   ctaText: string;
   cols: number;
   rows: number;
-  transitionType: "boxfade" | "edges" | "center";
+  variant: "rs620" | "rs623" | "rs624";
 }
 
 const HERO_SLIDES: HeroSlide[] = [
@@ -35,8 +35,8 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaBg: "#ffe401",
     ctaText: "#000000",
     cols: 7,
-    rows: 4,
-    transitionType: "boxfade",
+    rows: 7,
+    variant: "rs620",
   },
   {
     id: 2,
@@ -52,7 +52,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaText: "#ffffff",
     cols: 12,
     rows: 2,
-    transitionType: "edges",
+    variant: "rs623",
   },
   {
     id: 3,
@@ -68,53 +68,101 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaText: "#ffffff",
     cols: 3,
     rows: 3,
-    transitionType: "center",
+    variant: "rs624",
   },
 ];
 
-function buildTiles(cols: number, rows: number, type: HeroSlide["transitionType"]) {
+// Deterministic pseudo-random helper in [min, max] so SSR & hydration never mismatch
+function seededRange(seed: number, min: number, max: number): number {
+  const x = Math.sin(seed * 9301 + 49297) * 233280;
+  const frac = x - Math.floor(x);
+  return min + frac * (max - min);
+}
+
+interface TileSpec {
+  index: number;
+  col: number;
+  row: number;
+  delayMs: number;
+  tx: string;
+  ty: string;
+  tr: string;
+  tsx: string;
+  tsy: string;
+}
+
+function buildRevolutionTiles(slide: HeroSlide, seedOffset: number): TileSpec[] {
+  const { cols, rows, variant } = slide;
   const total = cols * rows;
   const centerCol = (cols - 1) / 2;
   const centerRow = (rows - 1) / 2;
 
+  // Shuffled indices for f:random (rs-620)
+  const randomOrder = Array.from({ length: total }, (_, i) => i).sort(
+    (a, b) =>
+      seededRange(a + seedOffset * 17, 0, 1) -
+      seededRange(b + seedOffset * 17, 0, 1),
+  );
+
   return Array.from({ length: total }, (_, index) => {
     const col = index % cols;
     const row = Math.floor(index / cols);
+    const s = index + 1 + seedOffset * 53;
 
-    let delayMs = 0;
-    if (type === "boxfade") {
-      // Deterministic pseudo-random mosaic stagger matching Digic Screenshot
-      delayMs = ((col * 137 + row * 211 + (col ^ row) * 73) % 520);
-    } else if (type === "edges") {
-      // Animate from outer columns inward
-      const distFromEdge = Math.min(col, cols - 1 - col);
-      delayMs = distFromEdge * 55 + row * 80;
-    } else {
-      // Animate from center outward
-      const dist = Math.abs(col - centerCol) + Math.abs(row - centerRow);
-      delayMs = Math.round(dist * 120);
+    if (variant === "rs620") {
+      // data-anim="d:10;f:random;" data-in="mo:35;o:0;x:ran(-100|100);y:ran(-100|100);r:ran(-100|100);sx:ran(0|2);sy:ran(0|2);e:power3.out;row:7;col:7;"
+      const orderPos = randomOrder.indexOf(index);
+      return {
+        index,
+        col,
+        row,
+        delayMs: orderPos * 10,
+        tx: `${Math.round(seededRange(s * 2, -100, 100))}px`,
+        ty: `${Math.round(seededRange(s * 3, -100, 100))}px`,
+        tr: `${Math.round(seededRange(s * 5, -90, 90))}deg`,
+        tsx: seededRange(s * 7, 0.25, 1.95).toFixed(2),
+        tsy: seededRange(s * 11, 0.25, 1.95).toFixed(2),
+      };
     }
 
-    const tileY = row === 0 ? "-22px" : "22px";
-    return { index, col, row, delayMs, tileY };
+    if (variant === "rs623") {
+      // data-anim="d:12;ms:800;f:edges;" data-in="mo:60;o:0;r:ran(-60|60);sx:4;sy:0;e:back.out;row:2;col:12;"
+      const distFromEdge = Math.min(col, cols - 1 - col) * 2 + row;
+      return {
+        index,
+        col,
+        row,
+        delayMs: distFromEdge * 28,
+        tx: "0px",
+        ty: "0px",
+        tr: `${Math.round(seededRange(s * 5, -55, 55))}deg`,
+        tsx: "4",
+        tsy: "0",
+      };
+    }
+
+    // rs624: data-anim="d:80;f:center;" data-filter="b:3;" data-in="o:0;x:cyc(-100%|0|100%);sx:cyc(1|0|1);sy:cyc(1|0|1);row:3;col:3;"
+    const ringDist = Math.abs(col - centerCol) + Math.abs(row - centerRow);
+    const cyc = index % 3;
+    return {
+      index,
+      col,
+      row,
+      delayMs: Math.round(ringDist * 85),
+      tx: cyc === 0 ? "-100%" : cyc === 2 ? "100%" : "0%",
+      ty: "0%",
+      tr: "0deg",
+      tsx: cyc === 1 ? "0" : "1",
+      tsy: cyc === 1 ? "0" : "1",
+    };
   });
 }
 
 export default function HeroHome10Section() {
-  
   const [activeIndex, setActiveIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-
-  const changeSlide = useCallback((nextIdx: number) => {
-    setActiveIndex((current) => {
-      if (current === nextIdx) return current;
-      setPrevIndex(current);
-      setTransitionKey((k) => k + 1);
-      return nextIdx;
-    });
-  }, []);
 
   const goToNext = useCallback(() => {
     setActiveIndex((current) => {
@@ -136,44 +184,50 @@ export default function HeroHome10Section() {
 
   useEffect(() => {
     if (isPaused) return;
-    const timer = setInterval(goToNext, 6500);
+    const timer = setInterval(goToNext, 8500);
     return () => clearInterval(timer);
   }, [isPaused, goToNext]);
 
   useEffect(() => {
     if (prevIndex === null) return;
-    const cleanup = setTimeout(() => setPrevIndex(null), 1300);
+    const cleanup = setTimeout(() => setPrevIndex(null), 1500);
     return () => clearTimeout(cleanup);
   }, [prevIndex, transitionKey]);
 
   const activeSlide = HERO_SLIDES[activeIndex];
   const previousSlide = prevIndex !== null ? HERO_SLIDES[prevIndex] : null;
-  const tiles = buildTiles(
-    activeSlide.cols,
-    activeSlide.rows,
-    activeSlide.transitionType,
+
+  const tiles = useMemo(
+    () => buildRevolutionTiles(activeSlide, transitionKey),
+    [activeSlide, transitionKey],
   );
+
+  const tileAnimClass =
+    activeSlide.variant === "rs620"
+      ? "animate-rs-tile-1"
+      : activeSlide.variant === "rs623"
+        ? "animate-rs-tile-2"
+        : "animate-rs-tile-3";
 
   return (
     <section
-      className="group relative w-full overflow-hidden bg-[#0f172a] font-poppins"
+      className="group relative w-full overflow-hidden bg-[#0b1020] font-poppins"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       aria-label="Hero Slider"
     >
       {/* Full-width responsive slider height matching Digic Home 10 (400px -> 500px -> 650px -> 762px) */}
       <div className="relative h-[400px] w-full sm:h-[500px] lg:h-[650px] xl:h-[762px]">
-        {/* Base Layer: If transitioning, hold previous slide underneath; otherwise show active slide */}
+        {/* Base Slide Image (pure vibrant colors, no dark gradient overlay) */}
         <div className="absolute inset-0 z-10 overflow-hidden">
           <img
             src={previousSlide ? previousSlide.image : activeSlide.image}
             alt={`${activeSlide.accentWord} ${activeSlide.titleLine1} ${activeSlide.titleLine2}`}
             className="h-full w-full object-cover object-center"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/30 via-black/10 to-transparent lg:from-black/10 lg:via-transparent" />
         </div>
 
-        {/* Active Slide Crisp Tile Grid Entrance Overlay (boxfade / edges / center) */}
+        {/* Revolution Slider 6 Masked Tile Grid Transition Overlay */}
         {previousSlide && (
           <div
             key={`tiles-${transitionKey}`}
@@ -185,79 +239,86 @@ export default function HeroHome10Section() {
             }}
           >
             {tiles.map((tile) => (
-              <div
-                key={tile.index}
-                className={`h-full w-full overflow-hidden ${
-                  activeSlide.transitionType === "edges"
-                    ? "animate-digic-hero-tile-edge"
-                    : "animate-digic-hero-tile-in"
-                }`}
-                style={
-                  {
-                    backgroundImage: `url('${activeSlide.image}')`,
-                    backgroundSize: `${activeSlide.cols * 100}% ${activeSlide.rows * 100}%`,
-                    backgroundPosition: `${
-                      activeSlide.cols > 1
-                        ? (tile.col / (activeSlide.cols - 1)) * 100
-                        : 50
-                    }% ${
-                      activeSlide.rows > 1
-                        ? (tile.row / (activeSlide.rows - 1)) * 100
-                        : 50
-                    }%`,
-                    animationDelay: `${tile.delayMs}ms`,
-                    "--tile-y": tile.tileY,
-                  } as React.CSSProperties
-                }
-              />
+              /* Outer Masked Tile Cell (overflow-hidden keeps sharp rectangular mosaic edges) */
+              <div key={tile.index} className="h-full w-full overflow-hidden">
+                {/* Inner Animated Background Slice */}
+                <div
+                  className={`h-full w-full ${tileAnimClass}`}
+                  style={
+                    {
+                      backgroundImage: `url('${activeSlide.image}')`,
+                      backgroundSize: `${activeSlide.cols * 100}% ${activeSlide.rows * 100}%`,
+                      backgroundPosition: `${
+                        activeSlide.cols > 1
+                          ? (tile.col / (activeSlide.cols - 1)) * 100
+                          : 50
+                      }% ${
+                        activeSlide.rows > 1
+                          ? (tile.row / (activeSlide.rows - 1)) * 100
+                          : 50
+                      }%`,
+                      animationDelay: `${tile.delayMs}ms`,
+                      "--tx": tile.tx,
+                      "--ty": tile.ty,
+                      "--tr": tile.tr,
+                      "--tsx": tile.tsx,
+                      "--tsy": tile.tsy,
+                    } as React.CSSProperties
+                  }
+                />
+              </div>
             ))}
           </div>
         )}
 
-        {/* Animated Foreground Layers */}
+        {/* Animated Foreground rs-layers */}
         <div className="relative z-20 mx-auto flex h-full max-w-[1440px] items-center px-4 sm:px-6 lg:px-8">
           <div
             key={`layers-${activeSlide.id}-${transitionKey}`}
-            className="max-w-[620px]"
+            className="max-w-[640px]"
           >
-            {/* Accent Big Word: Sale. / Hot. / Best. */}
+            {/* Layer 1: Counter-Masked Accent Word (Sale. / Hot. / Best.) */}
             <div className="overflow-hidden">
-              <div
-                className="animate-digic-hero-accent text-[76px] font-medium leading-[0.95] tracking-[-0.02em] sm:text-[105px] lg:text-[135px] xl:text-[150px]"
-                style={{ color: activeSlide.accentColor }}
-              >
-                {activeSlide.accentWord}
+              <div className="animate-rs-accent-mask overflow-hidden">
+                <div
+                  className="animate-rs-accent-inner text-[82px] font-medium leading-[1.05] tracking-[-0.02em] sm:text-[115px] lg:text-[140px] xl:text-[150px] xl:leading-[160px]"
+                  style={{ color: activeSlide.accentColor }}
+                >
+                  {activeSlide.accentWord}
+                </div>
               </div>
             </div>
 
-            {/* Main Heading: Appliances / Presidents' Day */}
+            {/* Layer 4: Masked Scale 2 -> 1 Heading (Appliances / Presidents' Day) */}
             <div className="overflow-hidden">
-              <h1 className="animate-digic-hero-title mt-1 text-[34px] font-medium leading-[1.12] text-white sm:text-[42px] lg:text-[50px] lg:leading-[60px]">
+              <h1 className="animate-rs-title text-[34px] font-medium leading-[1.15] text-white sm:text-[44px] lg:text-[50px] lg:leading-[60px]">
                 {activeSlide.titleLine1}
                 <br />
                 {activeSlide.titleLine2}
               </h1>
             </div>
 
-            {/* Subtitle */}
-            <div className="overflow-hidden">
-              <p className="animate-digic-hero-subtitle mt-3 hidden max-w-[540px] text-[15px] font-medium leading-[25px] text-white/95 md:block lg:text-[18px]">
-                {activeSlide.subtitle}
-              </p>
+            {/* Layer 5: Counter-Masked Subtitle */}
+            <div className="mt-3 hidden overflow-hidden md:block">
+              <div className="animate-rs-sub-mask overflow-hidden">
+                <p className="animate-rs-sub-inner max-w-[560px] text-[15px] font-medium leading-[25px] text-white lg:text-[18px]">
+                  {activeSlide.subtitle}
+                </p>
+              </div>
             </div>
 
-            {/* CTA Pill Button with White Circle Arrow */}
-            <div className="animate-digic-hero-btn mt-6 lg:mt-7">
+            {/* Layer 9: Exact Digic .btn-slider (35px height, 12px font, 20x20 white circle arrow) */}
+            <div className="animate-rs-btn mt-6 lg:mt-7">
               <Link
                 href={activeSlide.ctaHref}
-                className="inline-flex h-[40px] items-center gap-2.5 rounded-[30px] pl-5 pr-3 text-[12px] font-medium tracking-[0.02em] transition-all duration-300 hover:!bg-[#f03333] hover:!text-white"
+                className="inline-flex h-[35px] items-center rounded-[30px] pl-[16px] pr-[8px] text-[12px] font-medium leading-[34px] transition-all duration-300 hover:!bg-[#f03333] hover:!text-white"
                 style={{
                   backgroundColor: activeSlide.ctaBg,
                   color: activeSlide.ctaText,
                 }}
               >
                 <span>{activeSlide.ctaLabel}</span>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-black">
+                <span className="ml-[8px] flex h-[20px] w-[20px] items-center justify-center rounded-full bg-white text-black">
                   <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
                 </span>
               </Link>
@@ -265,7 +326,7 @@ export default function HeroHome10Section() {
           </div>
         </div>
 
-        {/* Circular Bordered Left / Right Navigation Arrows (exact 38x38 Digic style) */}
+        {/* Exact 38x38 Circular Bordered Left / Right Navigation Arrows */}
         <button
           type="button"
           onClick={goToPrev}
@@ -283,27 +344,6 @@ export default function HeroHome10Section() {
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
-
-        {/* Pagination Bullets */}
-        <div className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 sm:bottom-7">
-          {HERO_SLIDES.map((slide, idx) => {
-            const isCurrent = idx === activeIndex;
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => changeSlide(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                aria-current={isCurrent ? "true" : undefined}
-                className={`h-2.5 cursor-pointer rounded-full transition-all duration-300 ${
-                  isCurrent
-                    ? "w-8 bg-[#ffe401]"
-                    : "w-2.5 bg-white/55 hover:bg-white"
-                }`}
-              />
-            );
-          })}
-        </div>
       </div>
     </section>
   );
