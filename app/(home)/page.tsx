@@ -53,7 +53,7 @@ export default function Page() {
       {/* <PopularCategories /> */}
       <DigicSuperValueBanner />
       <FullPromoBanner />
-      <MidPromoBanners />
+      {/* <MidPromoBanners /> */}
       {/* <CategoryProductShowcase
         title="Headphones"
         tabs={["Top 20", "Accessories", "All in One", "Audio Speakers"]}
