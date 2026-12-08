@@ -5,17 +5,157 @@ import React, { useState, useRef, useEffect } from "react";
 import { categories, homeSubLinks } from "./header/headerData";
 import SidebarDrawer from "./header/SidebarDrawer";
 import CartDropdown from "./header/CartDropdown";
+import { Menu, ChevronDown, Truck } from "lucide-react";
+
+const DEPARTMENT_LINKS = [
+  { label: "Accessories", href: "/category/accessories" },
+  { label: "Audio & Video", href: "/category/audio-video" },
+  { label: "Computer & Laptop", href: "/category/computer-laptop" },
+  { label: "Digital Cameras", href: "/category/digital-cameras" },
+  { label: "Game & Video", href: "/category/game-video" },
+  { label: "Headphone", href: "/category/headphone" },
+  { label: "Mobile & Tablet", href: "/category/mobile-tablet" },
+  { label: "Speakers", href: "/category/speakers" },
+];
+
+const HOME_DROPDOWN_LINKS = [
+  { label: "Home 1", href: "/" },
+  { label: "Home 2", href: "/" },
+  { label: "Home 3", href: "/" },
+  { label: "Home 4", href: "/" },
+  { label: "Home 5", href: "/" },
+  { label: "Home 6", href: "/" },
+  { label: "Home 7", href: "/" },
+  { label: "Home 8", href: "/" },
+  { label: "Home 9", href: "/" },
+  { label: "Home 10", href: "/", active: true },
+  { label: "Home 11", href: "/" },
+];
+
+const SHOP_MEGA_COLUMNS = [
+  {
+    groups: [
+      {
+        title: "Shop style",
+        links: [
+          { label: "Shop Categories 1", href: "/shop" },
+          { label: "Shop Categories 2", href: "/shop" },
+          { label: "Shop Standard", href: "/shop" },
+          { label: "Shop Grid Details", href: "/shop" },
+          { label: "Shop List", href: "/shop" },
+          { label: "Shop Background", href: "/shop" },
+        ],
+      },
+      {
+        title: "Product Layouts",
+        links: [
+          { label: "Default", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Full Content", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Boxed", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Sidebar", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Thumbnail Left", href: "/product/3mm-lens-portable-quick-charging" },
+        ],
+      },
+    ],
+  },
+  {
+    groups: [
+      {
+        title: "Catalog Style",
+        links: [
+          { label: "Catalog Style 1", href: "/shop" },
+          { label: "Catalog Style 2", href: "/shop" },
+          { label: "Catalog Style 3", href: "/shop" },
+          { label: "Catalog Style 4", href: "/shop" },
+        ],
+      },
+      {
+        title: "Product Featured",
+        links: [
+          { label: "Sticky ATC", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Video Popup", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Video Inner", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "360 Degree", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Countdown", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Speical Gallery", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Buy Together", href: "/product/3mm-lens-portable-quick-charging" },
+        ],
+      },
+    ],
+  },
+  {
+    groups: [
+      {
+        title: "Woo Pages",
+        links: [
+          { label: "Shopping Cart", href: "/cart" },
+          { label: "Checkout", href: "/checkout" },
+          { label: "Wishlist", href: "/wishlist" },
+          { label: "Order Tracking", href: "/track-order" },
+          { label: "My account", href: "/my-account" },
+        ],
+      },
+      {
+        title: "Product Types",
+        links: [
+          { label: "Simple Product", href: "/product/3mm-lens-portable-quick-charging" },
+          { label: "Group Product", href: "/product/consumer-electronics-mobile-phone" },
+          { label: "Variable Color Product", href: "/shop" },
+          { label: "Variable Image Product", href: "/shop" },
+          { label: "External & Affiliate", href: "/shop" },
+          { label: "Out of stock", href: "/shop" },
+        ],
+      },
+    ],
+  },
+];
+
+const BLOG_MEGA_COLUMNS = [
+  {
+    title: "Blog Layout",
+    links: [
+      { label: "Blog Left Sidebar", href: "/blog" },
+      { label: "Blog Right Sidebar", href: "/blog" },
+      { label: "Blog Without Sidebar", href: "/blog" },
+      { label: "Blog List", href: "/blog" },
+      { label: "Blog Grid", href: "/blog" },
+      { label: "Blog Modern", href: "/blog" },
+    ],
+  },
+  {
+    title: "Post Format",
+    links: [
+      { label: "Post format gallery", href: "/blog" },
+      { label: "Post format video", href: "/blog" },
+      { label: "Post format audio", href: "/blog" },
+      { label: "Single Post Sidebar", href: "/blog" },
+    ],
+  },
+];
+
+const PAGE_DROPDOWN_LINKS = [
+  { label: "About Us", href: "/about" },
+  { label: "Contact", href: "/contact" },
+  { label: "Faq", href: "/faqs" },
+  { label: "Page 404", href: "/404" },
+];
+
+const VENDOR_DROPDOWN_LINKS = [
+  { label: "Store List", href: "/shop" },
+  { label: "Store Detail", href: "/shop" },
+];
 
 export default function MainHeader() {
-
   const [homeOpen, setHomeOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [departmentsOpen, setDepartmentsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
 
   const categoryRef = useRef<HTMLDivElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
+  const departmentsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -28,6 +168,12 @@ export default function MainHeader() {
       if (homeRef.current && !homeRef.current.contains(event.target as Node)) {
         setHomeOpen(false);
       }
+      if (
+        departmentsRef.current &&
+        !departmentsRef.current.contains(event.target as Node)
+      ) {
+        setDepartmentsOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -35,7 +181,6 @@ export default function MainHeader() {
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Handle search submission here
   };
 
   return (
@@ -192,7 +337,7 @@ export default function MainHeader() {
                 </svg>
               </button>
 
-              {homeOpen && (
+              {homeOpen && homeSubLinks.length > 0 && (
                 <div className="absolute left-0 top-full z-50 mt-3 w-40 rounded-[4px] border border-[#e5e5e5] bg-white py-1.5 shadow-lg">
                   {homeSubLinks.map((item) => (
                     <Link
@@ -267,6 +412,208 @@ export default function MainHeader() {
             </Link>
 
             <CartDropdown />
+          </div>
+        </div>
+      </div>
+
+      {/* Digic Navigation Bar: Full-bleed white left + visible 38px diagonal black slant */}
+      <div className="relative w-full border-t border-[#ebebeb] bg-white font-poppins lg:bg-[linear-gradient(to_right,#ffffff_50%,#000000_50%)]">
+        <div className="mx-auto flex max-w-[1440px] items-stretch px-4 sm:px-6 lg:px-8">
+          {/* Left: White All Departments */}
+          <div className="relative z-10 shrink-0 bg-white" ref={departmentsRef}>
+            <button
+              type="button"
+              onClick={() => setDepartmentsOpen((prev) => !prev)}
+              aria-expanded={departmentsOpen}
+              className="flex h-[50px] w-[220px] cursor-pointer items-center justify-between bg-white pr-10 text-[14px] font-medium text-black transition-colors hover:text-[#F03333] sm:w-[250px] lg:w-[260px]"
+            >
+              <span className="inline-flex items-center gap-3">
+                <Menu className="h-4 w-4 text-[#F03333]" />
+                <span>All Departments</span>
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-[#333333] transition-transform duration-150 ${
+                  departmentsOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {departmentsOpen && (
+              <div className="absolute left-0 top-full z-50 w-[260px] border border-[#ebebeb] bg-white py-2 text-black shadow-xl">
+                {DEPARTMENT_LINKS.map((dept) => (
+                  <Link
+                    key={dept.href}
+                    href={dept.href}
+                    onClick={() => setDepartmentsOpen(false)}
+                    className="block border-b border-[#f3f3f3] px-5 py-2.5 text-[13px] text-[#333333] transition-colors last:border-b-0 hover:bg-[#fafafa] hover:text-[#F03333]"
+                  >
+                    {dept.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right: Black Nav Bar with Visible 38px Diagonal Slant */}
+          <div
+            className="relative z-20 flex flex-1 items-center justify-between bg-black pl-12 text-white lg:pl-16"
+            style={{
+              clipPath: "polygon(38px 0, 100% 0, 100% 100%, 0 100%)",
+            }}
+          >
+            {/* Primary Nav Links with Hover Dropdowns / Mega-Menus */}
+            <nav
+              aria-label="Main Menu"
+              className="hidden items-center gap-7 lg:flex xl:gap-8"
+            >
+              {/* HOME */}
+              <div className="group/nav relative">
+                <Link
+                  href="/"
+                  className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+                >
+                  <span>HOME</span>
+                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
+                </Link>
+                <div className="invisible absolute left-0 top-full z-50 w-[210px] translate-y-2 border-t-2 border-[#F03333] bg-white py-3 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
+                  {HOME_DROPDOWN_LINKS.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className={`block px-6 py-1.5 text-[13px] transition-colors hover:text-[#F03333] ${
+                        item.active
+                          ? "font-medium text-[#F03333]"
+                          : "text-[#636363]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {/* SHOP 3-Column 6-Group Mega Menu */}
+              <div className="group/nav relative">
+                <Link
+                  href="/shop"
+                  className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+                >
+                  <span>SHOP</span>
+                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
+                </Link>
+                <div className="invisible absolute -left-20 top-full z-50 w-[680px] translate-y-2 border-t-2 border-[#F03333] bg-white px-8 py-7 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
+                  <div className="grid grid-cols-3 gap-8">
+                    {SHOP_MEGA_COLUMNS.map((col, colIdx) => (
+                      <div key={colIdx} className="space-y-6">
+                        {col.groups.map((group) => (
+                          <div key={group.title}>
+                            <h4 className="mb-3 text-[14px] font-semibold text-black">
+                              {group.title}
+                            </h4>
+                            <ul className="space-y-2">
+                              {group.links.map((link) => (
+                                <li key={link.label}>
+                                  <Link
+                                    href={link.href}
+                                    className="block text-[12.5px] text-[#636363] transition-colors hover:text-[#F03333]"
+                                  >
+                                    {link.label}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* BLOG Mega Menu */}
+              <div className="group/nav relative">
+                <Link
+                  href="/blog"
+                  className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+                >
+                  <span>BLOG</span>
+                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
+                </Link>
+                <div className="invisible absolute left-0 top-full z-50 w-[440px] translate-y-2 border-t-2 border-[#F03333] bg-white px-7 py-6 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
+                  <div className="grid grid-cols-2 gap-6">
+                    {BLOG_MEGA_COLUMNS.map((col) => (
+                      <div key={col.title}>
+                        <h4 className="mb-3 text-[14px] font-semibold text-black">
+                          {col.title}
+                        </h4>
+                        <ul className="space-y-2">
+                          {col.links.map((link) => (
+                            <li key={link.label}>
+                              <Link
+                                href={link.href}
+                                className="block text-[12.5px] text-[#636363] transition-colors hover:text-[#F03333]"
+                              >
+                                {link.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* PAGE */}
+              <div className="group/nav relative">
+                <Link
+                  href="/about"
+                  className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+                >
+                  <span>PAGE</span>
+                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
+                </Link>
+                <div className="invisible absolute left-0 top-full z-50 w-[200px] translate-y-2 border-t-2 border-[#F03333] bg-white py-3 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
+                  {PAGE_DROPDOWN_LINKS.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className="block px-6 py-1.5 text-[13px] text-[#636363] transition-colors hover:text-[#F03333]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {/* VENDOR */}
+              <div className="group/nav relative">
+                <Link
+                  href="/shop"
+                  className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+                >
+                  <span>VENDOR</span>
+                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
+                </Link>
+                <div className="invisible absolute left-0 top-full z-50 w-[200px] translate-y-2 border-t-2 border-[#F03333] bg-white py-3 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
+                  {VENDOR_DROPDOWN_LINKS.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className="block px-6 py-1.5 text-[13px] text-[#636363] transition-colors hover:text-[#F03333]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </nav>
+
+            {/* Right Shipping Promo */}
+            <div className="ml-auto hidden items-center gap-2 text-[13px] font-normal text-white sm:flex">
+              <Truck className="h-4 w-4 text-white" />
+              <span>Free Shipping on Orders $300</span>
+            </div>
           </div>
         </div>
       </div>

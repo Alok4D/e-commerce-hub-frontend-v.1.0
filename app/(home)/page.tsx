@@ -1,6 +1,7 @@
 import TopHeader from "./_components/TopHeader";
 import MainHeader from "./_components/MainHeader";
 import HeroSection from "./_components/HeroSection";
+import HeroHome10Section from "./_components/HeroHome10Section";
 import DigicCategoriesSection from "./_components/DigicCategoriesSection";
 import DealsOfTheDay from "./_components/DealsOfTheDay";
 import DigicDealsSection from "./_components/DigicDealsSection";
@@ -22,7 +23,8 @@ export default function Page() {
     <div className="min-h-screen bg-white font-open-sans text-[#333e48]">
       <TopHeader />
       <MainHeader />
-      <HeroSection />
+      {/* <HeroSection /> */}
+      <HeroHome10Section />
       <DigicCategoriesSection />
       {/* <DealsOfTheDay /> */}
       <DigicDealsSection />
