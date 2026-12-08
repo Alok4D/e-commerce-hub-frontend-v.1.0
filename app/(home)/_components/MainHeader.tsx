@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { categories } from "./header/headerData";
-import SidebarDrawer from "./header/SidebarDrawer";
 import CartDropdown from "./header/CartDropdown";
 import ElectronicMegaMenu from "./header/ElectronicMegaMenu";
 import AllCategoriesMenu from "./header/AllCategoriesMenu";
@@ -122,7 +121,6 @@ const VENDOR_DROPDOWN_LINKS = [
 export default function MainHeader() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryOpen, setCategoryOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const { items: compareItems } = useCompare();
 
@@ -148,30 +146,8 @@ export default function MainHeader() {
   return (
     <div className="w-full bg-white font-open-sans text-[#333e48]">
       <div className="mx-auto flex max-w-[1430px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:flex-nowrap lg:gap-7 lg:px-8">
-        {/* Left: Hamburger Icon + Logo */}
-        <div className="flex shrink-0 items-center gap-5">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Toggle Menu"
-            aria-expanded={sidebarOpen}
-            className="cursor-pointer p-1 text-[#333e48] transition-colors hover:text-[#0062bd]"
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            >
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
-
+        {/* Left: Logo */}
+        <div className="flex shrink-0 items-center">
           <Link
             href="/"
             className="inline-flex items-baseline text-[36px] font-extrabold leading-none tracking-[-0.04em] text-[#333e48]"
@@ -430,8 +406,6 @@ export default function MainHeader() {
           </div>
         </div>
       </div>
-
-      <SidebarDrawer open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
     </div>
   );
 }
