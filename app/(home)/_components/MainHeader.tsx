@@ -184,7 +184,7 @@ export default function MainHeader() {
   };
 
   return (
-    <div className="w-full border-b border-[#ebebeb] bg-white font-open-sans text-[#333e48]">
+    <div className="w-full bg-white font-open-sans text-[#333e48]">
       <div className="mx-auto flex max-w-[1430px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:flex-nowrap lg:gap-7 lg:px-8">
         {/* Left: Hamburger Icon + Logo */}
         <div className="flex shrink-0 items-center gap-5">
