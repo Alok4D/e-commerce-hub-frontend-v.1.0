@@ -5,6 +5,7 @@ import HeroHome10Section from "./_components/HeroHome10Section";
 import DigicCategoriesSection from "./_components/DigicCategoriesSection";
 import DealsOfTheDay from "./_components/DealsOfTheDay";
 import DigicDealsSection from "./_components/DigicDealsSection";
+import HotAccessoriesSection from "./_components/HotAccessoriesSection";
 import DigicDualBanners from "./_components/DigicDualBanners";
 import DigicSuperValueBanner from "./_components/DigicSuperValueBanner";
 import DigicCategoryShowcase from "./_components/DigicCategoryShowcase";
@@ -28,6 +29,7 @@ export default function Page() {
       <DigicCategoriesSection />
       {/* <DealsOfTheDay /> */}
       <DigicDealsSection />
+     
       <DigicDualBanners />
       <DigicSuperValueBanner />
       <DigicCategoryShowcase
@@ -46,6 +48,7 @@ export default function Page() {
         tabs={["Apple", "Samsung", "Xiaomi", "Realme", "Nokia"]}
         products={mobileProducts}
       />
+       <HotAccessoriesSection />
       <FullPromoBanner />
       {/* <PopularCategories /> */}
       <MidPromoBanners />
