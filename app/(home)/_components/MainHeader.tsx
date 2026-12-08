@@ -170,20 +170,6 @@ const DEPARTMENT_ITEMS: DepartmentItem[] = [
   },
 ];
 
-const HOME_DROPDOWN_LINKS = [
-  { label: "Home 1", href: "/" },
-  { label: "Home 2", href: "/" },
-  { label: "Home 3", href: "/" },
-  { label: "Home 4", href: "/" },
-  { label: "Home 5", href: "/" },
-  { label: "Home 6", href: "/" },
-  { label: "Home 7", href: "/" },
-  { label: "Home 8", href: "/" },
-  { label: "Home 9", href: "/" },
-  { label: "Home 10", href: "/", active: true },
-  { label: "Home 11", href: "/" },
-];
-
 const SHOP_MEGA_COLUMNS = [
   {
     groups: [
@@ -298,7 +284,7 @@ const VENDOR_DROPDOWN_LINKS = [
 ];
 
 export default function MainHeader() {
-  
+
   const [homeOpen, setHomeOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryOpen, setCategoryOpen] = useState(false);
@@ -404,9 +390,8 @@ export default function MainHeader() {
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className={`transition-transform duration-150 ${
-                  categoryOpen ? "rotate-180" : ""
-                }`}
+                className={`transition-transform duration-150 ${categoryOpen ? "rotate-180" : ""
+                  }`}
               >
                 <path d="m6 9 6 6 6-6" />
               </svg>
@@ -422,11 +407,10 @@ export default function MainHeader() {
                       setSelectedCategory(cat);
                       setCategoryOpen(false);
                     }}
-                    className={`block w-full cursor-pointer px-4 py-1.5 text-left text-[13px] transition-colors hover:bg-[#f5f5f5] ${
-                      selectedCategory === cat
-                        ? "font-semibold text-[#333e48]"
-                        : "text-[#4f5962]"
-                    }`}
+                    className={`block w-full cursor-pointer px-4 py-1.5 text-left text-[13px] transition-colors hover:bg-[#f5f5f5] ${selectedCategory === cat
+                      ? "font-semibold text-[#333e48]"
+                      : "text-[#4f5962]"
+                      }`}
                   >
                     {cat}
                   </button>
@@ -482,9 +466,8 @@ export default function MainHeader() {
                   strokeWidth="2.3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className={`transition-transform duration-150 ${
-                    homeOpen ? "rotate-180" : ""
-                  }`}
+                  className={`transition-transform duration-150 ${homeOpen ? "rotate-180" : ""
+                    }`}
                 >
                   <path d="m6 9 6 6 6-6" />
                 </svg>
@@ -585,18 +568,16 @@ export default function MainHeader() {
                 <span>All Departments</span>
               </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-[#333333] transition-transform duration-150 group-hover/dept:rotate-180 ${
-                  departmentsOpen ? "rotate-180" : ""
-                }`}
+                className={`h-3.5 w-3.5 text-[#333333] transition-transform duration-150 group-hover/dept:rotate-180 ${departmentsOpen ? "rotate-180" : ""
+                  }`}
               />
             </button>
 
             <ul
-              className={`absolute left-0 top-full z-50 w-[280px] border border-[#ebebeb] bg-white py-1 text-black shadow-2xl transition-all duration-200 ${
-                departmentsOpen
-                  ? "visible translate-y-0 opacity-100"
-                  : "invisible translate-y-2 opacity-0 group-hover/dept:visible group-hover/dept:translate-y-0 group-hover/dept:opacity-100"
-              }`}
+              className={`absolute left-0 top-full z-50 w-[280px] border border-[#ebebeb] bg-white py-1 text-black shadow-2xl transition-all duration-200 ${departmentsOpen
+                ? "visible translate-y-0 opacity-100"
+                : "invisible translate-y-2 opacity-0 group-hover/dept:visible group-hover/dept:translate-y-0 group-hover/dept:opacity-100"
+                }`}
             >
               {DEPARTMENT_ITEMS.map((dept, idx) => (
                 <li
@@ -606,11 +587,10 @@ export default function MainHeader() {
                   <Link
                     href={dept.href}
                     onClick={() => setDepartmentsOpen(false)}
-                    className={`flex items-center justify-between py-[8.5px] text-[13px] transition-colors hover:text-[#F03333] ${
-                      idx < DEPARTMENT_ITEMS.length - 1
-                        ? "border-b border-[#ebebeb]"
-                        : ""
-                    } ${dept.highlight ? "font-medium text-black" : "text-[#636363]"}`}
+                    className={`flex items-center justify-between py-[8.5px] text-[13px] transition-colors hover:text-[#F03333] ${idx < DEPARTMENT_ITEMS.length - 1
+                      ? "border-b border-[#ebebeb]"
+                      : ""
+                      } ${dept.highlight ? "font-medium text-black" : "text-[#636363]"}`}
                   >
                     <span className="inline-flex items-center">
                       <span
@@ -743,30 +723,12 @@ export default function MainHeader() {
               className="hidden items-center gap-7 lg:flex xl:gap-8"
             >
               {/* HOME */}
-              <div className="group/nav relative">
-                <Link
-                  href="/"
-                  className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
-                >
-                  <span>HOME</span>
-                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
-                </Link>
-                <div className="invisible absolute left-0 top-full z-50 w-[210px] translate-y-2 border-t-2 border-[#F03333] bg-white py-3 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
-                  {HOME_DROPDOWN_LINKS.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className={`block px-6 py-1.5 text-[13px] transition-colors hover:text-[#F03333] ${
-                        item.active
-                          ? "font-medium text-[#F03333]"
-                          : "text-[#636363]"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <Link
+                href="/"
+                className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+              >
+                HOME
+              </Link>
 
               {/* SHOP 3-Column 6-Group Mega Menu */}
               <div className="group/nav relative">
