@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import React, { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface HeroSlide {
@@ -264,23 +264,23 @@ export default function HeroHome10Section() {
           </div>
         </div>
 
-        {/* Circular Bordered Left / Right Navigation Arrows (matching Digic Home 10) */}
+        {/* Circular Bordered Left / Right Navigation Arrows (exact 38x38 Digic style) */}
         <button
           type="button"
           onClick={goToPrev}
           aria-label="Previous slide"
-          className="absolute left-3 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-black/15 text-white transition-all duration-300 hover:border-[#f03333] hover:bg-[#f03333] sm:left-5 sm:h-11 sm:w-11"
+          className="absolute left-4 top-1/2 z-30 flex h-[38px] w-[38px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-transparent text-white transition-all duration-300 hover:border-[#f03333] hover:bg-[#f03333] sm:left-6"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-3.5 w-3.5" />
         </button>
 
         <button
           type="button"
           onClick={goToNext}
           aria-label="Next slide"
-          className="absolute right-3 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-black/15 text-white transition-all duration-300 hover:border-[#f03333] hover:bg-[#f03333] sm:right-5 sm:h-11 sm:w-11"
+          className="absolute right-4 top-1/2 z-30 flex h-[38px] w-[38px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-transparent text-white transition-all duration-300 hover:border-[#f03333] hover:bg-[#f03333] sm:right-6"
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-3.5 w-3.5" />
         </button>
 
         {/* Pagination Bullets */}
