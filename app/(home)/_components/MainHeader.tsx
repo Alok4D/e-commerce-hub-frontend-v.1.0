@@ -253,21 +253,24 @@ const BLOG_MEGA_COLUMNS = [
   {
     title: "Blog Layout",
     links: [
-      { label: "Blog Left Sidebar", href: "/blog" },
-      { label: "Blog Right Sidebar", href: "/blog" },
-      { label: "Blog Without Sidebar", href: "/blog" },
-      { label: "Blog List", href: "/blog" },
-      { label: "Blog Grid", href: "/blog" },
-      { label: "Blog Modern", href: "/blog" },
+      { label: "Blog Left Sidebar", href: "/blog?sidebar=left" },
+      { label: "Blog Right Sidebar", href: "/blog?sidebar=right" },
+      { label: "Blog Without Sidebar", href: "/blog?sidebar=full" },
+      { label: "Blog List", href: "/blog?view=list" },
+      { label: "Blog Grid", href: "/blog?sidebar=full&view=grid" },
+      { label: "Blog Modern", href: "/blog?view=grid" },
     ],
   },
   {
     title: "Post Format",
     links: [
-      { label: "Post format gallery", href: "/blog" },
-      { label: "Post format video", href: "/blog" },
-      { label: "Post format audio", href: "/blog" },
-      { label: "Single Post Sidebar", href: "/blog" },
+      { label: "Post format gallery", href: "/blog/post-format-gallery-blogs" },
+      { label: "Post format video", href: "/blog/post-format-video-blogs" },
+      { label: "Post format audio", href: "/blog/post-format-audio-blogs" },
+      {
+        label: "Single Post Sidebar",
+        href: "/blog/kitchen-inspired-on-japanese",
+      },
     ],
   },
 ];
