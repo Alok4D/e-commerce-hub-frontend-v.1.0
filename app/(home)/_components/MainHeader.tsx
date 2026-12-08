@@ -419,8 +419,8 @@ export default function MainHeader() {
       {/* Digic Navigation Bar: Full-bleed white left + visible 38px diagonal black slant */}
       <div className="relative w-full border-t border-[#ebebeb] bg-white font-poppins lg:bg-[linear-gradient(to_right,#ffffff_50%,#000000_50%)]">
         <div className="mx-auto flex max-w-[1440px] items-stretch px-4 sm:px-6 lg:px-8">
-          {/* Left: White All Departments */}
-          <div className="relative z-10 shrink-0 bg-white" ref={departmentsRef}>
+          {/* Left: White All Departments (opens on hover & click) */}
+          <div className="group/dept relative z-30 shrink-0 bg-white" ref={departmentsRef}>
             <button
               type="button"
               onClick={() => setDepartmentsOpen((prev) => !prev)}
@@ -432,35 +432,43 @@ export default function MainHeader() {
                 <span>All Departments</span>
               </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-[#333333] transition-transform duration-150 ${
+                className={`h-3.5 w-3.5 text-[#333333] transition-transform duration-150 group-hover/dept:rotate-180 ${
                   departmentsOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
 
-            {departmentsOpen && (
-              <div className="absolute left-0 top-full z-50 w-[260px] border border-[#ebebeb] bg-white py-2 text-black shadow-xl">
-                {DEPARTMENT_LINKS.map((dept) => (
-                  <Link
-                    key={dept.href}
-                    href={dept.href}
-                    onClick={() => setDepartmentsOpen(false)}
-                    className="block border-b border-[#f3f3f3] px-5 py-2.5 text-[13px] text-[#333333] transition-colors last:border-b-0 hover:bg-[#fafafa] hover:text-[#F03333]"
-                  >
-                    {dept.label}
-                  </Link>
-                ))}
-              </div>
-            )}
+            <div
+              className={`absolute left-0 top-full z-50 w-[260px] border border-[#ebebeb] border-t-2 border-t-[#F03333] bg-white py-1 text-black shadow-2xl transition-all duration-200 ${
+                departmentsOpen
+                  ? "visible translate-y-0 opacity-100"
+                  : "invisible translate-y-2 opacity-0 group-hover/dept:visible group-hover/dept:translate-y-0 group-hover/dept:opacity-100"
+              }`}
+            >
+              {DEPARTMENT_LINKS.map((dept) => (
+                <Link
+                  key={dept.href}
+                  href={dept.href}
+                  onClick={() => setDepartmentsOpen(false)}
+                  className="flex items-center justify-between border-b border-[#f3f3f3] px-5 py-2.5 text-[13px] text-[#333333] transition-colors last:border-b-0 hover:bg-[#fafafa] hover:text-[#F03333]"
+                >
+                  <span>{dept.label}</span>
+                  <span className="text-[11px] text-[#aaaaaa]">&rsaquo;</span>
+                </Link>
+              ))}
+            </div>
           </div>
 
-          {/* Right: Black Nav Bar with Visible 38px Diagonal Slant */}
-          <div
-            className="relative z-20 flex flex-1 items-center justify-between bg-black pl-12 text-white lg:pl-16"
-            style={{
-              clipPath: "polygon(38px 0, 100% 0, 100% 100%, 0 100%)",
-            }}
-          >
+          {/* Right: Black Nav Bar with non-clipping 38px Diagonal Slant */}
+          <div className="relative z-20 flex flex-1 items-center justify-between pl-12 text-white lg:pl-16">
+            {/* Diagonal Slanted Black Background Layer (isolated so dropdowns are never clipped) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 bg-black"
+              style={{
+                clipPath: "polygon(38px 0, 100% 0, 100% 100%, 0 100%)",
+              }}
+            />
             {/* Primary Nav Links with Hover Dropdowns / Mega-Menus */}
             <nav
               aria-label="Main Menu"
