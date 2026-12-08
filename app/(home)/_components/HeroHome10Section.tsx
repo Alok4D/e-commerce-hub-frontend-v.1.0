@@ -101,6 +101,7 @@ function buildTiles(cols: number, rows: number, type: HeroSlide["transitionType"
 }
 
 export default function HeroHome10Section() {
+  
   const [activeIndex, setActiveIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);

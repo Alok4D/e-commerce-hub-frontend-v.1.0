@@ -663,6 +663,15 @@ export default function MainHeader() {
                 HOME
               </Link>
 
+                  {/* ABOUT US */}
+              <Link
+                href="/about"
+                className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+              >
+                ABOUT US
+              </Link>
+
+
               {/* SHOP 3-Column 6-Group Mega Menu */}
               <div className="group/nav relative">
                 <Link
@@ -708,31 +717,8 @@ export default function MainHeader() {
                   className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
                 >
                   <span>BLOG</span>
-                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
                 </Link>
-                <div className="invisible absolute left-0 top-full z-50 w-[440px] translate-y-2 border-t-2 border-[#F03333] bg-white px-7 py-6 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
-                  <div className="grid grid-cols-2 gap-6">
-                    {BLOG_MEGA_COLUMNS.map((col) => (
-                      <div key={col.title}>
-                        <h4 className="mb-3 text-[14px] font-semibold text-black">
-                          {col.title}
-                        </h4>
-                        <ul className="space-y-2">
-                          {col.links.map((link) => (
-                            <li key={link.label}>
-                              <Link
-                                href={link.href}
-                                className="block text-[12.5px] text-[#636363] transition-colors hover:text-[#F03333]"
-                              >
-                                {link.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+             
               </div>
 
               {/* CONTACT */}
@@ -743,35 +729,9 @@ export default function MainHeader() {
                 CONTACT
               </Link>
 
-              {/* ABOUT US */}
-              <Link
-                href="/about"
-                className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
-              >
-                ABOUT US
-              </Link>
-
-              {/* VENDOR */}
-              <div className="group/nav relative">
-                <Link
-                  href="/shop"
-                  className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
-                >
-                  <span>VENDOR</span>
-                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
-                </Link>
-                <div className="invisible absolute left-0 top-full z-50 w-[200px] translate-y-2 border-t-2 border-[#F03333] bg-white py-3 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
-                  {VENDOR_DROPDOWN_LINKS.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className="block px-6 py-1.5 text-[13px] text-[#636363] transition-colors hover:text-[#F03333]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+          
+        
+             
             </nav>
 
             {/* Right Shipping Promo */}
