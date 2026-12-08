@@ -6,171 +6,9 @@ import { categories } from "./header/headerData";
 import SidebarDrawer from "./header/SidebarDrawer";
 import CartDropdown from "./header/CartDropdown";
 import ElectronicMegaMenu from "./header/ElectronicMegaMenu";
-import { Menu, ChevronDown, ChevronRight, Truck } from "lucide-react";
+import AllCategoriesMenu from "./header/AllCategoriesMenu";
+import { ChevronDown, Truck } from "lucide-react";
 import { useCompare } from "@/app/compare/_components/CompareContext";
-
-interface DepartmentFlyout {
-  leftHeading: string;
-  leftLinks: string[];
-  midTopHeading: string;
-  midTopLinks: string[];
-  midBottomHeading: string;
-  midBottomLinks: string[];
-  promoBrand: string;
-  promoTitle: string;
-  promoSub: string;
-  promoImage: string;
-}
-
-interface DepartmentItem {
-  label: string;
-  href: string;
-  dotColor: string;
-  highlight?: boolean;
-  flyout?: DepartmentFlyout;
-}
-
-const DEPARTMENT_ITEMS: DepartmentItem[] = [
-  {
-    label: "Best Seller",
-    href: "/shop",
-    dotColor: "#437CFE",
-    highlight: true,
-  },
-  {
-    label: "Top 100 Products",
-    href: "/shop",
-    dotColor: "#42c920",
-    highlight: true,
-  },
-  {
-    label: "Handpick By Digic",
-    href: "/shop",
-    dotColor: "#c93ee5",
-    highlight: true,
-  },
-  {
-    label: "Computers & Laptop",
-    href: "/category/computer-laptop",
-    dotColor: "#d9d9d9",
-    flyout: {
-      leftHeading: "Computers",
-      leftLinks: [
-        "Computers & Tablets",
-        "Data Storage",
-        "Laptop Accessories",
-        "Monitors",
-        "Networking Products",
-        "Power Strips & Surge",
-        "Protectors",
-        "Printers",
-      ],
-      midTopHeading: "Accessories",
-      midTopLinks: [
-        "Blank Media",
-        "Blue Light Blocking",
-        "Cable Security",
-        "Cables & Interconnects",
-      ],
-      midBottomHeading: "Laptop",
-      midBottomLinks: ["Samsung Electronics", "Lenovo", "Visual Land", "Xiaomi"],
-      promoBrand: "CREALITY",
-      promoTitle: "BEST FOR GAMING",
-      promoSub: "Black case edition",
-      promoImage: "/images/digic-banners/macbook-air.jpg",
-    },
-  },
-  {
-    label: "Digital Cameras",
-    href: "/category/digital-cameras",
-    dotColor: "#d9d9d9",
-    flyout: {
-      leftHeading: "Cameras",
-      leftLinks: [
-        "Mirrorless Cameras",
-        "DSLR Cameras",
-        "Action Cameras",
-        "Film Photography",
-        "Camera Lenses",
-        "Tripods & Monopods",
-      ],
-      midTopHeading: "Accessories",
-      midTopLinks: ["Memory Cards", "Camera Bags", "Lighting & Studio"],
-      midBottomHeading: "Brands",
-      midBottomLinks: ["Canon", "Sony", "Nikon", "Fujifilm"],
-      promoBrand: "DIGIC CAM",
-      promoTitle: "PRO PHOTOGRAPHY",
-      promoSub: "4K Ultra HD Series",
-      promoImage: "/images/hero/cat-camera.png",
-    },
-  },
-  {
-    label: "Audio & Video",
-    href: "/category/audio-video",
-    dotColor: "#d9d9d9",
-    flyout: {
-      leftHeading: "Audio & Sound",
-      leftLinks: [
-        "Home Theater",
-        "Soundbars",
-        "Bluetooth Speakers",
-        "Microphones",
-        "Audio Cables",
-      ],
-      midTopHeading: "Headphones",
-      midTopLinks: ["Wireless Earbuds", "Over-Ear Studio", "Noise Cancelling"],
-      midBottomHeading: "Top Brands",
-      midBottomLinks: ["Sony", "JBL", "Bose", "Marshall"],
-      promoBrand: "SOUND PRO",
-      promoTitle: "PURE STUDIO AUDIO",
-      promoSub: "Wireless Edition",
-      promoImage: "/images/hero/cat-accessories.jpg",
-    },
-  },
-  {
-    label: "Mobiles & Tablets",
-    href: "/category/mobile-tablet",
-    dotColor: "#d9d9d9",
-    flyout: {
-      leftHeading: "Smartphones",
-      leftLinks: [
-        "iPhone Series",
-        "Samsung Galaxy",
-        "Xiaomi & Redmi",
-        "Realme",
-        "5G Smartphones",
-      ],
-      midTopHeading: "Tablets",
-      midTopLinks: ["iPad Pro", "Android Tablets", "Drawing Pads"],
-      midBottomHeading: "Accessories",
-      midBottomLinks: ["Fast Chargers", "Screen Protectors", "Cases & Covers"],
-      promoBrand: "SMART X11",
-      promoTitle: "NEW ARRIVAL",
-      promoSub: "Pro Max Edition",
-      promoImage: "/images/digic-banners/smartphone-x11.jpg",
-    },
-  },
-  {
-    label: "TV & Home Theater",
-    href: "/category/television",
-    dotColor: "#d9d9d9",
-  },
-  {
-    label: "Portable Speakers",
-    href: "/category/speakers",
-    dotColor: "#d9d9d9",
-  },
-  {
-    label: "Home Appliances",
-    href: "/category/accessories",
-    dotColor: "#d9d9d9",
-  },
-  {
-    label: "Music & Video Games",
-    href: "/category/game-video",
-    dotColor: "#d9d9d9",
-  },
-];
 
 const SHOP_MEGA_COLUMNS = [
   {
@@ -285,12 +123,10 @@ export default function MainHeader() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [departmentsOpen, setDepartmentsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const { items: compareItems } = useCompare();
 
   const categoryRef = useRef<HTMLDivElement>(null);
-  const departmentsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -299,12 +135,6 @@ export default function MainHeader() {
         !categoryRef.current.contains(event.target as Node)
       ) {
         setCategoryOpen(false);
-      }
-      if (
-        departmentsRef.current &&
-        !departmentsRef.current.contains(event.target as Node)
-      ) {
-        setDepartmentsOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -492,157 +322,8 @@ export default function MainHeader() {
       {/* Digic Navigation Bar: Full-bleed white left + visible 38px diagonal black slant */}
       <div className="relative w-full border-t border-[#ebebeb] bg-white font-poppins lg:bg-[linear-gradient(to_right,#ffffff_50%,#000000_50%)]">
         <div className="mx-auto flex max-w-[1440px] items-stretch px-4 sm:px-6 lg:px-8">
-          {/* Left: White All Departments (280px dropdown, button 255px so slant aligns with dropdown edge) */}
-          <div className="group/dept relative z-30 shrink-0" ref={departmentsRef}>
-            <button
-              type="button"
-              onClick={() => setDepartmentsOpen((prev) => !prev)}
-              aria-expanded={departmentsOpen}
-              className="flex h-[50px] w-[220px] cursor-pointer items-center justify-between bg-white pr-6 text-[14px] font-medium text-black transition-colors hover:text-[#F03333] sm:w-[245px] lg:w-[255px]"
-            >
-              <span className="inline-flex items-center gap-3">
-                <Menu className="h-4 w-4 text-[#F03333]" />
-                <span>All Departments</span>
-              </span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 text-[#333333] transition-transform duration-150 group-hover/dept:rotate-180 ${departmentsOpen ? "rotate-180" : ""
-                  }`}
-              />
-            </button>
-
-            <ul
-              className={`absolute left-0 top-full z-50 w-[280px] border border-[#ebebeb] bg-white py-1 text-black shadow-2xl transition-all duration-200 ${departmentsOpen
-                ? "visible translate-y-0 opacity-100"
-                : "invisible translate-y-2 opacity-0 group-hover/dept:visible group-hover/dept:translate-y-0 group-hover/dept:opacity-100"
-                }`}
-            >
-              {DEPARTMENT_ITEMS.map((dept, idx) => (
-                <li
-                  key={dept.label}
-                  className="group/item relative px-[30px]"
-                >
-                  <Link
-                    href={dept.href}
-                    onClick={() => setDepartmentsOpen(false)}
-                    className={`flex items-center justify-between py-[8.5px] text-[13px] transition-colors hover:text-[#F03333] ${idx < DEPARTMENT_ITEMS.length - 1
-                      ? "border-b border-[#ebebeb]"
-                      : ""
-                      } ${dept.highlight ? "font-medium text-black" : "text-[#636363]"}`}
-                  >
-                    <span className="inline-flex items-center">
-                      <span
-                        className="mr-[15px] inline-block h-[6px] w-[6px] shrink-0 rounded-full"
-                        style={{ backgroundColor: dept.dotColor }}
-                      />
-                      <span>{dept.label}</span>
-                    </span>
-                    {dept.flyout && (
-                      <ChevronRight className="h-3.5 w-3.5 text-[#999999] transition-colors group-hover/item:text-[#F03333]" />
-                    )}
-                  </Link>
-
-                  {/* Flyout Mega-Menu on Hover */}
-                  {dept.flyout && (
-                    <div className="invisible absolute left-full top-0 z-50 hidden w-[680px] translate-x-2 border border-[#ebebeb] border-t-2 border-t-[#F03333] bg-white p-7 opacity-0 shadow-2xl transition-all duration-200 group-hover/item:visible group-hover/item:translate-x-0 group-hover/item:opacity-100 lg:block">
-                      <div className="grid grid-cols-12 gap-6">
-                        {/* Left Column */}
-                        <div className="col-span-4">
-                          <h4 className="mb-3 text-[14px] font-semibold text-black">
-                            {dept.flyout.leftHeading}
-                          </h4>
-                          <ul className="space-y-2">
-                            {dept.flyout.leftLinks.map((sub) => (
-                              <li key={sub}>
-                                <Link
-                                  href={dept.href}
-                                  onClick={() => setDepartmentsOpen(false)}
-                                  className="block text-[12.5px] text-[#636363] transition-colors hover:text-[#F03333]"
-                                >
-                                  {sub}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        {/* Middle Column */}
-                        <div className="col-span-4 space-y-6">
-                          <div>
-                            <h4 className="mb-3 text-[14px] font-semibold text-black">
-                              {dept.flyout.midTopHeading}
-                            </h4>
-                            <ul className="space-y-2">
-                              {dept.flyout.midTopLinks.map((sub) => (
-                                <li key={sub}>
-                                  <Link
-                                    href={dept.href}
-                                    onClick={() => setDepartmentsOpen(false)}
-                                    className="block text-[12.5px] text-[#636363] transition-colors hover:text-[#F03333]"
-                                  >
-                                    {sub}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div>
-                            <h4 className="mb-3 text-[14px] font-semibold text-black">
-                              {dept.flyout.midBottomHeading}
-                            </h4>
-                            <ul className="space-y-2">
-                              {dept.flyout.midBottomLinks.map((sub) => (
-                                <li key={sub}>
-                                  <Link
-                                    href={dept.href}
-                                    onClick={() => setDepartmentsOpen(false)}
-                                    className="block text-[12.5px] text-[#636363] transition-colors hover:text-[#F03333]"
-                                  >
-                                    {sub}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-
-                        {/* Right Promo Card */}
-                        <div className="col-span-4 flex flex-col items-center justify-between rounded-[4px] bg-[#f7f7f7] p-4 text-center">
-                          <div>
-                            <p className="text-[12px] font-bold tracking-[0.08em] text-[#F03333]">
-                              {dept.flyout.promoBrand}
-                            </p>
-                            <h5 className="mt-1 text-[15px] font-bold text-black">
-                              {dept.flyout.promoTitle}
-                            </h5>
-                            <p className="mt-0.5 text-[12px] text-[#636363]">
-                              {dept.flyout.promoSub}
-                            </p>
-                            <Link
-                              href={dept.href}
-                              onClick={() => setDepartmentsOpen(false)}
-                              className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#e0e0e0] bg-white px-4 py-1.5 text-[11px] font-medium text-black transition-colors hover:border-[#F03333] hover:bg-[#F03333] hover:text-white"
-                            >
-                              <span>Shop now</span>
-                              <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#F03333] text-white">
-                                <ChevronRight className="h-2.5 w-2.5" />
-                              </span>
-                            </Link>
-                          </div>
-
-                          <img
-                            src={dept.flyout.promoImage}
-                            alt={dept.flyout.promoTitle}
-                            className="mt-3 h-32 w-full object-contain"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Left: White All Categories with Techno Store Hover & Flyout Animations */}
+          <AllCategoriesMenu />
 
           {/* Right: Black Nav Bar with non-clipping 40px Diagonal Slant */}
           <div className="relative z-20 flex flex-1 items-center justify-between bg-black pl-12 text-white lg:bg-transparent lg:pl-14">
