@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState, useRef, useEffect } from "react";
-import { categories, homeSubLinks } from "./header/headerData";
+import { useState, useRef, useEffect } from "react";
+import { categories } from "./header/headerData";
 import SidebarDrawer from "./header/SidebarDrawer";
 import CartDropdown from "./header/CartDropdown";
 import { Menu, ChevronDown, ChevronRight, Truck } from "lucide-react";
@@ -285,8 +285,6 @@ const VENDOR_DROPDOWN_LINKS = [
 ];
 
 export default function MainHeader() {
-
-  const [homeOpen, setHomeOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -295,7 +293,6 @@ export default function MainHeader() {
   const { items: compareItems } = useCompare();
 
   const categoryRef = useRef<HTMLDivElement>(null);
-  const homeRef = useRef<HTMLDivElement>(null);
   const departmentsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -305,9 +302,6 @@ export default function MainHeader() {
         !categoryRef.current.contains(event.target as Node)
       ) {
         setCategoryOpen(false);
-      }
-      if (homeRef.current && !homeRef.current.contains(event.target as Node)) {
-        setHomeOpen(false);
       }
       if (
         departmentsRef.current &&
@@ -443,69 +437,8 @@ export default function MainHeader() {
           </button>
         </form>
 
-        {/* Right: Nav Links + Utility Icons */}
-        <div className="order-2 flex shrink-0 items-center gap-6 lg:order-3 xl:gap-9">
-          {/* Desktop Navigation Links */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden items-center gap-6 xl:flex xl:gap-7"
-          >
-            {/* Home Dropdown */}
-            <div className="relative" ref={homeRef}>
-              <button
-                type="button"
-                onClick={() => setHomeOpen((prev) => !prev)}
-                aria-expanded={homeOpen}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-[14px] font-medium text-[#dc4c46] transition-opacity hover:opacity-80"
-              >
-                <span>Home</span>
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={`transition-transform duration-150 ${homeOpen ? "rotate-180" : ""
-                    }`}
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </button>
-
-              {homeOpen && homeSubLinks.length > 0 && (
-                <div className="absolute left-0 top-full z-50 mt-3 w-40 rounded-[4px] border border-[#e5e5e5] bg-white py-1.5 shadow-lg">
-                  {homeSubLinks.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setHomeOpen(false)}
-                      className="block px-4 py-1.5 text-[13px] text-[#333e48] transition-colors hover:bg-[#f5f5f5] hover:text-[#dc4c46]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <Link
-              href="/category/pendrives"
-              className="text-[14px] font-medium text-[#333e48] transition-colors hover:text-[#dc4c46]"
-            >
-              Pendrives
-            </Link>
-
-            <Link
-              href="/category/cameras"
-              className="text-[14px] font-medium text-[#333e48] transition-colors hover:text-[#dc4c46]"
-            >
-              Cameras
-            </Link>
-          </nav>
-
+        {/* Right: Utility Icons */}
+        <div className="order-2 flex shrink-0 items-center gap-6 lg:order-3">
           {/* Action Icons: Compare, Wishlist, Cart */}
           <div className="flex items-center gap-5 sm:gap-6">
             <Link
