@@ -11,7 +11,7 @@ export default function AboutUsPage() {
       <AboutValues />
       <AboutTeam />
       <AboutServices />
-      <AboutPolicies />
+      {/* <AboutPolicies /> */}
     </main>
   );
 }
