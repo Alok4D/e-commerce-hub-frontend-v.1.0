@@ -728,11 +728,11 @@ export default function MainHeader() {
           </div>
 
           {/* Right: Black Nav Bar with non-clipping 40px Diagonal Slant */}
-          <div className="relative z-20 flex flex-1 items-center justify-between pl-12 text-white lg:pl-14">
+          <div className="relative z-20 flex flex-1 items-center justify-between bg-black pl-12 text-white lg:bg-transparent lg:pl-14">
             {/* Diagonal Slanted Black Background Layer (isolated so dropdowns are never clipped) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 bg-black"
+              className="pointer-events-none absolute -bottom-[1px] inset-x-0 top-0 -z-10 bg-black"
               style={{
                 clipPath: "polygon(40px 0, 100% 0, 100% 100%, 0 100%)",
               }}
