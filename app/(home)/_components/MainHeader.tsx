@@ -272,13 +272,6 @@ const BLOG_MEGA_COLUMNS = [
   },
 ];
 
-const PAGE_DROPDOWN_LINKS = [
-  { label: "About Us", href: "/about" },
-  { label: "Contact", href: "/contact" },
-  { label: "Faq", href: "/faqs" },
-  { label: "Page 404", href: "/404" },
-];
-
 const VENDOR_DROPDOWN_LINKS = [
   { label: "Store List", href: "/shop" },
   { label: "Store Detail", href: "/shop" },
@@ -742,27 +735,21 @@ export default function MainHeader() {
                 </div>
               </div>
 
-              {/* PAGE */}
-              <div className="group/nav relative">
-                <Link
-                  href="/about"
-                  className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
-                >
-                  <span>PAGE</span>
-                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
-                </Link>
-                <div className="invisible absolute left-0 top-full z-50 w-[200px] translate-y-2 border-t-2 border-[#F03333] bg-white py-3 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
-                  {PAGE_DROPDOWN_LINKS.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className="block px-6 py-1.5 text-[13px] text-[#636363] transition-colors hover:text-[#F03333]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              {/* CONTACT */}
+              <Link
+                href="/contact"
+                className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+              >
+                CONTACT
+              </Link>
+
+              {/* ABOUT US */}
+              <Link
+                href="/about"
+                className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
+              >
+                ABOUT US
+              </Link>
 
               {/* VENDOR */}
               <div className="group/nav relative">
