@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
 import { CheckCircle2, Info } from "lucide-react";
 import { cartItems } from "@/app/(home)/_components/header/headerData";
 
@@ -203,104 +203,109 @@ export default function CheckoutClient() {
 
   return (
     <main className="checkout mx-auto max-w-[1440px] px-4 pb-20 font-poppins text-[13px] text-[#636363] sm:px-6 lg:px-8">
-      {/* Top Notices: Returning Customer & Coupon */}
-      <div className="mb-8 space-y-3">
-        <div className="flex items-center gap-2.5 border-t-2 border-black bg-[#f7f7f7] px-5 py-3.5 text-[13px] text-[#636363]">
-          <Info className="h-4 w-4 shrink-0 text-black" />
-          <span>
-            Returning customer?{" "}
-            <button
-              type="button"
-              onClick={() => setShowLogin((prev) => !prev)}
-              className="cursor-pointer font-medium text-black underline underline-offset-2 hover:text-[#F03333]"
-            >
-              Click here to login
-            </button>
-          </span>
-        </div>
-
-        {showLogin && (
-          <div className="border border-[#ebebeb] bg-white p-6">
-            <p className="mb-4 text-[13px] text-[#636363]">
-              If you have shopped with us before, please enter your details
-              below. If you are a new customer, please proceed to the Billing
-              section.
-            </p>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div>
-                <label className="mb-2.5 block text-[13px] font-medium text-black">
-                  Username or email <span className="text-[#F03333]">*</span>
-                </label>
-                <input
-                  type="text"
-                  className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-                />
-              </div>
-              <div>
-                <label className="mb-2.5 block text-[13px] font-medium text-black">
-                  Password <span className="text-[#F03333]">*</span>
-                </label>
-                <input
-                  type="password"
-                  className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-                />
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowLogin(false)}
-              className="mt-5 cursor-pointer bg-black px-7 py-2.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
-            >
-              Login
-            </button>
-          </div>
-        )}
-
-        <div className="flex items-center gap-2.5 border-t-2 border-black bg-[#f7f7f7] px-5 py-3.5 text-[13px] text-[#636363]">
-          <Info className="h-4 w-4 shrink-0 text-black" />
-          <span>
-            Have a coupon?{" "}
-            <button
-              type="button"
-              onClick={() => setShowCoupon((prev) => !prev)}
-              className="cursor-pointer font-medium text-black underline underline-offset-2 hover:text-[#F03333]"
-            >
-              Click here to enter your code
-            </button>
-          </span>
-        </div>
-
-        {showCoupon && (
-          <form
-            onSubmit={handleApplyCoupon}
-            className="border border-[#ebebeb] bg-white p-6"
-          >
-            <p className="mb-4 text-[13px] text-[#636363]">
-              If you have a coupon code, please apply it below (try{" "}
-              <strong className="text-black">DIGIC10</strong>).
-            </p>
-            <div className="flex flex-wrap items-end gap-4">
-              <input
-                type="text"
-                value={couponInput}
-                onChange={(e) => setCouponInput(e.target.value)}
-                placeholder="Coupon code"
-                className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black sm:w-[260px]"
-              />
+      {/* Top Notices: Returning Customer & Coupon (Optimized 2-Column Layout) */}
+      <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:items-start">
+        {/* Returning Customer */}
+        <div>
+          <div className="flex items-center gap-2.5 border border-[#ebebeb] border-l-2 border-l-black bg-[#fafafa] px-5 py-3.5 text-[13px] text-[#636363]">
+            <Info className="h-4 w-4 shrink-0 text-black" />
+            <span>
+              Returning customer?{" "}
               <button
-                type="submit"
-                className="h-[40px] cursor-pointer bg-black px-6 text-[12px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+                type="button"
+                onClick={() => setShowLogin((prev) => !prev)}
+                className="cursor-pointer font-medium text-black underline underline-offset-2 transition-colors hover:text-[#F03333]"
               >
-                Apply coupon
+                Click here to login
+              </button>
+            </span>
+          </div>
+
+          {showLogin && (
+            <div className="mt-2 border border-[#ebebeb] bg-white p-5">
+              <p className="mb-4 text-[12.5px] leading-[1.6] text-[#636363]">
+                If you have shopped with us before, please enter your details
+                below.
+              </p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-[12.5px] font-medium text-black">
+                    Username or email <span className="text-[#F03333]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    className="h-[38px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
+                  />
+                </div>
+                <div>
+                  <label className="mb-2 block text-[12.5px] font-medium text-black">
+                    Password <span className="text-[#F03333]">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    className="h-[38px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLogin(false)}
+                className="mt-4 cursor-pointer bg-black px-6 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+              >
+                Login
               </button>
             </div>
-            {couponMsg && (
-              <p className="mt-3 text-[12.5px] font-medium text-black">
-                {couponMsg}
+          )}
+        </div>
+
+        {/* Have a Coupon */}
+        <div>
+          <div className="flex items-center gap-2.5 border border-[#ebebeb] border-l-2 border-l-[#F03333] bg-[#fafafa] px-5 py-3.5 text-[13px] text-[#636363]">
+            <Info className="h-4 w-4 shrink-0 text-[#F03333]" />
+            <span>
+              Have a coupon?{" "}
+              <button
+                type="button"
+                onClick={() => setShowCoupon((prev) => !prev)}
+                className="cursor-pointer font-medium text-black underline underline-offset-2 transition-colors hover:text-[#F03333]"
+              >
+                Click here to enter your code
+              </button>
+            </span>
+          </div>
+
+          {showCoupon && (
+            <form
+              onSubmit={handleApplyCoupon}
+              className="mt-2 border border-[#ebebeb] bg-white p-5"
+            >
+              <p className="mb-3 text-[12.5px] text-[#636363]">
+                Enter your coupon code below (try{" "}
+                <strong className="text-black">DIGIC10</strong>).
               </p>
-            )}
-          </form>
-        )}
+              <div className="flex flex-wrap items-end gap-3">
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  placeholder="Coupon code"
+                  className="h-[38px] min-w-[180px] flex-1 border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
+                />
+                <button
+                  type="submit"
+                  className="h-[38px] cursor-pointer bg-black px-5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+                >
+                  Apply coupon
+                </button>
+              </div>
+              {couponMsg && (
+                <p className="mt-2.5 text-[12px] font-medium text-black">
+                  {couponMsg}
+                </p>
+              )}
+            </form>
+          )}
+        </div>
       </div>
 
       {/* Main Checkout Form */}
