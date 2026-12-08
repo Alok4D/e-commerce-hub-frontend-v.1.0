@@ -16,6 +16,9 @@ interface HeroSlide {
   ctaHref: string;
   ctaBg: string;
   ctaText: string;
+  cols: number;
+  rows: number;
+  transitionType: "boxfade" | "edges" | "center";
 }
 
 const HERO_SLIDES: HeroSlide[] = [
@@ -31,6 +34,9 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaHref: "/shop",
     ctaBg: "#ffe401",
     ctaText: "#000000",
+    cols: 7,
+    rows: 4,
+    transitionType: "boxfade",
   },
   {
     id: 2,
@@ -44,6 +50,9 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaHref: "/shop",
     ctaBg: "#ff3c01",
     ctaText: "#ffffff",
+    cols: 12,
+    rows: 2,
+    transitionType: "edges",
   },
   {
     id: 3,
@@ -57,19 +66,39 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaHref: "/shop",
     ctaBg: "#336adb",
     ctaText: "#ffffff",
+    cols: 3,
+    rows: 3,
+    transitionType: "center",
   },
 ];
 
-const COLS = 7;
-const ROWS = 3;
-const TILES = Array.from({ length: COLS * ROWS }, (_, index) => {
-  const col = index % COLS;
-  const row = Math.floor(index / COLS);
-  // Pseudo-random staggered delay & rotation matching Revolution Slider boxfade/boxrandomrotate
-  const delayMs = ((col * 65 + row * 95 + ((col + row) % 3) * 55) % 420);
-  const rot = ((index % 2 === 0 ? 1 : -1) * (4 + (index % 5) * 2));
-  return { index, col, row, delayMs, rot };
-});
+function buildTiles(cols: number, rows: number, type: HeroSlide["transitionType"]) {
+  const total = cols * rows;
+  const centerCol = (cols - 1) / 2;
+  const centerRow = (rows - 1) / 2;
+
+  return Array.from({ length: total }, (_, index) => {
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+
+    let delayMs = 0;
+    if (type === "boxfade") {
+      // Deterministic pseudo-random mosaic stagger matching Digic Screenshot
+      delayMs = ((col * 137 + row * 211 + (col ^ row) * 73) % 520);
+    } else if (type === "edges") {
+      // Animate from outer columns inward
+      const distFromEdge = Math.min(col, cols - 1 - col);
+      delayMs = distFromEdge * 55 + row * 80;
+    } else {
+      // Animate from center outward
+      const dist = Math.abs(col - centerCol) + Math.abs(row - centerRow);
+      delayMs = Math.round(dist * 120);
+    }
+
+    const tileY = row === 0 ? "-22px" : "22px";
+    return { index, col, row, delayMs, tileY };
+  });
+}
 
 export default function HeroHome10Section() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -112,12 +141,17 @@ export default function HeroHome10Section() {
 
   useEffect(() => {
     if (prevIndex === null) return;
-    const cleanup = setTimeout(() => setPrevIndex(null), 1150);
+    const cleanup = setTimeout(() => setPrevIndex(null), 1300);
     return () => clearTimeout(cleanup);
   }, [prevIndex, transitionKey]);
 
   const activeSlide = HERO_SLIDES[activeIndex];
   const previousSlide = prevIndex !== null ? HERO_SLIDES[prevIndex] : null;
+  const tiles = buildTiles(
+    activeSlide.cols,
+    activeSlide.rows,
+    activeSlide.transitionType,
+  );
 
   return (
     <section
@@ -128,35 +162,50 @@ export default function HeroHome10Section() {
     >
       {/* Full-width responsive slider height matching Digic Home 10 (400px -> 500px -> 650px -> 762px) */}
       <div className="relative h-[400px] w-full sm:h-[500px] lg:h-[650px] xl:h-[762px]">
-        {/* Active Slide Background Image */}
+        {/* Base Layer: If transitioning, hold previous slide underneath; otherwise show active slide */}
         <div className="absolute inset-0 z-10 overflow-hidden">
           <img
-            key={`bg-${activeSlide.id}-${transitionKey}`}
-            src={activeSlide.image}
+            src={previousSlide ? previousSlide.image : activeSlide.image}
             alt={`${activeSlide.accentWord} ${activeSlide.titleLine1} ${activeSlide.titleLine2}`}
-            className="animate-digic-hero-bg h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-center"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-black/10 to-transparent lg:from-black/15 lg:via-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/30 via-black/10 to-transparent lg:from-black/10 lg:via-transparent" />
         </div>
 
-        {/* 7x3 Box-Fade / Random-Rotate Tile Transition Overlay from Previous Slide */}
+        {/* Active Slide Crisp Tile Grid Entrance Overlay (boxfade / edges / center) */}
         {previousSlide && (
           <div
             key={`tiles-${transitionKey}`}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-15 grid grid-cols-7 grid-rows-3 overflow-hidden"
+            className="pointer-events-none absolute inset-0 z-[15] grid overflow-hidden"
+            style={{
+              gridTemplateColumns: `repeat(${activeSlide.cols}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${activeSlide.rows}, minmax(0, 1fr))`,
+            }}
           >
-            {TILES.map((tile) => (
+            {tiles.map((tile) => (
               <div
                 key={tile.index}
-                className="animate-digic-hero-tile h-full w-full overflow-hidden"
+                className={`h-full w-full overflow-hidden ${
+                  activeSlide.transitionType === "edges"
+                    ? "animate-digic-hero-tile-edge"
+                    : "animate-digic-hero-tile-in"
+                }`}
                 style={
                   {
-                    backgroundImage: `url('${previousSlide.image}')`,
-                    backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
-                    backgroundPosition: `${(tile.col / (COLS - 1)) * 100}% ${(tile.row / (ROWS - 1)) * 100}%`,
+                    backgroundImage: `url('${activeSlide.image}')`,
+                    backgroundSize: `${activeSlide.cols * 100}% ${activeSlide.rows * 100}%`,
+                    backgroundPosition: `${
+                      activeSlide.cols > 1
+                        ? (tile.col / (activeSlide.cols - 1)) * 100
+                        : 50
+                    }% ${
+                      activeSlide.rows > 1
+                        ? (tile.row / (activeSlide.rows - 1)) * 100
+                        : 50
+                    }%`,
                     animationDelay: `${tile.delayMs}ms`,
-                    "--tile-rot": `${tile.rot}deg`,
+                    "--tile-y": tile.tileY,
                   } as React.CSSProperties
                 }
               />
@@ -181,16 +230,20 @@ export default function HeroHome10Section() {
             </div>
 
             {/* Main Heading: Appliances / Presidents' Day */}
-            <h1 className="animate-digic-hero-title mt-1 text-[34px] font-medium leading-[1.12] text-white sm:text-[42px] lg:text-[50px] lg:leading-[60px]">
-              {activeSlide.titleLine1}
-              <br />
-              {activeSlide.titleLine2}
-            </h1>
+            <div className="overflow-hidden">
+              <h1 className="animate-digic-hero-title mt-1 text-[34px] font-medium leading-[1.12] text-white sm:text-[42px] lg:text-[50px] lg:leading-[60px]">
+                {activeSlide.titleLine1}
+                <br />
+                {activeSlide.titleLine2}
+              </h1>
+            </div>
 
             {/* Subtitle */}
-            <p className="animate-digic-hero-subtitle mt-3 hidden max-w-[540px] text-[15px] font-medium leading-[25px] text-white/95 md:block lg:text-[18px]">
-              {activeSlide.subtitle}
-            </p>
+            <div className="overflow-hidden">
+              <p className="animate-digic-hero-subtitle mt-3 hidden max-w-[540px] text-[15px] font-medium leading-[25px] text-white/95 md:block lg:text-[18px]">
+                {activeSlide.subtitle}
+              </p>
+            </div>
 
             {/* CTA Pill Button with White Circle Arrow */}
             <div className="animate-digic-hero-btn mt-6 lg:mt-7">
