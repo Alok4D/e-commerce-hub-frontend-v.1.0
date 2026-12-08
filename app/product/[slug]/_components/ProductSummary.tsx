@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Heart, Shuffle } from "lucide-react";
 import { ProductDetailData } from "./productLookup";
 import WishlistModal from "@/app/(home)/_components/digic-deals/WishlistModal";
+import { useCompare } from "@/app/compare/_components/CompareContext";
 
 interface ProductSummaryProps {
   product: ProductDetailData;
@@ -14,6 +15,8 @@ export default function ProductSummary({ product }: ProductSummaryProps) {
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
+  const { addToCompare, isInCompare } = useCompare();
+  const compared = isInCompare(product.id);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
@@ -198,13 +201,16 @@ export default function ProductSummary({ product }: ProductSummaryProps) {
           <span>Browse wishlist</span>
         </button>
 
-        <Link
-          href="/compare"
-          className="inline-flex items-center gap-2 text-[13px] text-black transition-colors hover:text-[#F03333]"
+        <button
+          type="button"
+          onClick={() => addToCompare(product)}
+          className={`inline-flex cursor-pointer items-center gap-2 text-[13px] transition-colors hover:text-[#F03333] ${
+            compared ? "font-medium text-[#F03333]" : "text-black"
+          }`}
         >
           <Shuffle className="h-4 w-4" />
-          <span>Compare</span>
-        </Link>
+          <span>{compared ? "Browse compare" : "Compare"}</span>
+        </button>
       </div>
 
       <WishlistModal

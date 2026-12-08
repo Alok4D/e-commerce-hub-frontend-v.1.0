@@ -6,6 +6,7 @@ import { categories, homeSubLinks } from "./header/headerData";
 import SidebarDrawer from "./header/SidebarDrawer";
 import CartDropdown from "./header/CartDropdown";
 import { Menu, ChevronDown, ChevronRight, Truck } from "lucide-react";
+import { useCompare } from "@/app/compare/_components/CompareContext";
 
 interface DepartmentFlyout {
   leftHeading: string;
@@ -291,6 +292,7 @@ export default function MainHeader() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [departmentsOpen, setDepartmentsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
+  const { items: compareItems } = useCompare();
 
   const categoryRef = useRef<HTMLDivElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
@@ -509,7 +511,7 @@ export default function MainHeader() {
             <Link
               href="/compare"
               aria-label="Compare products"
-              className="text-[#333e48] transition-colors hover:text-[#0062bd]"
+              className="relative text-[#333e48] transition-colors hover:text-[#0062bd]"
             >
               <svg
                 width="20"
@@ -526,6 +528,11 @@ export default function MainHeader() {
                 <path d="M7 22l-3-3 3-3" />
                 <path d="M21 13v1a5 5 0 0 1-5 5H4" />
               </svg>
+              {compareItems.length > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#F03333] px-1 text-[10px] font-semibold text-white">
+                  {compareItems.length}
+                </span>
+              )}
             </Link>
 
             <Link

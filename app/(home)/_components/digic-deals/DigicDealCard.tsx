@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { DigicDealProduct } from "./digicDealsData";
 import QuickViewModal from "./QuickViewModal";
+import { useCompare } from "@/app/compare/_components/CompareContext";
 
 interface DigicDealCardProps {
   product: DigicDealProduct;
@@ -15,6 +16,8 @@ export default function DigicDealCard({
   variant = "deals",
 }: DigicDealCardProps) {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const { addToCompare, isInCompare } = useCompare();
+  const compared = isInCompare(product.id);
   const isShowcase = variant === "showcase";
 
   return (
@@ -99,10 +102,15 @@ export default function DigicDealCard({
           </div>
 
           <div className="group/btn relative">
-            <Link
-              href="/compare"
+            <button
+              type="button"
+              onClick={() => addToCompare(product)}
               aria-label="Compare"
-              className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+              className={`flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full transition-colors duration-150 ${
+                compared
+                  ? "bg-[#F03333] text-white"
+                  : "bg-white text-black hover:bg-[#F03333] hover:text-white"
+              }`}
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M16 3h5v5" />
@@ -111,9 +119,9 @@ export default function DigicDealCard({
                 <path d="m15 15 6 6" />
                 <path d="M4 4l5 5" />
               </svg>
-            </Link>
+            </button>
             <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
-              Compare
+              {compared ? "In Compare" : "Compare"}
               <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-black" />
             </span>
           </div>
