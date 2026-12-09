@@ -87,7 +87,7 @@ export default function LoginForm() {
 
           <div className="mt-2.5 flex justify-end">
             <Link
-              href="/login"
+              href="/forgot-password"
               className="text-[12.5px] text-[#636363] transition-colors hover:text-[#F03333]"
             >
               Forgot Password?
