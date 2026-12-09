@@ -28,13 +28,14 @@ export default function TopHeader() {
   }, []);
 
   return (
-    <div className="w-full border-b border-[#ebebeb] bg-white font-open-sans text-[13px] text-[#333e48]">
-      <div className="mx-auto flex max-w-[1430px] flex-col items-center justify-between gap-2 px-4 py-2.5 sm:px-6 md:flex-row lg:px-8">
-        {/* Left: Phone & Email */}
-        <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-1.5">
+    <div className="w-full border-b border-[#ebebeb] bg-white font-open-sans text-[12px] text-[#333e48] lg:text-[13px]">
+      <div className="mx-auto flex max-w-[1430px] items-center justify-between gap-2 px-3.5 py-2 sm:px-6 lg:px-8 lg:py-2.5">
+        {/* Left Section: Compact Call + Track Order on mobile, Phone + Email on desktop */}
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-4 lg:gap-7">
           <a
             href="tel:+060800801858"
-            className="inline-flex items-center gap-2 text-[#333e48] transition-colors hover:text-[#0062bd]"
+            aria-label="Call +060 (800) 801-858"
+            className="inline-flex shrink-0 items-center gap-1.5 text-[#333e48] transition-colors hover:text-[#0062bd] lg:gap-2"
           >
             <svg
               width="14"
@@ -47,12 +48,44 @@ export default function TopHeader() {
             >
               <path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2Z" />
             </svg>
-            <span>+060 (800) 801-858</span>
+            <span className="hidden whitespace-nowrap sm:inline">
+              +060 (800) 801-858
+            </span>
           </a>
 
+          {/* Mobile-only quick Track Order link so left side stays balanced in 1 row */}
+          <span
+            className="h-3 w-[1px] bg-[#dcdcdc] md:hidden"
+            aria-hidden="true"
+          />
+          <Link
+            href="/track-order"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#333e48] transition-colors hover:text-[#0062bd] md:hidden"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0 text-[#4f5962]"
+            >
+              <path d="M10 17h4V5H4v12h2" />
+              <path d="M14 9h4l3 3v5h-3" />
+              <circle cx="7.5" cy="17.5" r="2" />
+              <circle cx="17.5" cy="17.5" r="2" />
+            </svg>
+            <span>Track Order</span>
+          </Link>
+
+          {/* Desktop Email */}
           <a
             href="mailto:info@electro.com"
-            className="inline-flex items-center gap-2 text-[#333e48] transition-colors hover:text-[#0062bd]"
+            className="hidden items-center gap-2 whitespace-nowrap text-[#333e48] transition-colors hover:text-[#0062bd] lg:inline-flex"
           >
             <svg
               width="15"
@@ -73,12 +106,12 @@ export default function TopHeader() {
           </a>
         </div>
 
-        {/* Right: Store Locator, Track Your Order, Currency, Auth */}
-        <div className="flex flex-wrap items-center justify-center gap-y-1.5">
-          {/* Store Locator */}
+        {/* Right Section: Store Locator, Track Your Order, Currency, Auth */}
+        <div className="flex shrink-0 items-center">
+          {/* Store Locator (md and up) */}
           <Link
             href="/store-locator"
-            className="inline-flex items-center gap-2 px-3 text-[#333e48] transition-colors hover:text-[#0062bd] first:pl-0"
+            className="hidden items-center gap-2 whitespace-nowrap pr-3 text-[#333e48] transition-colors hover:text-[#0062bd] md:inline-flex"
           >
             <svg
               width="14"
@@ -98,12 +131,15 @@ export default function TopHeader() {
             <span>Store Locator</span>
           </Link>
 
-          <span className="h-3.5 w-[1px] bg-[#dcdcdc]" aria-hidden="true" />
+          <span
+            className="hidden h-3.5 w-[1px] bg-[#dcdcdc] md:inline-block"
+            aria-hidden="true"
+          />
 
-          {/* Track Your Order */}
+          {/* Track Your Order (md and up) */}
           <Link
             href="/track-order"
-            className="inline-flex items-center gap-2 px-3 text-[#333e48] transition-colors hover:text-[#0062bd]"
+            className="hidden items-center gap-2 whitespace-nowrap px-3 text-[#333e48] transition-colors hover:text-[#0062bd] md:inline-flex"
           >
             <svg
               width="16"
@@ -127,23 +163,27 @@ export default function TopHeader() {
             <span>Track Your Order</span>
           </Link>
 
-          <span className="h-3.5 w-[1px] bg-[#dcdcdc]" aria-hidden="true" />
+          <span
+            className="hidden h-3.5 w-[1px] bg-[#dcdcdc] md:inline-block"
+            aria-hidden="true"
+          />
 
-          {/* Currency Dropdown */}
-          <div className="relative px-3" ref={dropdownRef}>
+          {/* Currency Dropdown (single ref works across mobile & desktop) */}
+          <div className="relative pr-2.5 md:px-3" ref={dropdownRef}>
             <button
               type="button"
               onClick={() => setCurrencyOpen((prev) => !prev)}
               aria-expanded={currencyOpen}
-              className="inline-flex cursor-pointer items-center gap-1.5 text-[#333e48] transition-colors hover:text-[#0062bd]"
+              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap text-[#333e48] transition-colors hover:text-[#0062bd] lg:gap-1.5"
             >
               <span className="font-bold text-[#333e48]">
                 {selectedCurrency.symbol}
               </span>
-              <span>{selectedCurrency.label}</span>
+              <span className="lg:hidden">{selectedCurrency.code}</span>
+              <span className="hidden lg:inline">{selectedCurrency.label}</span>
               <svg
-                width="12"
-                height="12"
+                width="11"
+                height="11"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -169,7 +209,7 @@ export default function TopHeader() {
                       setSelectedCurrency(currency);
                       setCurrencyOpen(false);
                     }}
-                    className={`flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-[13px] transition-colors hover:bg-[#f5f5f5] ${
+                    className={`flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-[12.5px] transition-colors hover:bg-[#f5f5f5] lg:text-[13px] ${
                       selectedCurrency.code === currency.code
                         ? "font-semibold text-[#333e48]"
                         : "text-[#4f5962]"
@@ -186,7 +226,7 @@ export default function TopHeader() {
           <span className="h-3.5 w-[1px] bg-[#dcdcdc]" aria-hidden="true" />
 
           {/* Register or Sign in */}
-          <div className="inline-flex items-center gap-2 pl-3 text-[#333e48]">
+          <div className="inline-flex items-center gap-1.5 whitespace-nowrap pl-2.5 text-[#333e48] md:gap-2 md:pl-3">
             <svg
               width="14"
               height="14"
@@ -205,11 +245,13 @@ export default function TopHeader() {
             <div className="inline-flex items-center gap-1">
               <Link
                 href="/register"
-                className="transition-colors hover:text-[#0062bd]"
+                className="hidden transition-colors hover:text-[#0062bd] min-[360px]:inline"
               >
                 Register
               </Link>
-              <span className="text-[#9e9e9e]">or</span>
+              <span className="hidden text-[#9e9e9e] min-[360px]:inline">
+                or
+              </span>
               <Link
                 href="/login"
                 className="transition-colors hover:text-[#0062bd]"
