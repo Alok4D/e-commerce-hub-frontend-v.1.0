@@ -35,8 +35,9 @@ export default function Page() {
       <DigicDualBanners />
 
       <DigicTabProductsSection />
+      <DigicSuperValueBanner />
 
-      <DigicTvHomeTheaterSection />
+     
 
       <DigicCategoryShowcase
         title="Laptops & Computers"
@@ -54,10 +55,11 @@ export default function Page() {
         tabs={["Apple", "Samsung", "Xiaomi", "Realme", "Nokia"]}
         products={mobileProducts}
       />
+       <DigicTvHomeTheaterSection />
        <HotAccessoriesSection />
       <BottomPromoBanners />
       {/* <PopularCategories /> */}
-      <DigicSuperValueBanner />
+      
       <FullPromoBanner />
       {/* <MidPromoBanners /> */}
       {/* <CategoryProductShowcase
