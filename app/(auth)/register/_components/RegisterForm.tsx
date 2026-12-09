@@ -21,27 +21,27 @@ export default function RegisterForm() {
   return (
     <div className="order-2 flex min-h-[54vh] w-full items-center justify-center bg-white px-6 py-12 font-poppins sm:px-14 lg:order-1 lg:col-span-5 lg:min-h-screen lg:px-12 xl:px-20">
       <div className="w-full max-w-[420px]">
-        {/* Oslo Signature Highlighted Heading */}
-        <h1 className="group/title relative inline-block text-[24px] font-semibold leading-[1.2] tracking-[0.02em] text-[#262834] sm:text-[28px]">
+        {/* Highlighted Heading */}
+        <h1 className="group/title relative inline-block text-[24px] font-semibold leading-[1.2] tracking-[0.02em] text-black sm:text-[28px]">
           <span className="relative z-10">CREATE ACCOUNT</span>
           <span
             aria-hidden="true"
-            className="absolute bottom-0 left-0 z-0 h-[48%] w-full bg-[#F03333]/15 transition-all duration-500 group-hover/title:h-full"
+            className="absolute bottom-0 left-0 z-0 h-[45%] w-full bg-[#F03333]/15 transition-all duration-500 group-hover/title:h-full"
           />
         </h1>
 
-        <p className="mb-[26px] mt-1.5 text-[14px] leading-[1.6] text-[#767676]">
+        <p className="mb-[26px] mt-1.5 text-[13.5px] leading-[1.6] text-[#636363]">
           How do i get access order, wishlist and recommendation ?
         </p>
 
-        {/* Pill Form */}
+        {/* Project-Consistent Form (4px Corners + Animated Buttons) */}
         <form onSubmit={handleSubmit}>
           <div>
             <label
               htmlFor="register-fullname"
-              className="mb-2 block text-[14.5px] font-medium text-[#262834]"
+              className="mb-2 block text-[13.5px] font-medium text-black"
             >
-              Full Name
+              Full Name <span className="text-[#F03333]">*</span>
             </label>
             <input
               id="register-fullname"
@@ -50,16 +50,16 @@ export default function RegisterForm() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Enter your full name"
-              className="h-[46px] w-full rounded-full border border-[#dddddd] bg-white px-5 text-[14px] text-[#262834] outline-none transition-colors placeholder:text-[#a3a3a3] focus:border-[#F03333]"
+              className="h-[48px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
             />
           </div>
 
-          <div className="mt-[22px]">
+          <div className="mt-[20px]">
             <label
               htmlFor="register-email"
-              className="mb-2 block text-[14.5px] font-medium text-[#262834]"
+              className="mb-2 block text-[13.5px] font-medium text-black"
             >
-              Email
+              Email <span className="text-[#F03333]">*</span>
             </label>
             <input
               id="register-email"
@@ -68,16 +68,16 @@ export default function RegisterForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
-              className="h-[46px] w-full rounded-full border border-[#dddddd] bg-white px-5 text-[14px] text-[#262834] outline-none transition-colors placeholder:text-[#a3a3a3] focus:border-[#F03333]"
+              className="h-[48px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
             />
           </div>
 
-          <div className="mt-[22px]">
+          <div className="mt-[20px]">
             <label
               htmlFor="register-password"
-              className="mb-2 block text-[14.5px] font-medium text-[#262834]"
+              className="mb-2 block text-[13.5px] font-medium text-black"
             >
-              Password
+              Password <span className="text-[#F03333]">*</span>
             </label>
             <div className="relative">
               <input
@@ -87,13 +87,13 @@ export default function RegisterForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a password"
-                className="h-[46px] w-full rounded-full border border-[#dddddd] bg-white pl-5 pr-12 text-[14px] text-[#262834] outline-none transition-colors placeholder:text-[#a3a3a3] focus:border-[#F03333]"
+                className="h-[48px] w-full rounded-[4px] border border-[#e4e4e4] bg-white pl-4 pr-11 text-[13.5px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[#767676] transition-colors hover:text-[#262834]"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer text-[#767676] transition-colors hover:text-black"
               >
                 {showPassword ? (
                   <EyeOff className="h-[17px] w-[17px]" />
@@ -104,19 +104,19 @@ export default function RegisterForm() {
             </div>
           </div>
 
-          {/* Primary SignUp Pill Button */}
+          {/* Primary SignUp Button (Project 4px Corner + Smooth Red Wipe Animation) */}
           <button
             type="submit"
-            className="group/btn mt-7 flex h-[46px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-black px-8 text-[14.5px] font-medium text-white transition-all duration-300 hover:bg-[#F03333]"
+            className="group/btn relative z-0 mt-7 flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[4px] bg-black px-8 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors duration-300 before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-0 before:bg-[#F03333] before:transition-all before:duration-300 hover:before:h-full"
           >
-            <span>SignUp</span>
+            <span>Sign Up</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
           </button>
 
-          {/* Secondary Outline Home Pill Button */}
+          {/* Secondary Outline Home Button (Project 4px Corner + Smooth Black Wipe Animation) */}
           <Link
             href="/"
-            className="group/home mt-3 flex h-[46px] w-full items-center justify-center gap-2.5 rounded-full border border-[#dddddd] bg-white px-8 text-[14.5px] font-medium text-[#262834] transition-all duration-300 hover:border-black hover:bg-black hover:text-white"
+            className="group/home relative z-0 mt-3 flex h-[48px] w-full items-center justify-center gap-2 overflow-hidden rounded-[4px] border border-black bg-white px-8 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-black transition-colors duration-300 before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-0 before:bg-black before:transition-all before:duration-300 hover:text-white hover:before:h-full"
           >
             <span>Home</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/home:translate-x-1" />
@@ -124,7 +124,7 @@ export default function RegisterForm() {
         </form>
 
         {/* Switch to Login */}
-        <p className="mt-5 text-center text-[13.5px] text-[#767676]">
+        <p className="mt-5 text-center text-[13px] text-[#636363]">
           Already have an Account?{" "}
           <Link
             href="/login"
@@ -135,46 +135,30 @@ export default function RegisterForm() {
         </p>
 
         {/* Or Divider */}
-        <div className="relative my-[28px] text-center">
+        <div className="relative my-[26px] text-center">
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 top-1/2 h-[1px] -translate-y-1/2 bg-[#dddddd]"
+            className="absolute inset-x-0 top-1/2 h-[1px] -translate-y-1/2 bg-[#e5e5e5]"
           />
-          <span className="relative z-10 bg-white px-2.5 text-[13px] text-[#767676]">
+          <span className="relative z-10 bg-white px-3 text-[12.5px] text-[#888888]">
             Or
           </span>
         </div>
 
-        {/* Social Sign-up Pill Links */}
-        <div className="space-y-4">
-          <a
-            href="https://www.google.com/"
-            target="_blank"
-            rel="noreferrer"
-            className="flex h-[46px] w-full items-center justify-center gap-3 rounded-full bg-[#fafafa] px-5 text-[14px] text-[#767676] shadow-[0_0_8px_#eeeeee] transition-all duration-200 hover:bg-white hover:text-[#262834] hover:shadow-md"
-          >
-            <img
-              src="/images/auth/google.png"
-              alt="Google"
-              className="h-[18px] w-[18px] object-contain"
-            />
-            <span>Sign up</span>
-          </a>
-
-          <a
-            href="https://www.facebook.com/"
-            target="_blank"
-            rel="noreferrer"
-            className="flex h-[46px] w-full items-center justify-center gap-3 rounded-full bg-[#fafafa] px-5 text-[14px] text-[#767676] shadow-[0_0_8px_#eeeeee] transition-all duration-200 hover:bg-white hover:text-[#262834] hover:shadow-md"
-          >
-            <img
-              src="/images/auth/fb.png"
-              alt="Facebook"
-              className="h-[18px] w-[18px] object-contain"
-            />
-            <span>Sign up</span>
-          </a>
-        </div>
+        {/* Google Sign-up Button Only (Facebook removed, 4px Corner) */}
+        <a
+          href="https://www.google.com/"
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-[48px] w-full items-center justify-center gap-3 rounded-[4px] border border-[#e4e4e4] bg-[#fafafa] px-5 text-[13.5px] font-medium text-[#333333] transition-all duration-200 hover:border-black hover:bg-white"
+        >
+          <img
+            src="/images/auth/google.png"
+            alt="Google"
+            className="h-[18px] w-[18px] object-contain"
+          />
+          <span>Continue with Google</span>
+        </a>
       </div>
     </div>
   );
