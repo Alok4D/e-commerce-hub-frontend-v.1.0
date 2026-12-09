@@ -7,6 +7,7 @@ import DealsOfTheDay from "./_components/DealsOfTheDay";
 import DigicDealsSection from "./_components/DigicDealsSection";
 import HotAccessoriesSection from "./_components/HotAccessoriesSection";
 import DigicDualBanners from "./_components/DigicDualBanners";
+import DigicTabProductsSection from "./_components/DigicTabProductsSection";
 import DigicSuperValueBanner from "./_components/DigicSuperValueBanner";
 import DigicCategoryShowcase from "./_components/DigicCategoryShowcase";
 import { laptopProducts, mobileProducts } from "./_components/digic-deals/digicDealsData";
@@ -31,7 +32,9 @@ export default function Page() {
       <DigicDealsSection />
      
       <DigicDualBanners />
-     
+
+      <DigicTabProductsSection />
+
       <DigicCategoryShowcase
         title="Laptops & Computers"
         bannerTitle="MacBook Air 2020"
