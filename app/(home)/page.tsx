@@ -8,6 +8,7 @@ import DigicDealsSection from "./_components/DigicDealsSection";
 import HotAccessoriesSection from "./_components/HotAccessoriesSection";
 import DigicDualBanners from "./_components/DigicDualBanners";
 import DigicTabProductsSection from "./_components/DigicTabProductsSection";
+import DigicTvHomeTheaterSection from "./_components/DigicTvHomeTheaterSection";
 import DigicSuperValueBanner from "./_components/DigicSuperValueBanner";
 import DigicCategoryShowcase from "./_components/DigicCategoryShowcase";
 import { laptopProducts, mobileProducts } from "./_components/digic-deals/digicDealsData";
@@ -34,6 +35,8 @@ export default function Page() {
       <DigicDualBanners />
 
       <DigicTabProductsSection />
+
+      <DigicTvHomeTheaterSection />
 
       <DigicCategoryShowcase
         title="Laptops & Computers"
