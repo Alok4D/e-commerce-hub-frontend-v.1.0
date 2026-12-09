@@ -60,7 +60,7 @@ export default function Page() {
       <BottomPromoBanners />
       {/* <PopularCategories /> */}
       
-      <FullPromoBanner />
+      {/* <FullPromoBanner /> */}
       {/* <MidPromoBanners /> */}
       {/* <CategoryProductShowcase
         title="Headphones"
