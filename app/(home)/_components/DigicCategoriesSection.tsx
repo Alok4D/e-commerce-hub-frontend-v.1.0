@@ -42,7 +42,7 @@ const digicCategories = [
 
 export default function DigicCategoriesSection() {
   return (
-    <section className="mb-[75px] w-full bg-[#F1F4F9] pb-[55px] pt-[50px] font-poppins text-[13px] text-[#636363]">
+    <section className="mb-[0px] w-full bg-[#F1F4F9] pb-[55px] pt-[50px] font-poppins text-[13px] text-[#636363]">
       <div className="mx-auto max-w-[1430px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
           {digicCategories.map((cat) => (
