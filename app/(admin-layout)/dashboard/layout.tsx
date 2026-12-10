@@ -23,7 +23,7 @@ const ADMIN_ROUTES = [
   { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
 ];
 
-function ElectroWordmark({ className = "h-[28px] w-auto" }: { className?: string }) {
+function ElectroWordmark({ className = "h-7 w-auto" }: { className?: string }) {
   return (
     <svg
       version="1.1"
