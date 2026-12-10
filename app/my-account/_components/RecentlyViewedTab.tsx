@@ -28,7 +28,7 @@ export default function RecentlyViewedTab({ items }: RecentlyViewedTabProps) {
           >
             <Link
               href={item.href}
-              className="mb-4 flex h-[180px] w-full items-center justify-center overflow-hidden bg-[#f4f4f4] p-4"
+              className="mb-4 flex h-[180px] w-full items-center justify-center overflow-hidden bg-[#f4f4f4]"
             >
               <img
                 src={item.image}

@@ -28,7 +28,7 @@ export default function AccountReviewsTab({ reviews }: AccountReviewsTabProps) {
             <div className="flex items-start gap-4">
               <Link
                 href={review.href}
-                className="flex h-[74px] w-[74px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4] p-2"
+                className="flex h-[74px] w-[74px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4]"
               >
                 <img
                   src={review.productImage}

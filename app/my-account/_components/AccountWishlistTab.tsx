@@ -54,7 +54,7 @@ export default function AccountWishlistTab({
               <div className="flex items-center gap-4">
                 <Link
                   href={item.href}
-                  className="flex h-[74px] w-[74px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4] p-2"
+                  className="flex h-[74px] w-[74px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4]"
                 >
                   <img
                     src={item.image}
