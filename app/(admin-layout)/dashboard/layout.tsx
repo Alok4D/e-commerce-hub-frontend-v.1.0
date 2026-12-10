@@ -19,12 +19,12 @@ const ADMIN_ROUTES = [
   { href: "/dashboard", label: "Overview", icon: Home },
   { href: "/dashboard/products", label: "Products", icon: Package },
   { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag },
-  { href: "/dashboard/users", label: "Customers", icon: Users },
+  { href: "/dashboard/users", label: "Users", icon: Users },
   { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
 ];
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  
+
   const router = useRouter();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
