@@ -75,7 +75,7 @@ export default function Page() {
         bannerAlt="Smartphones and tablets promo"
       /> */}
       {/* <RecommendationSection /> */}
-      {/* <BrandCarousel /> */}
+      <BrandCarousel />
       <Footer />
     </div>
   );
