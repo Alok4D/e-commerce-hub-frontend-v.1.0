@@ -11,10 +11,10 @@ interface AccountOrdersTabProps {
 }
 
 const STATUS_BADGE_MAP: Record<OrderDeliveryStatus, string> = {
-  Pending: "bg-amber-50 text-amber-700",
-  Processing: "bg-blue-50 text-blue-700",
-  Completed: "bg-emerald-50 text-emerald-700",
-  Cancelled: "bg-red-50 text-[#F03333]",
+  Pending: "border-[#e4e4e4] bg-[#fafafa] text-black",
+  Processing: "border-black bg-black text-white",
+  Completed: "border-[#e4e4e4] bg-[#f4f4f4] text-black",
+  Cancelled: "border-[#F03333] bg-[#F03333] text-white",
 };
 
 export default function AccountOrdersTab({
@@ -27,28 +27,28 @@ export default function AccountOrdersTab({
   return (
     <div className="space-y-6">
       <div className="border-b border-[#ebebeb] pb-4">
-        <h2 className="text-[20px] font-semibold text-black">My Orders</h2>
-        <p className="mt-0.5 text-[13px] text-[#636363]">
-          View your order history, payment status, track shipments, or cancel
-          pending orders.
+        <h2 className="text-[22px] font-semibold text-black">My Orders</h2>
+        <p className="mt-1 text-[13.5px] text-[#636363]">
+          View your order IDs, product details, payment status, track shipments,
+          or cancel pending orders.
         </p>
       </div>
 
       {orders.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[#ebebeb] bg-[#fafafa] p-6 text-[14px]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border border-[#e9e9e9] bg-[#fafafa] p-6 text-[14px]">
           <span>No order has been made yet.</span>
           <Link
             href="/shop"
-            className="rounded-[4px] bg-black px-5 py-2.5 text-[12px] font-medium uppercase tracking-wide text-white transition-colors hover:bg-[#F03333]"
+            className="bg-black px-6 py-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
           >
             Browse products
           </Link>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-[6px] border border-[#ebebeb] bg-white">
+        <div className="overflow-x-auto border border-[#e9e9e9] bg-white">
           <table className="w-full min-w-[780px] border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-[#ebebeb] bg-[#fafafa] text-[12px] font-semibold uppercase tracking-wide text-black">
+              <tr className="border-b border-[#e9e9e9] bg-[#fafafa] text-[11.5px] font-semibold uppercase tracking-[0.05em] text-black">
                 <th className="px-4 py-3.5">Order ID</th>
                 <th className="px-4 py-3.5">Product Information</th>
                 <th className="px-4 py-3.5">Order Date</th>
@@ -58,7 +58,7 @@ export default function AccountOrdersTab({
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ebebeb]">
+            <tbody className="divide-y divide-[#f2f2f2]">
               {orders.map((order) => {
                 const canCancel =
                   order.orderStatus === "Pending" ||
@@ -71,7 +71,7 @@ export default function AccountOrdersTab({
                       <button
                         type="button"
                         onClick={() => setSelectedOrder(order)}
-                        className="cursor-pointer hover:text-[#F03333]"
+                        className="cursor-pointer transition-colors hover:text-[#F03333]"
                       >
                         {order.id}
                       </button>
@@ -82,13 +82,13 @@ export default function AccountOrdersTab({
                         <img
                           src={firstProduct.image}
                           alt={firstProduct.title}
-                          className="h-11 w-11 shrink-0 rounded-[4px] border border-[#ebebeb] bg-white object-contain p-1"
+                          className="h-12 w-12 shrink-0 bg-[#f4f4f4] object-contain p-1"
                         />
                         <div className="min-w-0">
                           <div className="line-clamp-1 font-medium text-black">
                             {firstProduct.title}
                           </div>
-                          <div className="text-[11.5px] text-[#767676]">
+                          <div className="text-[11.5px] text-[#999999]">
                             {order.products.length > 1
                               ? `+${order.products.length - 1} more item`
                               : `Qty: ${firstProduct.qty}`}
@@ -104,20 +104,14 @@ export default function AccountOrdersTab({
                     </td>
 
                     <td className="px-4 py-4">
-                      <span
-                        className={`inline-block rounded-[4px] px-2.5 py-0.5 text-[11.5px] font-medium ${
-                          order.paymentStatus === "Paid"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-[#f5f5f5] text-[#636363]"
-                        }`}
-                      >
+                      <span className="inline-block border border-[#e4e4e4] bg-white px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.03em] text-black">
                         {order.paymentStatus}
                       </span>
                     </td>
 
                     <td className="px-4 py-4">
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
+                        className={`inline-block border px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.03em] ${
                           STATUS_BADGE_MAP[order.orderStatus]
                         }`}
                       >
@@ -129,7 +123,7 @@ export default function AccountOrdersTab({
                       <div className="inline-flex items-center justify-end gap-2">
                         <Link
                           href="/track-order"
-                          className="inline-flex items-center gap-1 rounded-[4px] border border-black bg-white px-2.5 py-1.5 text-[11.5px] font-medium text-black transition-colors hover:bg-black hover:text-white"
+                          className="inline-flex items-center gap-1 bg-black px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#F03333]"
                         >
                           <Truck className="h-3 w-3" />
                           <span>Track</span>
@@ -139,7 +133,7 @@ export default function AccountOrdersTab({
                           <button
                             type="button"
                             onClick={() => setConfirmCancelId(order.id)}
-                            className="cursor-pointer rounded-[4px] border border-[#F03333] bg-white px-2.5 py-1.5 text-[11.5px] font-medium text-[#F03333] transition-colors hover:bg-[#F03333] hover:text-white"
+                            className="cursor-pointer border border-[#e4e4e4] bg-white px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-[#F03333] transition-colors hover:border-[#F03333] hover:bg-[#F03333] hover:text-white"
                           >
                             Cancel
                           </button>
@@ -156,8 +150,8 @@ export default function AccountOrdersTab({
 
       {/* Cancel Order Confirmation Dialog */}
       {confirmCancelId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-[420px] rounded-[6px] bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[420px] border border-[#e9e9e9] bg-white p-6 shadow-xl">
             <h3 className="text-[17px] font-semibold text-black">
               Cancel Order {confirmCancelId}?
             </h3>
@@ -169,7 +163,7 @@ export default function AccountOrdersTab({
               <button
                 type="button"
                 onClick={() => setConfirmCancelId(null)}
-                className="h-[40px] cursor-pointer rounded-[4px] border border-[#e4e4e4] bg-white px-5 text-[12.5px] font-medium text-[#636363] hover:border-black hover:text-black"
+                className="h-[40px] cursor-pointer border border-[#e4e4e4] bg-white px-5 text-[12px] font-medium uppercase tracking-[0.05em] text-[#636363] hover:border-black hover:text-black"
               >
                 Keep Order
               </button>
@@ -182,7 +176,7 @@ export default function AccountOrdersTab({
                     setSelectedOrder(null);
                   }
                 }}
-                className="h-[40px] cursor-pointer rounded-[4px] bg-[#F03333] px-5 text-[12.5px] font-medium text-white hover:bg-black"
+                className="h-[40px] cursor-pointer bg-[#F03333] px-5 text-[12px] font-medium uppercase tracking-[0.05em] text-white hover:bg-black"
               >
                 Confirm Cancel
               </button>
@@ -193,8 +187,8 @@ export default function AccountOrdersTab({
 
       {/* Order Details Panel */}
       {selectedOrder && (
-        <div className="rounded-[6px] border border-[#ebebeb] bg-[#fafafa] p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-[#ebebeb] pb-3">
+        <div className="border border-[#e9e9e9] bg-[#fafafa] p-6">
+          <div className="mb-4 flex items-center justify-between border-b border-[#e9e9e9] pb-3">
             <h3 className="text-[16px] font-semibold text-black">
               Order {selectedOrder.id} Summary
             </h3>
@@ -202,13 +196,13 @@ export default function AccountOrdersTab({
               type="button"
               onClick={() => setSelectedOrder(null)}
               aria-label="Close order details"
-              className="cursor-pointer p-1 text-[#636363] hover:text-black"
+              className="cursor-pointer p-1 text-[#636363] hover:text-[#F03333]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="space-y-3 border-b border-[#ebebeb] pb-4 text-[13.5px]">
+          <div className="space-y-3 border-b border-[#e9e9e9] pb-4 text-[13.5px]">
             {selectedOrder.products.map((item) => (
               <div
                 key={item.title}
@@ -218,11 +212,11 @@ export default function AccountOrdersTab({
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="h-10 w-10 rounded-[4px] border border-[#ebebeb] bg-white object-contain p-1"
+                    className="h-11 w-11 border border-[#e9e9e9] bg-white object-contain p-1"
                   />
                   <span className="font-medium text-black">
                     {item.title}{" "}
-                    <span className="font-normal text-[#636363]">
+                    <span className="font-normal text-[#888888]">
                       × {item.qty}
                     </span>
                   </span>

@@ -72,7 +72,6 @@ export default function AccountAddressesTab({
       });
     }
 
-    // Guarantee at least one default shipping address when addresses exist
     if (updated.length > 0 && !updated.some((a) => a.isDefault)) {
       updated[0] = { ...updated[0], isDefault: true };
     }
@@ -102,10 +101,10 @@ export default function AccountAddressesTab({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ebebeb] pb-4">
         <div>
-          <h2 className="text-[20px] font-semibold text-black">My Addresses</h2>
-          <p className="mt-0.5 text-[13px] text-[#636363]">
-            Manage your shipping locations and select a default shipping address
-            for checkout.
+          <h2 className="text-[22px] font-semibold text-black">My Addresses</h2>
+          <p className="mt-1 text-[13.5px] text-[#636363]">
+            Manage your shipping addresses and choose your default checkout
+            address.
           </p>
         </div>
 
@@ -113,7 +112,7 @@ export default function AccountAddressesTab({
           <button
             type="button"
             onClick={openAdd}
-            className="inline-flex h-[40px] cursor-pointer items-center gap-2 rounded-[4px] bg-black px-5 text-[12.5px] font-medium uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#F03333]"
+            className="inline-flex h-[42px] cursor-pointer items-center gap-2 bg-black px-6 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
           >
             <Plus className="h-4 w-4" />
             <span>Add New Address</span>
@@ -124,15 +123,15 @@ export default function AccountAddressesTab({
       {editingId ? (
         <form
           onSubmit={handleSave}
-          className="rounded-[6px] border border-[#ebebeb] bg-white p-6"
+          className="border border-[#e9e9e9] bg-white p-6"
         >
-          <h3 className="mb-5 text-[17px] font-semibold text-black">
+          <h3 className="mb-5 border-b border-[#e9e9e9] pb-3 text-[16px] font-semibold text-black">
             {editingId === "new" ? "Add Shipping Address" : "Edit Address"}
           </h3>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[13.5px] font-medium text-black">
+              <label className="mb-1.5 block text-[13px] font-medium text-black">
                 Full name <span className="text-[#F03333]">*</span>
               </label>
               <input
@@ -143,12 +142,12 @@ export default function AccountAddressesTab({
                   setDraft({ ...draft, fullName: e.target.value })
                 }
                 placeholder="Enter recipient full name"
-                className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none focus:border-black"
+                className="h-[44px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none focus:border-black"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[13.5px] font-medium text-black">
+              <label className="mb-1.5 block text-[13px] font-medium text-black">
                 Phone number <span className="text-[#F03333]">*</span>
               </label>
               <input
@@ -157,12 +156,12 @@ export default function AccountAddressesTab({
                 value={draft.phone}
                 onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
                 placeholder="+880 1XXX-XXXXXX"
-                className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none focus:border-black"
+                className="h-[44px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none focus:border-black"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[13.5px] font-medium text-black">
+              <label className="mb-1.5 block text-[13px] font-medium text-black">
                 Division <span className="text-[#F03333]">*</span>
               </label>
               <select
@@ -170,7 +169,7 @@ export default function AccountAddressesTab({
                 onChange={(e) =>
                   setDraft({ ...draft, division: e.target.value })
                 }
-                className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-3.5 text-[13.5px] text-black outline-none focus:border-black"
+                className="h-[44px] w-full border border-[#e4e4e4] bg-white px-3.5 text-[13px] text-black outline-none focus:border-black"
               >
                 {BD_DIVISIONS.map((div) => (
                   <option key={div} value={div}>
@@ -181,7 +180,7 @@ export default function AccountAddressesTab({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[13.5px] font-medium text-black">
+              <label className="mb-1.5 block text-[13px] font-medium text-black">
                 District <span className="text-[#F03333]">*</span>
               </label>
               <input
@@ -192,12 +191,12 @@ export default function AccountAddressesTab({
                   setDraft({ ...draft, district: e.target.value })
                 }
                 placeholder="e.g., Dhaka"
-                className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none focus:border-black"
+                className="h-[44px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none focus:border-black"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[13.5px] font-medium text-black">
+              <label className="mb-1.5 block text-[13px] font-medium text-black">
                 Upazila / Thana <span className="text-[#F03333]">*</span>
               </label>
               <input
@@ -208,12 +207,12 @@ export default function AccountAddressesTab({
                   setDraft({ ...draft, upazila: e.target.value })
                 }
                 placeholder="e.g., Dhanmondi"
-                className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none focus:border-black"
+                className="h-[44px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none focus:border-black"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[13.5px] font-medium text-black">
+              <label className="mb-1.5 block text-[13px] font-medium text-black">
                 Address Label
               </label>
               <input
@@ -221,13 +220,13 @@ export default function AccountAddressesTab({
                 value={draft.label}
                 onChange={(e) => setDraft({ ...draft, label: e.target.value })}
                 placeholder="Home / Office"
-                className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none focus:border-black"
+                className="h-[44px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none focus:border-black"
               />
             </div>
           </div>
 
           <div className="mt-4">
-            <label className="mb-1.5 block text-[13.5px] font-medium text-black">
+            <label className="mb-1.5 block text-[13px] font-medium text-black">
               Full street address <span className="text-[#F03333]">*</span>
             </label>
             <textarea
@@ -238,67 +237,67 @@ export default function AccountAddressesTab({
                 setDraft({ ...draft, streetAddress: e.target.value })
               }
               placeholder="House no, road, sector/block, area..."
-              className="w-full rounded-[4px] border border-[#e4e4e4] bg-white p-3.5 text-[13.5px] text-black outline-none focus:border-black"
+              className="w-full border border-[#e4e4e4] bg-white p-3.5 text-[13px] text-black outline-none focus:border-black"
             />
           </div>
 
-          <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-[13.5px] font-medium text-black select-none">
+          <label className="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-black select-none">
             <input
               type="checkbox"
               checked={draft.isDefault}
               onChange={(e) =>
                 setDraft({ ...draft, isDefault: e.target.checked })
               }
-              className="h-4 w-4 rounded accent-[#F03333]"
+              className="h-4 w-4 accent-[#F03333]"
             />
             <span>Set as default shipping address</span>
           </label>
 
-          <div className="mt-6 flex justify-end gap-3 border-t border-[#ebebeb] pt-5">
+          <div className="mt-6 flex justify-end gap-3 border-t border-[#e9e9e9] pt-5">
             <button
               type="button"
               onClick={() => setEditingId(null)}
-              className="h-[44px] cursor-pointer rounded-[4px] border border-[#e4e4e4] bg-white px-6 text-[12.5px] font-medium uppercase text-[#636363] hover:border-black hover:text-black"
+              className="h-[42px] cursor-pointer border border-[#e4e4e4] bg-white px-6 text-[12px] font-medium uppercase tracking-[0.06em] text-[#636363] hover:border-black hover:text-black"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="h-[44px] cursor-pointer rounded-[4px] bg-black px-7 text-[12.5px] font-semibold uppercase text-white transition-colors hover:bg-[#F03333]"
+              className="h-[42px] cursor-pointer bg-black px-7 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
             >
               Save Address
             </button>
           </div>
         </form>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {addresses.map((addr) => (
             <div
               key={addr.id}
-              className={`flex flex-col justify-between rounded-[6px] border p-5 transition-colors ${
-                addr.isDefault
-                  ? "border-black bg-white"
-                  : "border-[#ebebeb] bg-white"
+              className={`flex flex-col justify-between border bg-white p-6 ${
+                addr.isDefault ? "border-black" : "border-[#e9e9e9]"
               }`}
             >
               <div>
-                <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#e9e9e9] pb-3">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-[#F03333]" />
-                    <span className="text-[14.5px] font-semibold text-black">
+                    <span className="text-[15px] font-semibold text-black">
                       {addr.label || "Shipping Address"}
                     </span>
                   </div>
                   {addr.isDefault && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-black px-2.5 py-0.5 text-[11px] font-medium text-white">
+                    <span className="inline-flex items-center gap-1 bg-black px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.04em] text-white">
                       <Check className="h-3 w-3" />
                       <span>Default Shipping</span>
                     </span>
                   )}
                 </div>
 
-                <div className="space-y-1 text-[13.5px] leading-[1.6] text-[#636363]">
-                  <div className="font-medium text-black">{addr.fullName}</div>
+                <div className="space-y-1 text-[13.5px] leading-[1.7] text-[#636363]">
+                  <div className="font-semibold text-black">
+                    {addr.fullName}
+                  </div>
                   <div>{addr.phone}</div>
                   <div>{addr.streetAddress}</div>
                   <div>
@@ -307,18 +306,18 @@ export default function AccountAddressesTab({
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0f0f0] pt-3.5 text-[12.5px]">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#f2f2f2] pt-4 text-[12px]">
                 {!addr.isDefault ? (
                   <button
                     type="button"
                     onClick={() => handleSetDefault(addr.id)}
-                    className="cursor-pointer font-medium text-[#636363] hover:text-black"
+                    className="cursor-pointer font-medium text-[#636363] hover:text-[#F03333]"
                   >
                     Set as default
                   </button>
                 ) : (
-                  <span className="text-[12px] text-emerald-600">
-                    Active checkout address
+                  <span className="font-medium text-black">
+                    Default checkout address
                   </span>
                 )}
 
@@ -326,7 +325,7 @@ export default function AccountAddressesTab({
                   <button
                     type="button"
                     onClick={() => openEdit(addr)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#e4e4e4] px-3 py-1 text-[12px] font-medium text-black hover:border-black"
+                    className="inline-flex cursor-pointer items-center gap-1 border border-[#e4e4e4] bg-white px-3 py-1.5 text-[11.5px] font-medium uppercase tracking-[0.04em] text-black transition-colors hover:border-black"
                   >
                     <Pencil className="h-3 w-3" />
                     <span>Edit</span>
@@ -334,7 +333,7 @@ export default function AccountAddressesTab({
                   <button
                     type="button"
                     onClick={() => handleDelete(addr.id)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[#e4e4e4] px-3 py-1 text-[12px] font-medium text-[#F03333] hover:border-[#F03333]"
+                    className="inline-flex cursor-pointer items-center gap-1 border border-[#e4e4e4] bg-white px-3 py-1.5 text-[11.5px] font-medium uppercase tracking-[0.04em] text-[#F03333] transition-colors hover:border-[#F03333]"
                   >
                     <Trash2 className="h-3 w-3" />
                     <span>Delete</span>

@@ -69,12 +69,12 @@ export default function PersonalInfoTab({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ebebeb] pb-4">
         <div>
-          <h2 className="text-[20px] font-semibold text-black">
+          <h2 className="text-[22px] font-semibold text-black">
             Personal Information
           </h2>
-          <p className="mt-0.5 text-[13px] text-[#636363]">
-            Manage your profile photo, personal contact info, gender, and date of
-            birth.
+          <p className="mt-1 text-[13.5px] text-[#636363]">
+            Manage your profile photo, full name, contact info, gender, and date
+            of birth.
           </p>
         </div>
 
@@ -85,7 +85,7 @@ export default function PersonalInfoTab({
               setSavedMsg(null);
               setIsEditing(true);
             }}
-            className="inline-flex h-[40px] cursor-pointer items-center gap-2 rounded-[4px] bg-black px-5 text-[12.5px] font-medium uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#F03333]"
+            className="inline-flex h-[42px] cursor-pointer items-center gap-2 bg-black px-6 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
           >
             <Pencil className="h-3.5 w-3.5" />
             <span>Edit profile</span>
@@ -94,19 +94,19 @@ export default function PersonalInfoTab({
       </div>
 
       {savedMsg && (
-        <div className="flex items-center gap-2 rounded-[4px] border border-emerald-500/30 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-700">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2 border-l-4 border-[#F03333] bg-[#fafafa] px-4 py-3 text-[13.5px] text-black">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F03333]" />
           <span>{savedMsg}</span>
         </div>
       )}
 
       <form
         onSubmit={handleSave}
-        className="rounded-[6px] border border-[#ebebeb] bg-white p-6"
+        className="border border-[#e9e9e9] bg-white p-6"
       >
         {/* Profile Photo Upload */}
-        <div className="mb-7 flex flex-wrap items-center gap-5 border-b border-[#ebebeb] pb-6">
-          <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e4e4e4] bg-[#F03333]/10 text-[24px] font-semibold uppercase text-[#F03333]">
+        <div className="mb-7 flex flex-wrap items-center gap-5 border-b border-[#e9e9e9] pb-6">
+          <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border border-[#e4e4e4] bg-[#f4f4f4] text-[24px] font-semibold uppercase text-black">
             {avatar ? (
               <img
                 src={avatar}
@@ -119,12 +119,11 @@ export default function PersonalInfoTab({
           </div>
 
           <div className="space-y-2">
-            <div className="text-[14px] font-medium text-black">
+            <div className="text-[14.5px] font-semibold text-black">
               Profile photo
             </div>
-            <p className="text-[12px] text-[#767676]">
-              JPG or PNG up to 2MB. Displayed in your account sidebar &amp;
-              reviews.
+            <p className="text-[12.5px] text-[#888888]">
+              JPG or PNG up to 2MB. Displayed across your account profile.
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
               <input
@@ -137,7 +136,7 @@ export default function PersonalInfoTab({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex h-[34px] cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#e4e4e4] bg-white px-3.5 text-[12px] font-medium text-black transition-colors hover:border-black"
+                className="inline-flex h-[36px] cursor-pointer items-center gap-1.5 border border-[#e4e4e4] bg-white px-4 text-[12px] font-medium uppercase tracking-[0.04em] text-black transition-colors hover:border-black"
               >
                 <Camera className="h-3.5 w-3.5" />
                 <span>Upload photo</span>
@@ -149,7 +148,7 @@ export default function PersonalInfoTab({
                     setAvatar("");
                     setIsEditing(true);
                   }}
-                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[4px] border border-[#e4e4e4] bg-white px-3 text-[12px] font-medium text-[#F03333] transition-colors hover:border-[#F03333]"
+                  className="inline-flex h-[36px] cursor-pointer items-center gap-1 border border-[#e4e4e4] bg-white px-3.5 text-[12px] font-medium uppercase tracking-[0.04em] text-[#F03333] transition-colors hover:border-[#F03333]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Remove</span>
@@ -159,12 +158,12 @@ export default function PersonalInfoTab({
           </div>
         </div>
 
-        {/* Form Fields */}
+        {/* Form Fields matching Blog inputs */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label
               htmlFor="pi-fullname"
-              className="mb-2 block text-[13.5px] font-medium text-black"
+              className="mb-2 block text-[13px] font-medium text-black"
             >
               Full name <span className="text-[#F03333]">*</span>
             </label>
@@ -175,14 +174,14 @@ export default function PersonalInfoTab({
               disabled={!isEditing}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none transition-colors focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#555555]"
+              className="h-[46px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none transition-colors focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#636363]"
             />
           </div>
 
           <div>
             <label
               htmlFor="pi-email"
-              className="mb-2 block text-[13.5px] font-medium text-black"
+              className="mb-2 block text-[13px] font-medium text-black"
             >
               Email address <span className="text-[#F03333]">*</span>
             </label>
@@ -193,14 +192,14 @@ export default function PersonalInfoTab({
               disabled={!isEditing}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none transition-colors focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#555555]"
+              className="h-[46px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none transition-colors focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#636363]"
             />
           </div>
 
           <div>
             <label
               htmlFor="pi-phone"
-              className="mb-2 block text-[13.5px] font-medium text-black"
+              className="mb-2 block text-[13px] font-medium text-black"
             >
               Phone number
             </label>
@@ -211,14 +210,14 @@ export default function PersonalInfoTab({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+880 17XX-XXXXXX"
-              className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#555555]"
+              className="h-[46px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#636363]"
             />
           </div>
 
           <div>
             <label
               htmlFor="pi-dob"
-              className="mb-2 block text-[13.5px] font-medium text-black"
+              className="mb-2 block text-[13px] font-medium text-black"
             >
               Date of birth
             </label>
@@ -228,14 +227,14 @@ export default function PersonalInfoTab({
               disabled={!isEditing}
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
-              className="h-[46px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none transition-colors focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#555555]"
+              className="h-[46px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none transition-colors focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#636363]"
             />
           </div>
         </div>
 
-        {/* Custom Gender Radio Buttons (inspired by modern pill card radio buttons) */}
+        {/* Custom Gender Radio Buttons */}
         <div className="mt-5">
-          <span className="mb-2.5 block text-[13.5px] font-medium text-black">
+          <span className="mb-2.5 block text-[13px] font-medium text-black">
             Gender
           </span>
           <div className="grid grid-cols-3 gap-3 sm:max-w-[420px]">
@@ -244,12 +243,12 @@ export default function PersonalInfoTab({
               return (
                 <label
                   key={option}
-                  className={`flex h-[46px] items-center gap-2.5 rounded-[4px] border px-3.5 text-[13.5px] font-medium transition-all select-none ${
+                  className={`flex h-[44px] items-center gap-2.5 border px-3.5 text-[13px] font-medium transition-colors select-none ${
                     isEditing ? "cursor-pointer" : "cursor-default"
                   } ${
                     selected
-                      ? "border-black bg-[#fafafa] text-black"
-                      : "border-[#e4e4e4] bg-white text-[#636363] hover:border-[#bbbbbb]"
+                      ? "border-[#F03333] bg-[#fafafa] text-black"
+                      : "border-[#e4e4e4] bg-white text-[#636363] hover:border-black"
                   }`}
                 >
                   <input
@@ -279,17 +278,17 @@ export default function PersonalInfoTab({
         </div>
 
         {isEditing && (
-          <div className="mt-7 flex flex-wrap items-center justify-end gap-3 border-t border-[#ebebeb] pt-5">
+          <div className="mt-7 flex flex-wrap items-center justify-end gap-3 border-t border-[#e9e9e9] pt-5">
             <button
               type="button"
               onClick={handleCancel}
-              className="h-[44px] cursor-pointer rounded-[4px] border border-[#e4e4e4] bg-white px-6 text-[12.5px] font-medium uppercase tracking-[0.04em] text-[#636363] transition-colors hover:border-black hover:text-black"
+              className="h-[42px] cursor-pointer border border-[#e4e4e4] bg-white px-6 text-[12px] font-medium uppercase tracking-[0.06em] text-[#636363] transition-colors hover:border-black hover:text-black"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="group/btn relative z-0 flex h-[44px] cursor-pointer items-center justify-center overflow-hidden rounded-[4px] bg-black px-8 text-[12.5px] font-semibold uppercase tracking-[0.05em] text-white transition-colors duration-300 before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-0 before:bg-[#F03333] before:transition-all before:duration-300 hover:before:h-full"
+              className="h-[42px] cursor-pointer bg-black px-8 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
             >
               Save Changes
             </button>

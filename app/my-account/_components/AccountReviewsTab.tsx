@@ -13,22 +13,22 @@ export default function AccountReviewsTab({ reviews }: AccountReviewsTabProps) {
   return (
     <div className="space-y-6">
       <div className="border-b border-[#ebebeb] pb-4">
-        <h2 className="text-[20px] font-semibold text-black">My Reviews</h2>
-        <p className="mt-0.5 text-[13px] text-[#636363]">
-          Product ratings and feedback you have shared on Electro.
+        <h2 className="text-[22px] font-semibold text-black">My Reviews</h2>
+        <p className="mt-1 text-[13.5px] text-[#636363]">
+          Product ratings and reviews you have shared on Electro.
         </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="divide-y divide-[#e9e9e9] border border-[#e9e9e9] bg-white">
         {reviews.map((review) => (
           <div
             key={review.id}
-            className="flex flex-col gap-4 rounded-[6px] border border-[#ebebeb] bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-start gap-4">
               <Link
                 href={review.href}
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[4px] border border-[#ebebeb] bg-[#fafafa] p-1.5"
+                className="flex h-[74px] w-[74px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4] p-2"
               >
                 <img
                   src={review.productImage}
@@ -39,7 +39,7 @@ export default function AccountReviewsTab({ reviews }: AccountReviewsTabProps) {
               <div>
                 <Link
                   href={review.href}
-                  className="text-[14.5px] font-semibold text-black hover:text-[#F03333]"
+                  className="text-[15px] font-semibold text-black transition-colors hover:text-[#F03333]"
                 >
                   {review.productTitle}
                 </Link>
@@ -51,11 +51,11 @@ export default function AccountReviewsTab({ reviews }: AccountReviewsTabProps) {
                       fill={star <= review.rating ? "currentColor" : "none"}
                     />
                   ))}
-                  <span className="ml-2 text-[12px] text-[#888888]">
+                  <span className="ml-2 text-[12px] text-[#999999]">
                     {review.date}
                   </span>
                 </div>
-                <p className="mt-2 text-[13.5px] italic text-[#333e48]">
+                <p className="mt-2 text-[13.5px] leading-[1.7] italic text-[#636363]">
                   &ldquo;{review.comment}&rdquo;
                 </p>
               </div>

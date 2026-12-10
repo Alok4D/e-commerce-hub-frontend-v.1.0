@@ -12,48 +12,46 @@ export default function RecentlyViewedTab({ items }: RecentlyViewedTabProps) {
   return (
     <div className="space-y-6">
       <div className="border-b border-[#ebebeb] pb-4">
-        <h2 className="text-[20px] font-semibold text-black">
+        <h2 className="text-[22px] font-semibold text-black">
           Recently Viewed
         </h2>
-        <p className="mt-0.5 text-[13px] text-[#636363]">
+        <p className="mt-1 text-[13.5px] text-[#636363]">
           Products you explored recently across Electro.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
           <div
             key={item.id}
-            className="flex flex-col justify-between rounded-[6px] border border-[#ebebeb] bg-white p-4"
+            className="group flex flex-col justify-between border border-[#e9e9e9] bg-white p-4 transition-colors hover:border-black"
           >
             <Link
               href={item.href}
-              className="mb-3 flex h-[160px] w-full items-center justify-center rounded-[4px] bg-[#fafafa] p-3"
+              className="mb-4 flex h-[180px] w-full items-center justify-center overflow-hidden bg-[#f4f4f4] p-4"
             >
               <img
                 src={item.image}
                 alt={item.title}
-                className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
+                className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
               />
             </Link>
             <div>
+              <span className="block text-[11.5px] text-[#999999]">
+                {item.viewedAt}
+              </span>
               <Link
                 href={item.href}
-                className="line-clamp-1 text-[14px] font-medium text-black hover:text-[#F03333]"
+                className="mt-1 line-clamp-1 block text-[15px] font-semibold text-black transition-colors hover:text-[#F03333]"
               >
                 {item.title}
               </Link>
-              <div className="mt-1 flex items-center justify-between">
-                <span className="text-[14px] font-semibold text-[#F03333]">
-                  {item.price}
-                </span>
-                <span className="text-[11.5px] text-[#888888]">
-                  {item.viewedAt}
-                </span>
+              <div className="mt-1 text-[14px] font-semibold text-[#F03333]">
+                {item.price}
               </div>
               <Link
                 href={item.href}
-                className="mt-3 flex h-[38px] w-full items-center justify-center rounded-[4px] bg-black text-[12px] font-medium uppercase tracking-wide text-white transition-colors hover:bg-[#F03333]"
+                className="mt-4 flex h-[40px] w-full items-center justify-center bg-black text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
               >
                 View Product
               </Link>

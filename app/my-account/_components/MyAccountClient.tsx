@@ -43,7 +43,7 @@ export default function MyAccountClient() {
   };
 
   return (
-    <section className="pb-[80px] font-poppins">
+    <section className="pb-20 font-poppins text-[13px] text-[#636363]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <MyAccountDashboard
           user={user}

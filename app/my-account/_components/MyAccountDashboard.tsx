@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   LayoutGrid,
   ShoppingBag,
@@ -46,12 +47,12 @@ const NAV_ITEMS: {
 }[] = [
   { key: "overview", label: "Overview", icon: LayoutGrid },
   { key: "orders", label: "My Orders", icon: ShoppingBag },
-  { key: "addresses", label: "Addresses", icon: MapPin },
-  { key: "personal-info", label: "Personal Info", icon: UserIcon },
-  { key: "reviews", label: "Reviews", icon: Star },
-  { key: "wishlist", label: "Wishlist", icon: Heart },
+  { key: "addresses", label: "My Addresses", icon: MapPin },
+  { key: "personal-info", label: "Personal Information", icon: UserIcon },
+  { key: "reviews", label: "My Reviews", icon: Star },
+  { key: "wishlist", label: "Wishlist Items", icon: Heart },
   { key: "recently-viewed", label: "Recently Viewed", icon: Clock },
-  { key: "security", label: "Security", icon: Shield },
+  { key: "security", label: "Security Settings", icon: Shield },
 ];
 
 export default function MyAccountDashboard({
@@ -97,70 +98,67 @@ export default function MyAccountDashboard({
     setWishlist((prev) => prev.filter((item) => item.id !== id));
   };
 
-  return (
-    <div className="overflow-hidden rounded-[8px] border border-[#ebebeb] bg-white shadow-[0_2px_18px_rgba(0,0,0,0.03)]">
-      <div className="flex flex-col lg:flex-row">
-        {/* Left Sidebar Navigation (matching Customer Command Centre reference) */}
-        <aside className="w-full shrink-0 border-b border-[#ebebeb] bg-[#fcfcfc] p-5 lg:w-[250px] lg:border-b-0 lg:border-r">
-          {/* Top Customer Profile Card */}
-          <div className="mb-5 flex items-center gap-3 border-b border-[#ebebeb] pb-5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F03333]/10 text-[15px] font-semibold uppercase text-[#F03333]">
-              {user.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt={user.fullName}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                user.fullName.charAt(0) || "A"
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="truncate text-[14px] font-semibold text-black">
-                {user.fullName}
-              </div>
-              <div className="text-[11.5px] text-[#767676]">
-                {user.memberTier}
-              </div>
-            </div>
-          </div>
+  const getCountForTab = (key: AccountNavTab): number | null => {
+    if (key === "orders") return orders.length;
+    if (key === "addresses") return addresses.length;
+    if (key === "wishlist") return wishlist.length;
+    if (key === "reviews") return INITIAL_REVIEWS.length;
+    if (key === "recently-viewed") return INITIAL_RECENTLY_VIEWED.length;
+    return null;
+  };
 
-          {/* Nav Links */}
+  return (
+    <div className="grid grid-cols-1 gap-9 font-poppins text-[13px] text-[#636363] lg:grid-cols-12 lg:items-start">
+      {/* Sticky Left Sidebar (matching /blog BlogSidebar widget style) */}
+      <div className="space-y-7 lg:sticky lg:top-6 lg:col-span-3 lg:self-start">
+        <aside className="border border-[#e9e9e9] bg-white p-6">
+          <h3 className="mb-4 border-b border-[#e9e9e9] pb-3 text-[16px] font-semibold text-black">
+            Account Menu
+          </h3>
+
           <nav aria-label="Account sections">
-            <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:flex lg:flex-col lg:gap-1">
+            <ul className="divide-y divide-[#f2f2f2]">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.key;
+                const count = getCountForTab(item.key);
 
                 return (
-                  <li key={item.key}>
+                  <li key={item.key} className="py-2.5 first:pt-0">
                     <button
                       type="button"
                       onClick={() => setActiveTab(item.key)}
-                      className={`flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2.5 text-left text-[13px] font-medium transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between text-left text-[13.5px] transition-colors hover:text-[#F03333] ${
                         isActive
-                          ? "bg-[#f2f2f2] font-semibold text-black"
-                          : "text-[#636363] hover:bg-[#f5f5f5] hover:text-black"
+                          ? "font-medium text-[#F03333]"
+                          : "text-[#636363]"
                       }`}
                     >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isActive ? "text-[#F03333]" : "text-[#767676]"
-                        }`}
-                      />
-                      <span className="truncate">{item.label}</span>
+                      <span className="inline-flex items-center gap-2.5">
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            isActive ? "text-[#F03333]" : "text-black"
+                          }`}
+                        />
+                        <span>{item.label}</span>
+                      </span>
+                      {count !== null && (
+                        <span className="text-[12px] text-[#999999]">
+                          ({count})
+                        </span>
+                      )}
                     </button>
                   </li>
                 );
               })}
 
-              <li className="col-span-2 mt-1 border-t border-[#ebebeb] pt-2 sm:col-span-4 lg:mt-2 lg:pt-2.5">
+              <li className="pt-3 pb-0">
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2.5 text-left text-[13px] font-medium text-[#636363] transition-colors hover:bg-[#F03333]/10 hover:text-[#F03333]"
+                  className="flex w-full cursor-pointer items-center gap-2.5 text-left text-[13.5px] text-[#636363] transition-colors hover:text-[#F03333]"
                 >
-                  <LogOut className="h-4 w-4 shrink-0" />
+                  <LogOut className="h-4 w-4 shrink-0 text-black" />
                   <span>Log out</span>
                 </button>
               </li>
@@ -168,60 +166,93 @@ export default function MyAccountDashboard({
           </nav>
         </aside>
 
-        {/* Right Workspace Content */}
-        <div className="min-w-0 flex-1 bg-white p-5 sm:p-8">
-          {activeTab === "overview" && (
-            <AccountOverviewTab
-              user={user}
-              orders={orders}
-              wishlist={wishlist}
-              reviews={INITIAL_REVIEWS}
-              recentlyViewed={INITIAL_RECENTLY_VIEWED}
-              onNavigate={setActiveTab}
-              onReorder={handleReorder}
-            />
-          )}
+        {/* Quick Support Widget (matching BlogSidebar box) */}
+        <aside className="hidden border border-[#e9e9e9] bg-white p-6 lg:block">
+          <h3 className="mb-4 border-b border-[#e9e9e9] pb-3 text-[16px] font-semibold text-black">
+            Quick Links
+          </h3>
+          <ul className="divide-y divide-[#f2f2f2] text-[13.5px]">
+            <li className="py-2.5 first:pt-0">
+              <Link
+                href="/track-order"
+                className="block text-[#636363] transition-colors hover:text-[#F03333]"
+              >
+                Track Your Order
+              </Link>
+            </li>
+            <li className="py-2.5">
+              <Link
+                href="/cart"
+                className="block text-[#636363] transition-colors hover:text-[#F03333]"
+              >
+                Shopping Cart
+              </Link>
+            </li>
+            <li className="pt-2.5 pb-0">
+              <Link
+                href="/contact"
+                className="block text-[#636363] transition-colors hover:text-[#F03333]"
+              >
+                Customer Support
+              </Link>
+            </li>
+          </ul>
+        </aside>
+      </div>
 
-          {activeTab === "personal-info" && (
-            <PersonalInfoTab user={user} onUpdateUser={onUpdateUser} />
-          )}
+      {/* Right Main Content Area (matching BlogListingClient col-span-9) */}
+      <div className="min-w-0 lg:col-span-9 lg:pl-2">
+        {activeTab === "overview" && (
+          <AccountOverviewTab
+            user={user}
+            orders={orders}
+            wishlist={wishlist}
+            reviews={INITIAL_REVIEWS}
+            recentlyViewed={INITIAL_RECENTLY_VIEWED}
+            onNavigate={setActiveTab}
+            onReorder={handleReorder}
+          />
+        )}
 
-          {activeTab === "orders" && (
-            <AccountOrdersTab
-              orders={orders}
-              onCancelOrder={handleCancelOrder}
-            />
-          )}
+        {activeTab === "personal-info" && (
+          <PersonalInfoTab user={user} onUpdateUser={onUpdateUser} />
+        )}
 
-          {activeTab === "addresses" && (
-            <AccountAddressesTab
-              addresses={addresses}
-              onSaveAddresses={setAddresses}
-            />
-          )}
+        {activeTab === "orders" && (
+          <AccountOrdersTab
+            orders={orders}
+            onCancelOrder={handleCancelOrder}
+          />
+        )}
 
-          {activeTab === "reviews" && (
-            <AccountReviewsTab reviews={INITIAL_REVIEWS} />
-          )}
+        {activeTab === "addresses" && (
+          <AccountAddressesTab
+            addresses={addresses}
+            onSaveAddresses={setAddresses}
+          />
+        )}
 
-          {activeTab === "wishlist" && (
-            <AccountWishlistTab
-              items={wishlist}
-              onRemoveItem={handleRemoveWishlist}
-            />
-          )}
+        {activeTab === "reviews" && (
+          <AccountReviewsTab reviews={INITIAL_REVIEWS} />
+        )}
 
-          {activeTab === "recently-viewed" && (
-            <RecentlyViewedTab items={INITIAL_RECENTLY_VIEWED} />
-          )}
+        {activeTab === "wishlist" && (
+          <AccountWishlistTab
+            items={wishlist}
+            onRemoveItem={handleRemoveWishlist}
+          />
+        )}
 
-          {activeTab === "security" && (
-            <SecuritySettingsTab
-              onLogoutAllDevices={onLogout}
-              onDeleteAccount={onLogout}
-            />
-          )}
-        </div>
+        {activeTab === "recently-viewed" && (
+          <RecentlyViewedTab items={INITIAL_RECENTLY_VIEWED} />
+        )}
+
+        {activeTab === "security" && (
+          <SecuritySettingsTab
+            onLogoutAllDevices={onLogout}
+            onDeleteAccount={onLogout}
+          />
+        )}
       </div>
     </div>
   );
