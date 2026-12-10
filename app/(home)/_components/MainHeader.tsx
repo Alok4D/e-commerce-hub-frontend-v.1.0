@@ -119,7 +119,7 @@ const VENDOR_DROPDOWN_LINKS = [
 ];
 
 export default function MainHeader() {
-  
+
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
@@ -266,6 +266,26 @@ export default function MainHeader() {
           {/* Action Icons: Compare, Wishlist, Cart */}
           <div className="flex items-center gap-5 sm:gap-6">
             <Link
+              href="/my-account"
+              aria-label="My Account"
+              className="text-[#333e48] transition-colors hover:text-[#0062bd]"
+            >
+              <svg
+                width="22.5"
+                height="22.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M17.925 20.056a6 6 0 0 0-11.851.001" />
+                <circle cx="12" cy="11" r="4" />
+                <circle cx="12" cy="12" r="10" />
+              </svg>
+            </Link>
+            <Link
               href="/compare"
               aria-label="Compare products"
               className="relative text-[#333e48] transition-colors hover:text-[#0062bd]"
@@ -345,7 +365,7 @@ export default function MainHeader() {
                 HOME
               </Link>
 
-                  {/* ABOUT US */}
+              {/* ABOUT US */}
               <Link
                 href="/about"
                 className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
@@ -403,7 +423,7 @@ export default function MainHeader() {
                 >
                   <span>BLOG</span>
                 </Link>
-             
+
               </div>
 
               {/* CONTACT */}
@@ -414,9 +434,9 @@ export default function MainHeader() {
                 CONTACT
               </Link>
 
-          
-        
-             
+
+
+
             </nav>
 
             {/* Right Shipping Promo */}
