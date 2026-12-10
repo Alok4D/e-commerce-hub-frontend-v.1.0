@@ -57,7 +57,7 @@ export default function Page() {
       />
        <DigicTvHomeTheaterSection />
        <HotAccessoriesSection />
-      <BottomPromoBanners />
+  
       {/* <PopularCategories /> */}
       
       {/* <FullPromoBanner /> */}
@@ -76,6 +76,7 @@ export default function Page() {
       /> */}
       {/* <RecommendationSection /> */}
       <BrandCarousel />
+          {/* <BottomPromoBanners /> */}
       <Footer />
     </div>
   );

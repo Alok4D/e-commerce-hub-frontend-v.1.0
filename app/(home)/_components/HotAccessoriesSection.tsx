@@ -12,6 +12,7 @@ import HotAccessoryCard from "./hot-accessories/HotAccessoryCard";
 const ITEMS_PER_PAGE = 8; // 4 columns x 2 stacked items per slide matching Digic Home 2
 
 export default function HotAccessoriesSection() {
+  
   const [activeTab, setActiveTab] = useState<HotAccessoryTab>("Top 100");
   const [pageIndex, setPageIndex] = useState(0);
 
