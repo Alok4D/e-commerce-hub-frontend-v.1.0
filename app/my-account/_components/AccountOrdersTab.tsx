@@ -82,7 +82,7 @@ export default function AccountOrdersTab({
                         <img
                           src={firstProduct.image}
                           alt={firstProduct.title}
-                          className="h-12 w-12 shrink-0 bg-[#f4f4f4] object-contain p-1"
+                          className="h-12 w-12 shrink-0 bg-[#f4f4f4] object-contain"
                         />
                         <div className="min-w-0">
                           <div className="line-clamp-1 font-medium text-black">

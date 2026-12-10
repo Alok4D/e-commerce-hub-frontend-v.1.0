@@ -166,38 +166,7 @@ export default function MyAccountDashboard({
           </nav>
         </aside>
 
-        {/* Quick Support Widget (matching BlogSidebar box) */}
-        <aside className="hidden border border-[#e9e9e9] bg-white p-6 lg:block">
-          <h3 className="mb-4 border-b border-[#e9e9e9] pb-3 text-[16px] font-semibold text-black">
-            Quick Links
-          </h3>
-          <ul className="divide-y divide-[#f2f2f2] text-[13.5px]">
-            <li className="py-2.5 first:pt-0">
-              <Link
-                href="/track-order"
-                className="block text-[#636363] transition-colors hover:text-[#F03333]"
-              >
-                Track Your Order
-              </Link>
-            </li>
-            <li className="py-2.5">
-              <Link
-                href="/cart"
-                className="block text-[#636363] transition-colors hover:text-[#F03333]"
-              >
-                Shopping Cart
-              </Link>
-            </li>
-            <li className="pt-2.5 pb-0">
-              <Link
-                href="/contact"
-                className="block text-[#636363] transition-colors hover:text-[#F03333]"
-              >
-                Customer Support
-              </Link>
-            </li>
-          </ul>
-        </aside>
+    
       </div>
 
       {/* Right Main Content Area (matching BlogListingClient col-span-9) */}

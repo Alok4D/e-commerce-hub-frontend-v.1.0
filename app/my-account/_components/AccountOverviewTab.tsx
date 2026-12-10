@@ -162,7 +162,7 @@ export default function AccountOverviewTab({
                 <div className="flex items-center gap-4">
                   <Link
                     href={recentOrder.products[0].href}
-                    className="flex h-[80px] w-[80px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4] p-2"
+                    className="flex h-[80px] w-[80px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4]"
                   >
                     <img
                       src={recentOrder.products[0].image}
@@ -233,7 +233,7 @@ export default function AccountOverviewTab({
                 >
                   <Link
                     href={item.href}
-                    className="mb-3.5 flex h-[145px] w-full items-center justify-center overflow-hidden bg-[#f4f4f4] p-3"
+                    className="mb-3.5 flex h-[145px] w-full items-center justify-center overflow-hidden bg-[#f4f4f4]"
                   >
                     <img
                       src={item.image}
@@ -295,7 +295,7 @@ export default function AccountOverviewTab({
                   <div className="flex min-w-0 items-center gap-3.5">
                     <Link
                       href={item.href}
-                      className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4] p-1.5"
+                      className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f4]"
                     >
                       <img
                         src={item.image}
