@@ -59,7 +59,6 @@ export default function Page() {
        <HotAccessoriesSection />
   
       {/* <PopularCategories /> */}
-      
       {/* <FullPromoBanner /> */}
       {/* <MidPromoBanners /> */}
       {/* <CategoryProductShowcase
@@ -74,9 +73,13 @@ export default function Page() {
         bannerImage="/images/sections/side-banner-2.jpg"
         bannerAlt="Smartphones and tablets promo"
       /> */}
+
       {/* <RecommendationSection /> */}
+
       <BrandCarousel />
-          {/* <BottomPromoBanners /> */}
+
+      {/* <BottomPromoBanners /> */}
+      
       <Footer />
     </div>
   );
