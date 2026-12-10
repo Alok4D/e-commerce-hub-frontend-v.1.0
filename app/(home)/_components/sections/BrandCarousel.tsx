@@ -7,7 +7,7 @@ interface BrandLogo {
 }
 
 const brandLogos: BrandLogo[] = [
-   {
+  {
     id: 4,
     name: "Brand 6",
     src: "https://digic.wpbingosite.com/wp-content/uploads/2021/04/Brand-6.png",
@@ -27,7 +27,6 @@ const brandLogos: BrandLogo[] = [
     name: "Brand 1",
     src: "https://digic.wpbingosite.com/wp-content/uploads/2021/04/Brand-1.png",
   },
- 
 ];
 
 export default function BrandLogos() {
@@ -38,14 +37,14 @@ export default function BrandLogos() {
           {brandLogos.map((logo) => (
             <div
               key={logo.id}
-              className="flex items-center cursor-pointer justify-center border-b border-r border-neutral-200 py-[15px] transition-opacity duration-200 hover:"
+              className="group flex cursor-pointer items-center justify-center overflow-hidden border-b border-r border-neutral-200 py-[15px]"
             >
               <Image
                 src={logo.src}
                 alt={logo.name}
                 width={155}
                 height={155}
-                className="h-[155px] w-[155px] object-contain"
+                className="h-[155px] w-[155px] object-contain transition-transform duration-300 ease-out group-hover:scale-110"
               />
             </div>
           ))}
