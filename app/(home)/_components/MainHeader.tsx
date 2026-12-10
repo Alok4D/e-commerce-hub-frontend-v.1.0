@@ -119,6 +119,7 @@ const VENDOR_DROPDOWN_LINKS = [
 ];
 
 export default function MainHeader() {
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
