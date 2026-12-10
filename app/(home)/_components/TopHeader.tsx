@@ -3,14 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 
-const currencies = [
-  { code: "USD", label: "Dollar (US)", symbol: "$" },
-  { code: "EUR", label: "Euro (EU)", symbol: "€" },
-  { code: "GBP", label: "Pound (UK)", symbol: "£" },
-];
+
 
 export default function TopHeader() {
-  const [selectedCurrency, setSelectedCurrency] = useState(currencies[0]);
+
+
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -168,61 +165,7 @@ export default function TopHeader() {
             aria-hidden="true"
           />
 
-          {/* Currency Dropdown (single ref works across mobile & desktop) */}
-          <div className="relative pr-2.5 md:px-3" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={() => setCurrencyOpen((prev) => !prev)}
-              aria-expanded={currencyOpen}
-              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap text-[#333e48] transition-colors hover:text-[#0062bd] lg:gap-1.5"
-            >
-              <span className="font-bold text-[#333e48]">
-                {selectedCurrency.symbol}
-              </span>
-              <span className="lg:hidden">{selectedCurrency.code}</span>
-              <span className="hidden lg:inline">{selectedCurrency.label}</span>
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className={`ml-0.5 transition-transform duration-150 ${
-                  currencyOpen ? "rotate-180" : ""
-                }`}
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-
-            {currencyOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-36 rounded-[4px] border border-[#e5e5e5] bg-white py-1 shadow-md">
-                {currencies.map((currency) => (
-                  <button
-                    key={currency.code}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCurrency(currency);
-                      setCurrencyOpen(false);
-                    }}
-                    className={`flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-[12.5px] transition-colors hover:bg-[#f5f5f5] lg:text-[13px] ${
-                      selectedCurrency.code === currency.code
-                        ? "font-semibold text-[#333e48]"
-                        : "text-[#4f5962]"
-                    }`}
-                  >
-                    <span className="w-3 font-bold">{currency.symbol}</span>
-                    <span>{currency.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
+      
           <span className="h-3.5 w-[1px] bg-[#dcdcdc]" aria-hidden="true" />
 
           {/* Register or Sign in */}
