@@ -367,28 +367,7 @@ export default function AccountOverviewTab({
             </div>
           </div>
 
-          {/* Account Security Status Card */}
-          <div className="border border-[#e9e9e9] bg-white p-6">
-            <h3 className="mb-4 border-b border-[#e9e9e9] pb-3 text-[16px] font-semibold text-black">
-              Security Status
-            </h3>
-            <ul className="divide-y divide-[#f2f2f2] text-[13px]">
-              <li className="flex items-center justify-between py-2.5 pt-0">
-                <span className="text-[#636363]">Account Status</span>
-                <span className="font-medium text-black">Active</span>
-              </li>
-              <li className="flex items-center justify-between pt-2.5 pb-0">
-                <span className="text-[#636363]">Password Protection</span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate("security")}
-                  className="cursor-pointer font-medium text-[#F03333] hover:underline"
-                >
-                  Manage
-                </button>
-              </li>
-            </ul>
-          </div>
+      
         </div>
       </div>
     </div>
