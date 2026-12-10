@@ -45,15 +45,15 @@ const NAV_ITEMS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { key: "overview", label: "Overview", icon: LayoutGrid },
-  { key: "orders", label: "My Orders", icon: ShoppingBag },
-  { key: "addresses", label: "My Addresses", icon: MapPin },
-  { key: "personal-info", label: "Personal Information", icon: UserIcon },
-  { key: "reviews", label: "My Reviews", icon: Star },
-  { key: "wishlist", label: "Wishlist Items", icon: Heart },
-  { key: "recently-viewed", label: "Recently Viewed", icon: Clock },
-  { key: "security", label: "Security Settings", icon: Shield },
-];
+    { key: "overview", label: "Overview", icon: LayoutGrid },
+    { key: "orders", label: "My Orders", icon: ShoppingBag },
+    { key: "addresses", label: "My Addresses", icon: MapPin },
+    { key: "personal-info", label: "Personal Information", icon: UserIcon },
+    { key: "reviews", label: "My Reviews", icon: Star },
+    { key: "wishlist", label: "Wishlist Items", icon: Heart },
+    { key: "recently-viewed", label: "Recently Viewed", icon: Clock },
+    { key: "security", label: "Security Settings", icon: Shield },
+  ];
 
 export default function MyAccountDashboard({
   user,
@@ -128,17 +128,15 @@ export default function MyAccountDashboard({
                     <button
                       type="button"
                       onClick={() => setActiveTab(item.key)}
-                      className={`flex w-full cursor-pointer items-center justify-between text-left text-[13.5px] transition-colors hover:text-[#F03333] ${
-                        isActive
+                      className={`flex w-full cursor-pointer items-center justify-between text-left text-[13.5px] transition-colors hover:text-[#F03333] ${isActive
                           ? "font-medium text-[#F03333]"
                           : "text-[#636363]"
-                      }`}
+                        }`}
                     >
                       <span className="inline-flex items-center gap-2.5">
                         <Icon
-                          className={`h-4 w-4 shrink-0 ${
-                            isActive ? "text-[#F03333]" : "text-black"
-                          }`}
+                          className={`h-4 w-4 shrink-0 ${isActive ? "text-[#F03333]" : "text-black"
+                            }`}
                         />
                         <span>{item.label}</span>
                       </span>
@@ -152,13 +150,13 @@ export default function MyAccountDashboard({
                 );
               })}
 
-              <li className="pt-3 pb-0">
+              <li className="pt-6 pb-0">
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="flex w-full cursor-pointer items-center gap-2.5 text-left text-[13.5px] text-[#636363] transition-colors hover:text-[#F03333]"
+                  className="group flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-md border border-neutral-300 px-4 py-2.5 text-[13.5px] font-medium text-[#636363] transition-colors hover:border-[#F03333] hover:bg-[#F03333]/5 hover:text-[#F03333]"
                 >
-                  <LogOut className="h-4 w-4 shrink-0 text-black" />
+                  <LogOut className="h-4 w-4 shrink-0 text-black transition-colors group-hover:text-[#F03333]" />
                   <span>Log out</span>
                 </button>
               </li>
@@ -166,7 +164,7 @@ export default function MyAccountDashboard({
           </nav>
         </aside>
 
-    
+
       </div>
 
       {/* Right Main Content Area (matching BlogListingClient col-span-9) */}
