@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { DollarSign, ShoppingBag, Users, ArrowRight } from "lucide-react";
+import { useAppSelector } from "@/lib/hooks/redux";
 
 export default function DashboardOverview() {
+  const user = useAppSelector((state) => state.auth.user);
   const adminUser = {
-    name: "Electro Admin",
-    email: "admin@electro.com",
-    role: "admin",
-    status: "Active",
+    name: user?.name || "Electro Admin",
+    email: user?.email || "admin@electro.com",
+    role: user?.role || "admin",
+    status: user?.status === "blocked" ? "Blocked" : "Active",
   };
 
   return (

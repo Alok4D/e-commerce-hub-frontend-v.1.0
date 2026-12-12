@@ -4,12 +4,15 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowLeft } from "lucide-react";
+import { useForgotPasswordMutation } from "@/lib/feature/auth/authApi";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 
 export default function ForgotPasswordForm() {
-  const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const router = useRouter();
+  const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
+
+  const [email, setEmail] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,12 +21,18 @@ export default function ForgotPasswordForm() {
       setErrorMsg("Please enter your email address.");
       return;
     }
+
     setErrorMsg(null);
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      router.push(`/verify-otp?email=${encodeURIComponent(trimmed)}`);
-    }, 350);
+    try {
+      const res = await forgotPassword({ email: trimmed }).unwrap();
+      if (res.success) {
+        router.push(`/verify-otp?email=${encodeURIComponent(trimmed)}`);
+      }
+    } catch (err) {
+      setErrorMsg(
+        getErrorMessage(err, "Failed to send verification code. Please try again.")
+      );
+    }
   };
 
   return (

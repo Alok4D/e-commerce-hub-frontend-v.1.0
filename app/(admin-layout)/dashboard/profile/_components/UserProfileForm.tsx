@@ -1,17 +1,37 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
+import { useUpdateProfileMutation } from "@/lib/feature/auth/authApi";
+import { updateUser } from "@/lib/feature/auth/authSlice";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 
 export function UserProfileForm() {
-  const [name, setName] = useState("Electro Admin");
-  const [email] = useState("admin@electro.com");
-  const [phone, setPhone] = useState("");
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
+  const authUser = useAppSelector((state) => state.auth.user);
+  const [updateProfile, { isLoading }] = useUpdateProfileMutation();
+
+  const [name, setName] = useState(authUser?.name || "Electro Admin");
+  const email = authUser?.email || "admin@electro.com";
+  const [phone, setPhone] = useState(authUser?.phone || "");
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(
+    authUser?.avatar || null
+  );
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (authUser) {
+      setName(authUser.name || "Electro Admin");
+      setPhone(authUser.phone || "");
+      if (authUser.avatar && !avatarFile) {
+        setAvatarPreview(authUser.avatar);
+      }
+    }
+  }, [authUser, avatarFile]);
 
   useEffect(() => {
     return () => {
@@ -58,11 +78,25 @@ export function UserProfileForm() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
-    // avatarFile can be appended to FormData when connecting to your API
-    setStatusMessage("Profile changes saved locally.");
+    setStatusMessage(null);
+
+    try {
+      const res = await updateProfile({
+        name: name.trim(),
+        phone: phone.trim(),
+      }).unwrap();
+      if (res.success && res.data) {
+        dispatch(updateUser(res.data));
+        setStatusMessage(res.message || "Profile updated successfully.");
+      }
+    } catch (err) {
+      setErrorMessage(
+        getErrorMessage(err, "Failed to update profile. Please try again.")
+      );
+    }
   };
 
   const initials =
@@ -240,9 +274,10 @@ export function UserProfileForm() {
       <div className="mt-6 flex justify-end border-t border-[#ebebeb] pt-5">
         <button
           type="submit"
-          className="h-[44px] cursor-pointer rounded-[4px] bg-black px-7 text-[12.5px] font-semibold uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333]"
+          disabled={isLoading}
+          className="h-[44px] cursor-pointer rounded-[4px] bg-black px-7 text-[12.5px] font-semibold uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Save Changes
+          {isLoading ? "Saving..." : "Save Changes"}
         </button>
       </div>
     </form>

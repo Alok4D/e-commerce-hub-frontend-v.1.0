@@ -9,16 +9,23 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from "lucide-react";
+import { useChangePasswordMutation } from "@/lib/feature/auth/authApi";
+import { useAppSelector } from "@/lib/hooks/redux";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 
 interface SecuritySettingsTabProps {
-  onLogoutAllDevices: () => void;
-  onDeleteAccount: () => void;
+  onLogoutAllDevices: () => void | Promise<void>;
+  onDeleteAccount: () => void | Promise<void>;
 }
 
 export default function SecuritySettingsTab({
   onLogoutAllDevices,
   onDeleteAccount,
 }: SecuritySettingsTabProps) {
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const [changePassword, { isLoading: isChangingPassword }] =
+    useChangePasswordMutation();
+
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -31,7 +38,7 @@ export default function SecuritySettingsTab({
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
-  const handlePasswordChange = (e: React.FormEvent) => {
+  const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -46,6 +53,28 @@ export default function SecuritySettingsTab({
     }
     if (newPassword !== confirmPassword) {
       setErrorMsg("New password and confirm password do not match.");
+      return;
+    }
+
+    if (isAuthenticated) {
+      try {
+        const res = await changePassword({
+          oldPassword: currentPassword,
+          newPassword,
+        }).unwrap();
+        if (res.success) {
+          setCurrentPassword("");
+          setNewPassword("");
+          setConfirmPassword("");
+          setSuccessMsg(
+            res.message || "Your password has been updated successfully."
+          );
+        }
+      } catch (err) {
+        setErrorMsg(
+          getErrorMessage(err, "Failed to update password. Check current password.")
+        );
+      }
       return;
     }
 
@@ -194,9 +223,10 @@ export default function SecuritySettingsTab({
         <div className="mt-6 flex justify-end border-t border-[#e9e9e9] pt-5">
           <button
             type="submit"
-            className="h-[42px] cursor-pointer bg-black px-7 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+            disabled={isChangingPassword}
+            className="h-[42px] cursor-pointer bg-black px-7 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Change password
+            {isChangingPassword ? "Updating..." : "Change password"}
           </button>
         </div>
       </form>

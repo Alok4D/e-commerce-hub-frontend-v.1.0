@@ -4,18 +4,63 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
+import { useRegisterMutation } from "@/lib/feature/auth/authApi";
+import { setUser } from "@/lib/feature/auth/authSlice";
+import { useAppDispatch } from "@/lib/hooks/redux";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
+import GoogleAuthButton from "@/app/(auth)/_components/GoogleAuthButton";
 
 export default function RegisterForm() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const [registerUser, { isLoading }] = useRegisterMutation();
+
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !password.trim()) return;
-    router.push("/");
+    const trimmedName = fullName.trim();
+    const trimmedEmail = email.trim();
+
+    if (trimmedName.length < 2) {
+      setErrorMsg("Full name must be at least 2 characters long.");
+      return;
+    }
+    if (!trimmedEmail) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (password.length < 6) {
+      setErrorMsg("Password must be at least 6 characters long.");
+      return;
+    }
+
+    setErrorMsg(null);
+    try {
+      const res = await registerUser({
+        fullName: trimmedName,
+        email: trimmedEmail,
+        password,
+      }).unwrap();
+
+      if (res.success && res.data?.accessToken && res.data?.user) {
+        dispatch(
+          setUser({
+            user: res.data.user,
+            token: res.data.accessToken,
+          })
+        );
+        router.push("/");
+      }
+    } catch (err) {
+      setErrorMsg(
+        getErrorMessage(err, "Registration failed. Please try again.")
+      );
+    }
   };
 
   return (
@@ -30,9 +75,15 @@ export default function RegisterForm() {
           />
         </h1>
 
-        <p className="mb-[26px] mt-1.5 text-[13.5px] leading-[1.6] text-[#636363]">
+        <p className="mb-[24px] mt-1.5 text-[13.5px] leading-[1.6] text-[#636363]">
           How do i get access order, wishlist and recommendation ?
         </p>
+
+        {errorMsg && (
+          <div className="mb-5 rounded-[4px] border border-[#F03333]/30 bg-[#F03333]/5 px-4 py-3 text-[13px] text-[#F03333]">
+            {errorMsg}
+          </div>
+        )}
 
         {/* Project-Consistent Form (4px Corners + Animated Buttons) */}
         <form onSubmit={handleSubmit}>
@@ -48,7 +99,10 @@ export default function RegisterForm() {
               type="text"
               required
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                if (errorMsg) setErrorMsg(null);
+              }}
               placeholder="Enter your full name"
               className="h-[48px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
             />
@@ -66,7 +120,10 @@ export default function RegisterForm() {
               type="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errorMsg) setErrorMsg(null);
+              }}
               placeholder="Enter your email"
               className="h-[48px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13.5px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
             />
@@ -85,8 +142,11 @@ export default function RegisterForm() {
                 type={showPassword ? "text" : "password"}
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Create a password"
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
+                placeholder="Create a password (min 6 chars)"
                 className="h-[48px] w-full rounded-[4px] border border-[#e4e4e4] bg-white pl-4 pr-11 text-[13.5px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
               />
               <button
@@ -104,16 +164,19 @@ export default function RegisterForm() {
             </div>
           </div>
 
-          {/* Primary SignUp Button (Project 4px Corner + Smooth Red Wipe Animation) */}
+          {/* Primary SignUp Button (4px Corner + Smooth Red Wipe Animation) */}
           <button
             type="submit"
-            className="group/btn relative z-0 mt-7 flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[4px] bg-black px-8 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors duration-300 before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-0 before:bg-[#F03333] before:transition-all before:duration-300 hover:before:h-full"
+            disabled={isLoading}
+            className="group/btn relative z-0 mt-7 flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[4px] bg-black px-8 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors duration-300 before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-0 before:bg-[#F03333] before:transition-all before:duration-300 hover:before:h-full disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span>Sign Up</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+            <span>{isLoading ? "Creating Account..." : "Sign Up"}</span>
+            {!isLoading && (
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+            )}
           </button>
 
-          {/* Secondary Outline Home Button (Project 4px Corner + Smooth Black Wipe Animation) */}
+          {/* Secondary Outline Home Button (4px Corner + Smooth Black Wipe Animation) */}
           <Link
             href="/"
             className="group/home relative z-0 mt-3 flex h-[48px] w-full items-center justify-center gap-2 overflow-hidden rounded-[4px] border border-black bg-white px-8 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-black transition-colors duration-300 before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-0 before:bg-black before:transition-all before:duration-300 hover:text-white hover:before:h-full"
@@ -145,20 +208,8 @@ export default function RegisterForm() {
           </span>
         </div>
 
-        {/* Google Sign-up Button Only (Facebook removed, 4px Corner) */}
-        <a
-          href="https://www.google.com/"
-          target="_blank"
-          rel="noreferrer"
-          className="flex h-[48px] w-full items-center justify-center gap-3 rounded-[4px] border border-[#e4e4e4] bg-[#fafafa] px-5 text-[13.5px] font-medium text-[#333333] transition-all duration-200 hover:border-black hover:bg-white"
-        >
-          <img
-            src="/images/auth/google.png"
-            alt="Google"
-            className="h-[18px] w-[18px] object-contain"
-          />
-          <span>Continue with Google</span>
-        </a>
+        {/* Google Sign-up Button Only */}
+        <GoogleAuthButton onError={setErrorMsg} />
       </div>
     </div>
   );

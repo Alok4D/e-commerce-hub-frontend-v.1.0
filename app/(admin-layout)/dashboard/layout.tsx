@@ -14,6 +14,12 @@ import {
   PanelLeft,
   X,
 } from "lucide-react";
+import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
+import {
+  useGetMeQuery,
+  useLogoutApiMutation,
+} from "@/lib/feature/auth/authApi";
+import { logOut, updateUser } from "@/lib/feature/auth/authSlice";
 
 const ADMIN_ROUTES = [
   { href: "/dashboard", label: "Overview", icon: Home },
@@ -55,16 +61,31 @@ function ElectroWordmark({ className = "h-7 w-auto" }: { className?: string }) {
 }
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-
   const router = useRouter();
   const pathname = usePathname();
+  const dispatch = useAppDispatch();
+  const { user, isAuthenticated, isHydrated } = useAppSelector(
+    (state) => state.auth
+  );
+  const { data: meData } = useGetMeQuery(undefined, {
+    skip: !isAuthenticated || user?.role !== "admin",
+  });
+  const [logoutApi] = useLogoutApiMutation();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  const adminUser = {
-    name: "Electro Admin",
-    role: "admin",
-  };
+  useEffect(() => {
+    if (meData?.success && meData.data?._id) {
+      dispatch(updateUser(meData.data));
+    }
+  }, [meData, dispatch]);
+
+  useEffect(() => {
+    if (isHydrated && (!isAuthenticated || user?.role !== "admin")) {
+      router.replace("/login");
+    }
+  }, [isHydrated, isAuthenticated, user?.role, router]);
 
   useEffect(() => {
     const checkScreenSize = () => {
@@ -75,6 +96,35 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      await logoutApi().unwrap();
+    } catch {
+      // Clear local session even if request fails
+    } finally {
+      dispatch(logOut());
+      router.push("/login");
+    }
+  };
+
+  if (!isHydrated) {
+    return (
+      <div className="fixed inset-0 flex h-screen w-screen items-center justify-center bg-[#f8f9fa]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#e4e4e4] border-t-[#F03333]" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || user?.role !== "admin") {
+    return null;
+  }
+
+  const adminUser = {
+    name: user.name || "Electro Admin",
+    role: user.role || "admin",
+    avatar: user.avatar || "",
+  };
 
   return (
     <div className="fixed inset-0 flex h-screen w-screen overflow-hidden bg-[#f8f9fa] font-poppins text-[#333e48]">
@@ -159,7 +209,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <button
             type="button"
             title={isCollapsed ? "Log out" : undefined}
-            onClick={() => router.push("/login")}
+            onClick={handleLogout}
             className={`flex h-10 w-full cursor-pointer items-center justify-center rounded-[4px] border border-[#e4e4e4] bg-white text-[13px] font-medium text-[#636363] transition-colors hover:border-black hover:text-black ${
               isCollapsed ? "px-0" : "gap-2 px-4"
             }`}
@@ -227,7 +277,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  router.push("/login");
+                  void handleLogout();
                 }}
                 className="flex h-10 w-full cursor-pointer items-center justify-start gap-2 rounded-[4px] border border-[#e4e4e4] bg-white px-4 text-[13px] font-medium text-[#636363] transition-colors hover:border-black hover:text-black"
               >

@@ -2,10 +2,31 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
+import { useLogoutApiMutation } from "@/lib/feature/auth/authApi";
+import { logOut } from "@/lib/feature/auth/authSlice";
 
 
 
 export default function TopHeader() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { user, isAuthenticated, isHydrated } = useAppSelector(
+    (state) => state.auth
+  );
+  const [logoutApi] = useLogoutApiMutation();
+
+  const handleLogout = async () => {
+    try {
+      await logoutApi().unwrap();
+    } catch {
+      // Clear local session even if request fails
+    } finally {
+      dispatch(logOut());
+      router.push("/login");
+    }
+  };
 
 
   const [currencyOpen, setCurrencyOpen] = useState(false);
@@ -185,22 +206,43 @@ export default function TopHeader() {
               <circle cx="12" cy="8" r="4" />
               <path d="M20 21a8 8 0 1 0-16 0" />
             </svg>
-            <div className="inline-flex items-center gap-1">
-              <Link
-                href="/register"
-                className="hidden transition-colors hover:text-[#0062bd] min-[360px]:inline"
-              >
-                Register
-              </Link>
-              <span className="hidden text-[#9e9e9e] min-[360px]:inline">
-                or
-              </span>
-              <Link
-                href="/login"
-                className="transition-colors hover:text-[#0062bd]"
-              >
-                Sign in
-              </Link>
+            <div className="inline-flex items-center gap-1.5">
+              {isHydrated && isAuthenticated && user ? (
+                <>
+                  <Link
+                    href={user.role === "admin" ? "/dashboard" : "/my-account"}
+                    className="font-medium text-black transition-colors hover:text-[#F03333]"
+                  >
+                    {user.name.split(" ")[0]}
+                  </Link>
+                  <span className="text-[#9e9e9e]">|</span>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="cursor-pointer text-[#636363] transition-colors hover:text-[#F03333]"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/register"
+                    className="hidden transition-colors hover:text-[#0062bd] min-[360px]:inline"
+                  >
+                    Register
+                  </Link>
+                  <span className="hidden text-[#9e9e9e] min-[360px]:inline">
+                    or
+                  </span>
+                  <Link
+                    href="/login"
+                    className="transition-colors hover:text-[#0062bd]"
+                  >
+                    Sign in
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

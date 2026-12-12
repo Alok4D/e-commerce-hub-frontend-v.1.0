@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useChangePasswordMutation } from "@/lib/feature/auth/authApi";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 
 export function PasswordUpdateForm() {
+  const [changePassword, { isLoading }] = useChangePasswordMutation();
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -12,7 +15,7 @@ export function PasswordUpdateForm() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setStatusMsg(null);
@@ -26,10 +29,22 @@ export function PasswordUpdateForm() {
       return;
     }
 
-    setOldPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    setStatusMsg("Password validated and ready to sync with backend.");
+    try {
+      const res = await changePassword({
+        oldPassword,
+        newPassword,
+      }).unwrap();
+      if (res.success) {
+        setOldPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        setStatusMsg(res.message || "Password updated successfully.");
+      }
+    } catch (err) {
+      setErrorMsg(
+        getErrorMessage(err, "Failed to update password. Please check current password.")
+      );
+    }
   };
 
   return (
@@ -143,9 +158,10 @@ export function PasswordUpdateForm() {
       <div className="mt-6 flex justify-end border-t border-[#ebebeb] pt-5">
         <button
           type="submit"
-          className="h-[44px] cursor-pointer rounded-[4px] bg-black px-7 text-[12.5px] font-semibold uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333]"
+          disabled={isLoading}
+          className="h-[44px] cursor-pointer rounded-[4px] bg-black px-7 text-[12.5px] font-semibold uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Update Password
+          {isLoading ? "Updating..." : "Update Password"}
         </button>
       </div>
     </form>

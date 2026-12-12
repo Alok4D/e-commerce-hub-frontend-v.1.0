@@ -1,22 +1,36 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
+import {
+  useResendOtpMutation,
+  useVerifyOtpMutation,
+} from "@/lib/feature/auth/authApi";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 
 const OTP_LENGTH = 6;
 
 export default function VerifyOtpForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email") || "";
+
+  const [verifyOtp, { isLoading }] = useVerifyOtpMutation();
+  const [resendOtp, { isLoading: isResending }] = useResendOtpMutation();
+
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
-  const [isLoading, setIsLoading] = useState(false);
-  const [isResending, setIsResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email");
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   const otpCode = digits.join("");
 
@@ -82,35 +96,51 @@ export default function VerifyOtpForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email) {
+      setErrorMsg("Missing email address. Please request a new code.");
+      return;
+    }
     if (otpCode.length < OTP_LENGTH) {
       setErrorMsg("Please enter the complete 6-digit verification code.");
       return;
     }
+
     setErrorMsg(null);
     setStatusMsg(null);
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      const targetEmail = email || "";
-      router.push(
-        `/reset-password?email=${encodeURIComponent(
-          targetEmail
-        )}&otp=${encodeURIComponent(otpCode)}`
+    try {
+      const res = await verifyOtp({ email, otp: otpCode }).unwrap();
+      if (res.success && res.data?.verified) {
+        router.push(
+          `/reset-password?email=${encodeURIComponent(
+            email
+          )}&otp=${encodeURIComponent(otpCode)}`
+        );
+      }
+    } catch (err) {
+      setErrorMsg(
+        getErrorMessage(err, "Invalid or expired verification code.")
       );
-    }, 350);
+    }
   };
 
   const handleResend = async () => {
+    if (!email) {
+      setErrorMsg("Missing email address. Please go back and enter your email.");
+      return;
+    }
+    if (cooldown > 0) return;
+
     setErrorMsg(null);
-    setIsResending(true);
-    setTimeout(() => {
-      setIsResending(false);
-      setStatusMsg(
-        `A new 6-digit verification code has been sent to ${
-          email || "your email"
-        }.`
-      );
-    }, 450);
+    setStatusMsg(null);
+    try {
+      const res = await resendOtp({ email }).unwrap();
+      if (res.success) {
+        setStatusMsg(`A new 6-digit verification code has been sent to ${email}.`);
+        setCooldown(60);
+      }
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to resend verification code."));
+    }
   };
 
   return (
@@ -185,10 +215,14 @@ export default function VerifyOtpForm() {
             <button
               type="button"
               onClick={handleResend}
-              disabled={isResending}
+              disabled={isResending || cooldown > 0}
               className="cursor-pointer font-medium text-[#F03333] underline underline-offset-2 transition-colors hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isResending ? "Resending..." : "Resend Code"}
+              {isResending
+                ? "Resending..."
+                : cooldown > 0
+                  ? `Resend in ${cooldown}s`
+                  : "Resend Code"}
             </button>
           </div>
 

@@ -2,20 +2,33 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ArrowRight, ArrowLeft } from "lucide-react";
+import { useResetPasswordMutation } from "@/lib/feature/auth/authApi";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 
 export default function ResetPasswordForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email") || "";
+  const otp = searchParams.get("otp") || "";
+
+  const [resetPassword, { isLoading }] = useResetPasswordMutation();
+
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email || !otp) {
+      setErrorMsg(
+        "Invalid or expired verification session. Please request a new code."
+      );
+      return;
+    }
     if (password.length < 6) {
       setErrorMsg("Password must be at least 6 characters long.");
       return;
@@ -24,12 +37,23 @@ export default function ResetPasswordForm() {
       setErrorMsg("Passwords do not match. Please check and try again.");
       return;
     }
+
     setErrorMsg(null);
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      router.push("/login");
-    }, 350);
+    try {
+      const res = await resetPassword({
+        email,
+        otp,
+        newPassword: password,
+      }).unwrap();
+
+      if (res.success) {
+        router.push("/login?reset=success");
+      }
+    } catch (err) {
+      setErrorMsg(
+        getErrorMessage(err, "Failed to reset password. Please try again.")
+      );
+    }
   };
 
   return (

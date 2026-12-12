@@ -36,8 +36,8 @@ import SecuritySettingsTab from "./SecuritySettingsTab";
 
 interface MyAccountDashboardProps {
   user: AccountUser;
-  onUpdateUser: (updated: AccountUser) => void;
-  onLogout: () => void;
+  onUpdateUser: (updated: AccountUser) => void | Promise<void>;
+  onLogout: () => void | Promise<void>;
 }
 
 const NAV_ITEMS: {

@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Camera, Trash2, CheckCircle2, Pencil } from "lucide-react";
 import { AccountUser, GenderOption } from "./myAccountData";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 
 interface PersonalInfoTabProps {
   user: AccountUser;
-  onUpdateUser: (updated: AccountUser) => void;
+  onUpdateUser: (updated: AccountUser) => void | Promise<void>;
 }
 
 const GENDERS: GenderOption[] = ["Male", "Female", "Other"];
@@ -22,8 +23,19 @@ export default function PersonalInfoTab({
   const [gender, setGender] = useState<GenderOption>(user.gender);
   const [dateOfBirth, setDateOfBirth] = useState(user.dateOfBirth);
   const [avatar, setAvatar] = useState(user.avatar);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setFullName(user.fullName);
+    setEmail(user.email);
+    setPhone(user.phone);
+    setGender(user.gender);
+    setDateOfBirth(user.dateOfBirth);
+    setAvatar(user.avatar);
+  }, [user]);
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -39,20 +51,29 @@ export default function PersonalInfoTab({
     reader.readAsDataURL(file);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !email.trim()) return;
-    onUpdateUser({
-      ...user,
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      gender,
-      dateOfBirth,
-      avatar,
-    });
-    setIsEditing(false);
-    setSavedMsg("Personal information updated successfully.");
+    setErrorMsg(null);
+    setSavedMsg(null);
+    setIsSaving(true);
+    try {
+      await onUpdateUser({
+        ...user,
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        gender,
+        dateOfBirth,
+        avatar,
+      });
+      setIsEditing(false);
+      setSavedMsg("Personal information updated successfully.");
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Failed to update personal information."));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
@@ -92,6 +113,12 @@ export default function PersonalInfoTab({
           </button>
         )}
       </div>
+
+      {errorMsg && (
+        <div className="border-l-4 border-[#F03333] bg-[#fafafa] px-4 py-3 text-[13.5px] text-[#F03333]">
+          {errorMsg}
+        </div>
+      )}
 
       {savedMsg && (
         <div className="flex items-center gap-2 border-l-4 border-[#F03333] bg-[#fafafa] px-4 py-3 text-[13.5px] text-black">
@@ -288,9 +315,10 @@ export default function PersonalInfoTab({
             </button>
             <button
               type="submit"
-              className="h-[42px] cursor-pointer bg-black px-8 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+              disabled={isSaving}
+              className="h-[42px] cursor-pointer bg-black px-8 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Save Changes
+              {isSaving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         )}
