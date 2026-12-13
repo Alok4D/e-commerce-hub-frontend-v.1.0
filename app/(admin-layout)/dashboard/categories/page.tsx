@@ -13,7 +13,7 @@ export default function CategoriesAndBrandsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Categories & Brands"
         subtitle="Configure hierarchical categories, subcategories, and storefront brands."

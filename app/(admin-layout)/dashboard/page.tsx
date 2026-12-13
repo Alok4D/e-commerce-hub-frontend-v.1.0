@@ -15,7 +15,7 @@ export default function DashboardOverview() {
   const { data, hydrated, resetDemoData } = useAdminStore();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Dashboard Overview"
         subtitle="Electro store performance, multi-category product metrics, and order activity."
