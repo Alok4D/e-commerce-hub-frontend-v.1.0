@@ -13,7 +13,7 @@ export default function ReviewsAndInboxPage() {
   const unreadCount = data.messages.filter((m) => m.status === "unread").length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Reviews & Inbox"
         subtitle="Moderate customer product reviews and reply to storefront Contact page inquiries."

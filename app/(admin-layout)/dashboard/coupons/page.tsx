@@ -14,7 +14,7 @@ export default function CouponsPage() {
   const [editingCoupon, setEditingCoupon] = useState<AdminCoupon | null>(null);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Promo Coupons"
         subtitle="Manage discount codes for Cart & Checkout with multi-category rules."
