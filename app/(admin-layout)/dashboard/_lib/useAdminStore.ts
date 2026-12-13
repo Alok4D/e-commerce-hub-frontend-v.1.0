@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { INITIAL_ADMIN_STORE_DATA } from "./adminSeedData";
 import type { AdminStoreData } from "./adminTypes";
 
-const ADMIN_STORE_KEY = "electro_admin_static_store_v1";
+const ADMIN_STORE_KEY = "electro_admin_static_store_v2";
 
 export function useAdminStore() {
   const [data, setData] = useState<AdminStoreData>(INITIAL_ADMIN_STORE_DATA);

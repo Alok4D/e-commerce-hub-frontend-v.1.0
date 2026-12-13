@@ -22,7 +22,7 @@ export default function DashboardOverview() {
         onResetDemo={resetDemoData}
         actionButton={
           <Link
-            href="/dashboard/products"
+            href="/dashboard/products/new"
             className="inline-flex h-[40px] items-center gap-2 rounded-[4px] bg-black px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
           >
             <Plus className="h-4 w-4" />

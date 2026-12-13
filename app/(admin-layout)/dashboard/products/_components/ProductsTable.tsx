@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Search, Eye, Pencil, Trash2, Flame } from "lucide-react";
 import type {
   AdminBrand,
@@ -24,7 +25,6 @@ interface ProductsTableProps {
     val: "all" | "in-stock" | "out-of-stock"
   ) => void;
   onPreview: (product: AdminProduct) => void;
-  onEdit: (product: AdminProduct) => void;
   onDelete: (id: string) => void;
 }
 
@@ -41,7 +41,6 @@ export default function ProductsTable({
   stockFilter,
   onStockFilterChange,
   onPreview,
-  onEdit,
   onDelete,
 }: ProductsTableProps) {
   return (
@@ -229,14 +228,13 @@ export default function ProductsTable({
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => onEdit(product)}
-                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-[#e4e4e4] text-[#636363] hover:border-black hover:text-black"
+                        <Link
+                          href={`/dashboard/products/${product.id}/edit`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#e4e4e4] text-[#636363] hover:border-black hover:text-black"
                           aria-label={`Edit ${product.title}`}
                         >
                           <Pencil className="h-3.5 w-3.5" />
-                        </button>
+                        </Link>
                         <button
                           type="button"
                           onClick={() => {

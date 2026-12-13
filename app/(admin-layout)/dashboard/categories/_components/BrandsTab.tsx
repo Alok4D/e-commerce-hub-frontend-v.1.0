@@ -32,7 +32,7 @@ export default function BrandsTab({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [logo, setLogo] = useState("/images/digic-brands/brand-1.jpg");
+  const [logo, setLogo] = useState("/images/digic-brands/brand-dell.png");
   const [website, setWebsite] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState("");
@@ -41,7 +41,7 @@ export default function BrandsTab({
     setEditingId(null);
     setName("");
     setSlug("");
-    setLogo("/images/digic-brands/brand-1.jpg");
+    setLogo("/images/digic-brands/brand-dell.png");
     setWebsite("");
     setIsActive(true);
     setError("");
@@ -70,7 +70,7 @@ export default function BrandsTab({
       id: editingId ?? `brand-${finalSlug}-${Date.now()}`,
       name: name.trim(),
       slug: finalSlug,
-      logo: logo.trim() || "/images/digic-brands/brand-1.jpg",
+      logo: logo.trim() || "/images/digic-brands/brand-dell.png",
       website: website.trim() || undefined,
       isActive,
     };
@@ -244,7 +244,7 @@ export default function BrandsTab({
                 label="Brand Logo"
                 value={logo}
                 onChange={setLogo}
-                fallbackImage="/images/digic-brands/brand-1.jpg"
+                fallbackImage="/images/digic-brands/brand-dell.png"
                 containPreview
               />
 
