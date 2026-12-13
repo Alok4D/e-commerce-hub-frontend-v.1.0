@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { BackendBanner } from "@/lib/feature/catalog/catalogApi";
+import { mapHeroBanners } from "../_lib/storefrontMappers";
 
 interface HeroSlide {
   id: number;
@@ -158,29 +160,40 @@ function buildRevolutionTiles(slide: HeroSlide, seedOffset: number): TileSpec[] 
   });
 }
 
-export default function HeroHome10Section() {
+export default function HeroHome10Section({
+  banners,
+}: {
+  banners?: BackendBanner[];
+}) {
+  const slides = useMemo(() => {
+    const heroBanners = (banners || []).filter((b) => b.slot === "hero");
+    return heroBanners.length > 0 ? mapHeroBanners(heroBanners) : HERO_SLIDES;
+  }, [banners]);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
+  const safeActiveIdx = activeIndex % slides.length;
+
   const goToNext = useCallback(() => {
     setActiveIndex((current) => {
-      const next = (current + 1) % HERO_SLIDES.length;
-      setPrevIndex(current);
+      const next = (current + 1) % slides.length;
+      setPrevIndex(current % slides.length);
       setTransitionKey((k) => k + 1);
       return next;
     });
-  }, []);
+  }, [slides.length]);
 
   const goToPrev = useCallback(() => {
     setActiveIndex((current) => {
-      const next = (current - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
-      setPrevIndex(current);
+      const next = (current - 1 + slides.length) % slides.length;
+      setPrevIndex(current % slides.length);
       setTransitionKey((k) => k + 1);
       return next;
     });
-  }, []);
+  }, [slides.length]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -194,8 +207,9 @@ export default function HeroHome10Section() {
     return () => clearTimeout(cleanup);
   }, [prevIndex, transitionKey]);
 
-  const activeSlide = HERO_SLIDES[activeIndex];
-  const previousSlide = prevIndex !== null ? HERO_SLIDES[prevIndex] : null;
+  const activeSlide = slides[safeActiveIdx];
+  const previousSlide =
+    prevIndex !== null && slides[prevIndex] ? slides[prevIndex] : null;
 
   const tiles = useMemo(
     () => buildRevolutionTiles(activeSlide, transitionKey),

@@ -2,14 +2,27 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { shopProducts, ShopProduct } from "./shopData";
-import { useGetProductsQuery } from "@/lib/feature/catalog/catalogApi";
+import { shopProducts, type ShopCategoryGroup, type ShopProduct } from "./shopData";
+import {
+  useGetBrandsQuery,
+  useGetCategoriesQuery,
+  useGetProductsQuery,
+} from "@/lib/feature/catalog/catalogApi";
 import type { WarrantyOption } from "@/app/(home)/_components/digic-deals/digicDealsData";
+import {
+  hashIdToNumber,
+  isBrandMatch,
+  mapBackendProductToDealCard,
+} from "@/app/(home)/_lib/storefrontMappers";
 import ShopTopBanner from "./ShopTopBanner";
 import ShopSidebar from "./ShopSidebar";
 import ShopCarouselRow from "./ShopCarouselRow";
 import ShopToolbar, { ViewMode, SortOption } from "./ShopToolbar";
 import ShopListCard from "./ShopListCard";
+import {
+  ShopProductGridSkeleton,
+  ShopSkeletonBody,
+} from "./ShopSkeleton";
 import DigicDealCard from "@/app/(home)/_components/digic-deals/DigicDealCard";
 import {
   laptopProducts,
@@ -34,7 +47,10 @@ export default function ShopClient() {
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const { data: apiProductsRes } = useGetProductsQuery({ limit: 100 });
+  const { data: apiProductsRes, isLoading: isLoadingProducts, isFetching: isFetchingProducts } =
+    useGetProductsQuery({ limit: 100 });
+  const { data: apiCatsRes } = useGetCategoriesQuery();
+  const { data: apiBrandsRes } = useGetBrandsQuery();
 
   useEffect(() => {
     const q = searchParams.get("q") ?? "";
@@ -59,33 +75,12 @@ export default function ShopClient() {
 
   const catalogProducts: ShopProduct[] = useMemo(() => {
     if (apiProductsRes?.data && apiProductsRes.data.length > 0) {
-      return apiProductsRes.data.map((p, idx) => {
+      return apiProductsRes.data.map((p) => {
+        const card = mapBackendProductToDealCard(p);
         const eff = Number(p.effectivePrice ?? p.regularPrice ?? 0);
-        const fallbackImg =
-          p.frontImage ||
-          (Array.isArray(p.images) && p.images[0]) ||
-          "/images/shop/cat-accessories.jpg";
         return {
-          id: idx + 1,
-          title: p.title || "Product",
-          category:
-            typeof p.category === "string" || !p.category
-              ? "Electronics"
-              : p.category.name || "Electronics",
-          rating: p.rating ?? 5,
-          reviews: p.reviewsCount ?? 0,
-          price: p.priceRangeText || `$${eff.toFixed(2)}`,
-          originalPrice: p.salePrice
-            ? `$${Number(p.regularPrice ?? eff).toFixed(2)}`
-            : undefined,
-          discountBadge: p.discountBadge || undefined,
-          isHot: Boolean(p.isHot),
-          outOfStock: Boolean(p.outOfStock || (p.stock ?? 0) <= 0),
-          frontImage: fallbackImg,
-          backImage: p.backImage || fallbackImg,
-          href: `/product/${p.slug}`,
-          verifiedSeller: Boolean(p.verifiedSeller),
-          sellerName: p.sellerName || "Electro Official Store",
+          ...card,
+          id: hashIdToNumber(p._id),
           numericPrice: eff,
           brand:
             typeof p.brand === "string" || !p.brand
@@ -101,6 +96,62 @@ export default function ShopClient() {
     return shopProducts;
   }, [apiProductsRes]);
 
+  const bestSellerCarouselProducts = useMemo(() => {
+    if (apiProductsRes?.data && apiProductsRes.data.length > 0) {
+      const tagged = apiProductsRes.data.filter(
+        (p) =>
+          p.homeSections?.includes("best-selling") ||
+          p.homeSections?.includes("deals")
+      );
+      const source = tagged.length >= 4 ? tagged : apiProductsRes.data;
+      return source.slice(0, 8).map(mapBackendProductToDealCard);
+    }
+    return laptopProducts;
+  }, [apiProductsRes]);
+
+  const featuredCarouselProducts = useMemo(() => {
+    if (apiProductsRes?.data && apiProductsRes.data.length > 0) {
+      const tagged = apiProductsRes.data.filter(
+        (p) =>
+          p.homeSections?.includes("latest") ||
+          p.homeSections?.includes("top-rating")
+      );
+      const source = tagged.length >= 4 ? tagged : apiProductsRes.data;
+      return source.slice(0, 8).map(mapBackendProductToDealCard);
+    }
+    return mobileProducts;
+  }, [apiProductsRes]);
+
+  const sidebarCategories: ShopCategoryGroup[] | undefined = useMemo(() => {
+    if (!apiCatsRes?.data || apiCatsRes.data.length === 0) return undefined;
+    return apiCatsRes.data.map((c) => ({
+      name: c.name,
+      slug: c.slug,
+      count: catalogProducts.filter(
+        (p) =>
+          p.category.toLowerCase() === c.name.toLowerCase() ||
+          p.category.toLowerCase() === c.slug.toLowerCase()
+      ).length,
+      children: c.subcategories || [],
+    }));
+  }, [apiCatsRes, catalogProducts]);
+
+  const sidebarBrands = useMemo(() => {
+    if (!apiBrandsRes?.data || apiBrandsRes.data.length === 0) return undefined;
+    return apiBrandsRes.data.map((b) => ({
+      name: b.name,
+      count: catalogProducts.filter((p) => isBrandMatch(p.brand, b.name)).length,
+    }));
+  }, [apiBrandsRes, catalogProducts]);
+
+  const sidebarRatings = useMemo(() => {
+    if (!apiProductsRes?.data) return undefined;
+    return [5, 4, 3].map((stars) => ({
+      stars,
+      count: catalogProducts.filter((p) => Math.floor(p.rating) >= stars).length,
+    }));
+  }, [apiProductsRes, catalogProducts]);
+
   const filteredProducts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     const list = catalogProducts.filter((p) => {
@@ -112,16 +163,19 @@ export default function ShopClient() {
       ) {
         return false;
       }
-      if (
-        selectedCategory !== "All" &&
-        !p.category.toLowerCase().includes(selectedCategory.toLowerCase()) &&
-        !selectedCategory.toLowerCase().includes(p.category.toLowerCase())
-      ) {
-        return false;
+      if (selectedCategory !== "All") {
+        const catNorm = selectedCategory.toLowerCase().replace(/-/g, " ");
+        const prodCatNorm = p.category.toLowerCase();
+        if (
+          !prodCatNorm.includes(catNorm) &&
+          !catNorm.includes(prodCatNorm)
+        ) {
+          return false;
+        }
       }
       if (
         selectedBrand !== "All" &&
-        p.brand.toLowerCase() !== selectedBrand.toLowerCase()
+        !isBrandMatch(p.brand, selectedBrand)
       ) {
         return false;
       }
@@ -190,6 +244,10 @@ export default function ShopClient() {
     setCurrentPage(1);
   };
 
+  if (isLoadingProducts && !apiProductsRes) {
+    return <ShopSkeletonBody />;
+  }
+
   return (
     <>
       <ShopTopBanner
@@ -240,6 +298,10 @@ export default function ShopClient() {
                 setCurrentPage(1);
               }}
               onResetFilters={handleResetFilters}
+              categories={sidebarCategories}
+              brands={sidebarBrands}
+              ratingCounts={sidebarRatings}
+              featuredProducts={catalogProducts}
             />
           </div>
 
@@ -302,6 +364,10 @@ export default function ShopClient() {
                     setCurrentPage(1);
                   }}
                   onResetFilters={handleResetFilters}
+                  categories={sidebarCategories}
+                  brands={sidebarBrands}
+                  ratingCounts={sidebarRatings}
+                  featuredProducts={catalogProducts}
                 />
               </div>
             </div>
@@ -311,9 +377,12 @@ export default function ShopClient() {
           <div className="min-w-0 flex-1">
             <ShopCarouselRow
               title="Best Seller Items"
-              products={laptopProducts}
+              products={bestSellerCarouselProducts}
             />
-            <ShopCarouselRow title="Featured Items" products={mobileProducts} />
+            <ShopCarouselRow
+              title="Featured Items"
+              products={featuredCarouselProducts}
+            />
 
             <ShopToolbar
               totalResults={filteredProducts.length}
@@ -333,7 +402,9 @@ export default function ShopClient() {
               onToggleMobileFilters={() => setMobileFiltersOpen(true)}
             />
 
-            {paginatedProducts.length === 0 ? (
+            {isFetchingProducts && !apiProductsRes ? (
+              <ShopProductGridSkeleton viewMode={viewMode} />
+            ) : paginatedProducts.length === 0 ? (
               <div className="border border-[#ebebeb] bg-[#fafafa] py-16 text-center">
                 <p className="text-[15px] text-[#636363]">
                   No products found matching your selected filters.

@@ -1,5 +1,7 @@
 import React from "react";
 import Link from "next/link";
+import type { BackendBanner } from "@/lib/feature/catalog/catalogApi";
+import { splitBannerTwoLines } from "../_lib/storefrontMappers";
 
 const dualBanners = [
   {
@@ -20,12 +22,34 @@ const dualBanners = [
   },
 ];
 
-export default function DigicDualBanners() {
+export default function DigicDualBanners({
+  banners,
+}: {
+  banners?: BackendBanner[];
+}) {
+  const apiDual = (banners || []).filter((b) => b.slot === "dual");
+  const items =
+    apiDual.length >= 2
+      ? apiDual.slice(0, 2).map((b) => {
+          const [l1, l2] = splitBannerTwoLines(
+            b.subtitle || "$49.91/mo. per month for 12 months"
+          );
+          return {
+            id: b._id || b.key,
+            title: b.title,
+            line1: l1,
+            line2: l2,
+            image: b.image,
+            href: b.ctaHref || "/shop",
+          };
+        })
+      : dualBanners;
+
   return (
     <section className="mb-[80px] w-full bg-white font-poppins text-[13px] text-[#636363]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-[30px] md:grid-cols-2">
-          {dualBanners.map((banner) => (
+          {items.map((banner) => (
             <div
               key={banner.id}
               className="group relative overflow-hidden bg-[#f5f5f5]"

@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import type { BackendProduct } from "@/lib/feature/catalog/catalogApi";
+import { mapBackendProductToDealCard } from "../_lib/storefrontMappers";
 import DigicDealCard from "./digic-deals/DigicDealCard";
 import TabProductsHeader from "./tab-products/TabProductsHeader";
 import {
@@ -8,7 +10,15 @@ import {
   tabProductsByKey,
 } from "./tab-products/tabProductsData";
 
-export default function DigicTabProductsSection() {
+export default function DigicTabProductsSection({
+  latest,
+  topRating,
+  bestSelling,
+}: {
+  latest?: BackendProduct[];
+  topRating?: BackendProduct[];
+  bestSelling?: BackendProduct[];
+}) {
   const [activeTab, setActiveTab] = useState<TabProductKey>("latest");
   const [slideIndex, setSlideIndex] = useState(0);
   const [slidesToShow, setSlidesToShow] = useState(5);
@@ -33,7 +43,18 @@ export default function DigicTabProductsSection() {
     return () => window.removeEventListener("resize", updateColumns);
   }, []);
 
-  const products = tabProductsByKey[activeTab];
+  const products = useMemo(() => {
+    const map: Record<TabProductKey, BackendProduct[] | undefined> = {
+      latest,
+      rating: topRating,
+      bestselling: bestSelling,
+    };
+    const raw = map[activeTab];
+    if (raw && raw.length > 0) {
+      return raw.map(mapBackendProductToDealCard);
+    }
+    return tabProductsByKey[activeTab];
+  }, [activeTab, latest, topRating, bestSelling]);
   const maxSlide = Math.max(0, products.length - slidesToShow);
   const clampedIndex = Math.min(slideIndex, maxSlide);
 

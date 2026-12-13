@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { BackendBrand } from "@/lib/feature/catalog/catalogApi";
+import { mapBrandsForCarousel } from "../../_lib/storefrontMappers";
 
 interface BrandItem {
   id: string;
@@ -50,7 +52,14 @@ const DIGIC_HOME11_BRANDS: BrandItem[] = [
   },
 ];
 
-export default function BrandCarousel() {
+export default function BrandCarousel({
+  brands,
+}: {
+  brands?: BackendBrand[];
+}) {
+  const mappedBrands = brands ? mapBrandsForCarousel(brands) : [];
+  const items = mappedBrands.length > 0 ? mappedBrands : DIGIC_HOME11_BRANDS;
+
   const [slideIndex, setSlideIndex] = useState(0);
   const [slidesToShow, setSlidesToShow] = useState(5);
 
@@ -74,7 +83,7 @@ export default function BrandCarousel() {
     return () => window.removeEventListener("resize", updateCols);
   }, []);
 
-  const maxSlide = Math.max(0, DIGIC_HOME11_BRANDS.length - slidesToShow);
+  const maxSlide = Math.max(0, items.length - slidesToShow);
   const clampedIndex = Math.min(slideIndex, maxSlide);
 
   const handlePrev = () => {
@@ -190,7 +199,7 @@ export default function BrandCarousel() {
                   }% + ${dragOffsetPx}px), 0, 0)`,
                 }}
               >
-                {DIGIC_HOME11_BRANDS.map((brand) => (
+                {items.map((brand) => (
                   <div
                     key={brand.id}
                     className="shrink-0"

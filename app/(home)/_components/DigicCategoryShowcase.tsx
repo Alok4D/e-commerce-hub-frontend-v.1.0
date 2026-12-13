@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { BackendBanner, BackendProduct } from "@/lib/feature/catalog/catalogApi";
+import { buildOrderedShowcaseProducts } from "../_lib/storefrontMappers";
 import DigicDealCard from "./digic-deals/DigicDealCard";
 import { DigicDealProduct } from "./digic-deals/digicDealsData";
 
@@ -12,8 +14,10 @@ interface DigicCategoryShowcaseProps {
   bannerSubtitle: string;
   bannerImage: string;
   bannerHref?: string;
+  banner?: BackendBanner;
   tabs: string[];
   products: DigicDealProduct[];
+  apiProducts?: BackendProduct[];
 }
 
 export default function DigicCategoryShowcase({
@@ -22,9 +26,16 @@ export default function DigicCategoryShowcase({
   bannerSubtitle,
   bannerImage,
   bannerHref = "/shop",
+  banner,
   tabs,
   products,
+  apiProducts,
 }: DigicCategoryShowcaseProps) {
+  const effectiveBannerTitle = banner?.title || bannerTitle;
+  const effectiveBannerSubtitle = banner?.subtitle || bannerSubtitle;
+  const effectiveBannerImage = banner?.image || bannerImage;
+  const effectiveBannerHref = banner?.ctaHref || bannerHref;
+
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [slidesToShow, setSlidesToShow] = useState(4);
@@ -41,11 +52,16 @@ export default function DigicCategoryShowcase({
     return () => window.removeEventListener("resize", updateSlides);
   }, []);
 
-  const tabIndex = tabs.indexOf(activeTab);
-  const orderedProducts = [
-    ...products.slice(tabIndex % products.length),
-    ...products.slice(0, tabIndex % products.length),
-  ];
+  const orderedProducts = useMemo(() => {
+    if (apiProducts && apiProducts.length > 0) {
+      return buildOrderedShowcaseProducts(apiProducts, tabs, activeTab);
+    }
+    const tabIndex = tabs.indexOf(activeTab);
+    return [
+      ...products.slice(tabIndex % products.length),
+      ...products.slice(0, tabIndex % products.length),
+    ];
+  }, [apiProducts, products, tabs, activeTab]);
 
   const maxIndex = Math.max(0, orderedProducts.length - slidesToShow);
   const clampedIndex = Math.min(activeIndex, maxIndex);
@@ -114,23 +130,23 @@ export default function DigicCategoryShowcase({
         <div className="flex flex-col gap-[15px] lg:flex-row lg:items-stretch">
           {/* Left Vertical Banner (.bwp-widget-banner.layout-4: 264x387) */}
           <div className="group relative w-full shrink-0 overflow-hidden bg-[#f5f5f5] lg:w-[264px]">
-            <Link href={bannerHref} className="block h-full">
+            <Link href={effectiveBannerHref} className="block h-full">
               <img
-                src={bannerImage}
-                alt={bannerTitle}
+                src={effectiveBannerImage}
+                alt={effectiveBannerTitle}
                 className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />
             </Link>
 
             <div className="pointer-events-none absolute left-0 top-[50px] w-full px-[15px] text-center">
               <h3 className="mb-[2px] text-[20px] font-medium uppercase leading-[1.2] text-black">
-                {bannerTitle}
+                {effectiveBannerTitle}
               </h3>
               <div className="mb-[12px] text-[13px] text-[#636363]">
-                {bannerSubtitle}
+                {effectiveBannerSubtitle}
               </div>
               <Link
-                href={bannerHref}
+                href={effectiveBannerHref}
                 className="group/btn pointer-events-auto inline-flex h-[28px] items-center rounded-[15px] bg-white px-[10px] text-[12px] font-medium text-black transition-all duration-200 hover:bg-[#F03333] hover:text-white"
               >
                 <span>Shop now</span>

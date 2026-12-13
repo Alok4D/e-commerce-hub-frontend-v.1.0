@@ -1,13 +1,23 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useGetProductBySlugQuery } from "@/lib/feature/catalog/catalogApi";
-import type { WarrantyOption } from "@/app/(home)/_components/digic-deals/digicDealsData";
+import {
+  digicDealsProducts,
+  type WarrantyOption,
+} from "@/app/(home)/_components/digic-deals/digicDealsData";
+import {
+  hashIdToNumber,
+  mapBackendProductToDealCard,
+} from "@/app/(home)/_lib/storefrontMappers";
+import { trackRecentlyViewed } from "@/app/(home)/_components/digic-deals/browsingHistory";
+import ShopCarouselRow from "@/app/shop/_components/ShopCarouselRow";
 import { getProductBySlug, ProductDetailData } from "./productLookup";
 import ProductGallery from "./ProductGallery";
 import ProductSummary from "./ProductSummary";
 import ProductTabs from "./ProductTabs";
+import { ProductDetailSkeleton } from "./ProductDetailSkeleton";
 
 interface ProductDetailClientProps {
   slug: string;
@@ -16,54 +26,79 @@ interface ProductDetailClientProps {
 export default function ProductDetailClient({
   slug,
 }: ProductDetailClientProps) {
-  const { data: apiRes } = useGetProductBySlugQuery(slug);
+  const { data: apiRes, isLoading, isFetching } = useGetProductBySlugQuery(slug);
   const fallbackProduct = useMemo(() => getProductBySlug(slug), [slug]);
 
+  const backendProduct = apiRes?.data?.product;
+
   const product: ProductDetailData = useMemo(() => {
-    const p = apiRes?.data?.product;
+    const p = backendProduct;
     if (!p) return fallbackProduct;
 
     const categoryObj =
-      typeof p.category === "string"
+      typeof p.category === "string" || !p.category
         ? { name: "Electronics", slug: "accessories" }
         : p.category;
     const brandObj =
-      typeof p.brand === "string" ? { name: "Electro" } : p.brand;
+      typeof p.brand === "string" || !p.brand ? { name: "Electro" } : p.brand;
+
+    const eff = Number(p.effectivePrice ?? p.regularPrice ?? 0);
+    const reg = Number(p.regularPrice ?? eff);
+    const fallbackImg =
+      p.frontImage ||
+      (Array.isArray(p.images) && p.images[0]) ||
+      "/images/shop/cat-accessories.jpg";
 
     return {
-      id: fallbackProduct.id,
-      title: p.title,
-      category: categoryObj.name,
+      id: hashIdToNumber(p._id),
+      title: p.title || fallbackProduct.title,
+      category: categoryObj.name || "Electronics",
       categorySlug: categoryObj.slug || "accessories",
-      rating: p.rating,
-      reviews: p.reviewsCount,
-      price: p.priceRangeText || `$${p.effectivePrice.toFixed(2)}`,
-      originalPrice: p.salePrice ? `$${p.regularPrice.toFixed(2)}` : undefined,
+      rating: p.rating ?? 0,
+      reviews: p.reviewsCount ?? 0,
+      price: p.priceRangeText || `$${eff.toFixed(2)}`,
+      originalPrice: p.salePrice && reg > eff ? `$${reg.toFixed(2)}` : undefined,
       discountBadge: p.discountBadge || undefined,
-      isHot: p.isHot,
-      outOfStock: p.outOfStock || p.stock <= 0,
-      frontImage: p.frontImage,
-      backImage: p.backImage,
+      isHot: Boolean(p.isHot),
+      outOfStock: Boolean(p.outOfStock || (p.stock ?? 0) <= 0),
+      frontImage: fallbackImg,
+      backImage: p.backImage || fallbackImg,
       images:
         p.images && p.images.length > 0
           ? p.images
-          : [p.frontImage, p.backImage],
+          : [fallbackImg, p.backImage || fallbackImg],
       href: `/product/${p.slug}`,
-      verifiedSeller: p.verifiedSeller,
-      sellerName: p.sellerName,
+      verifiedSeller: Boolean(p.verifiedSeller),
+      sellerName: p.sellerName || "Electro Official Store",
       vendor: p.sellerName || "Electro Official Store",
       warranty: (p.warranty || "1 Year Official") as WarrantyOption,
       moq: p.moq ?? 1,
-      numericPrice: p.effectivePrice,
-      brand: brandObj.name,
+      numericPrice: eff,
+      brand: brandObj.name || "Electro",
       color: p.colors?.[0] || "Black",
       popularity: p.popularity ?? 100,
-      sku: p.sku,
+      sku: p.sku || fallbackProduct.sku,
       description: p.description || fallbackProduct.description,
       specs: p.specs && p.specs.length > 0 ? p.specs : fallbackProduct.specs,
       tags: p.tags && p.tags.length > 0 ? p.tags : fallbackProduct.tags,
     };
-  }, [apiRes, fallbackProduct]);
+  }, [backendProduct, fallbackProduct]);
+
+  const relatedProducts = useMemo(() => {
+    const apiRelated = apiRes?.data?.related;
+    if (apiRelated && apiRelated.length > 0) {
+      return apiRelated.map(mapBackendProductToDealCard);
+    }
+    return digicDealsProducts;
+  }, [apiRes]);
+
+  useEffect(() => {
+    trackRecentlyViewed(product.id);
+  }, [product.id]);
+
+  if ((isLoading || isFetching) && !apiRes) {
+    return <ProductDetailSkeleton />;
+  }
 
   return (
     <>
@@ -104,10 +139,18 @@ export default function ProductDetailClient({
             isHot={product.isHot}
             outOfStock={product.outOfStock}
           />
-          <ProductSummary product={product} />
+          <ProductSummary
+            product={product}
+            backendProductId={backendProduct?._id}
+            dealEndsAt={backendProduct?.dealEndsAt}
+          />
         </div>
 
-        <ProductTabs product={product} />
+        <ProductTabs product={product} backendProductId={backendProduct?._id} />
+
+        <div className="mt-10 pb-8">
+          <ShopCarouselRow title="Related Products" products={relatedProducts} />
+        </div>
       </div>
     </>
   );

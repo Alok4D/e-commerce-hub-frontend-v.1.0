@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import type { BackendBanner, BackendProduct } from "@/lib/feature/catalog/catalogApi";
+import { buildTvSlidesFromBackend } from "../_lib/storefrontMappers";
 import DigicDealCard from "./digic-deals/DigicDealCard";
 import TvFeaturedProductCard from "./tv-home-theater/TvFeaturedProductCard";
 import TvHomeTheaterHeader from "./tv-home-theater/TvHomeTheaterHeader";
@@ -10,7 +12,13 @@ import {
   TvBrandTab,
 } from "./tv-home-theater/tvHomeTheaterData";
 
-export default function DigicTvHomeTheaterSection() {
+export default function DigicTvHomeTheaterSection({
+  products: apiProducts,
+  qledBanner,
+}: {
+  products?: BackendProduct[];
+  qledBanner?: BackendBanner;
+}) {
   const [activeBrand, setActiveBrand] = useState<TvBrandTab>("Apple");
   const [slideIndex, setSlideIndex] = useState(0);
   const [slidesToShow, setSlidesToShow] = useState(2);
@@ -37,8 +45,11 @@ export default function DigicTvHomeTheaterSection() {
   }, []);
 
   const slides = useMemo(
-    () => getTvSlidesByBrand(activeBrand),
-    [activeBrand]
+    () =>
+      apiProducts && apiProducts.length > 0
+        ? buildTvSlidesFromBackend(apiProducts, activeBrand)
+        : getTvSlidesByBrand(activeBrand),
+    [apiProducts, activeBrand]
   );
 
   const maxSlide = Math.max(0, slides.length - slidesToShow);
@@ -182,7 +193,7 @@ export default function DigicTvHomeTheaterSection() {
 
           {/* Right 33.333% Column (.elementor-col-33 -> QLED 8K Promo Banner) */}
           <div className="w-full lg:w-[33.333%]">
-            <TvQledPromoBanner />
+            <TvQledPromoBanner banner={qledBanner} />
           </div>
         </div>
       </div>

@@ -1,10 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { Star } from "lucide-react";
+import { useAppSelector } from "@/lib/hooks/redux";
+import {
+  useCreateReviewMutation,
+  useGetProductReviewsQuery,
+} from "@/lib/feature/commerce/commerceApi";
 import { ProductDetailData } from "./productLookup";
 
 interface ProductTabsProps {
   product: ProductDetailData;
+  backendProductId?: string;
 }
 
 const tabs = [
@@ -16,8 +24,54 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
-export default function ProductTabs({ product }: ProductTabsProps) {
+export default function ProductTabs({
+  product,
+  backendProductId,
+}: ProductTabsProps) {
   const [activeTab, setActiveTab] = useState<TabId>("description");
+  const { isAuthenticated, user } = useAppSelector((s) => s.auth);
+  const { data: reviewsRes, isLoading: reviewsLoading } =
+    useGetProductReviewsQuery(backendProductId || "", {
+      skip: !backendProductId,
+    });
+  const [createReview, { isLoading: submittingReview }] =
+    useCreateReviewMutation();
+
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [reviewMsg, setReviewMsg] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
+
+  const liveReviews = reviewsRes?.data || [];
+  const displayReviewCount =
+    liveReviews.length > 0 ? liveReviews.length : product.reviews;
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!backendProductId || !comment.trim()) return;
+    setReviewMsg(null);
+    try {
+      await createReview({
+        productId: backendProductId,
+        rating,
+        comment: comment.trim(),
+        customerName: user?.name,
+      }).unwrap();
+      setComment("");
+      setRating(5);
+      setReviewMsg({
+        type: "ok",
+        text: "Thank you! Your review has been published.",
+      });
+    } catch {
+      setReviewMsg({
+        type: "err",
+        text: "Could not submit review right now. Please try again.",
+      });
+    }
+  };
 
   return (
     <div className="mt-14 font-poppins text-[13px] text-[#636363]">
@@ -27,7 +81,7 @@ export default function ProductTabs({ product }: ProductTabsProps) {
           const isActive = activeTab === tab.id;
           const label =
             tab.id === "reviews"
-              ? `${tab.label} (${product.reviews})`
+              ? `${tab.label} (${displayReviewCount})`
               : tab.label;
           return (
             <button
@@ -101,19 +155,146 @@ export default function ProductTabs({ product }: ProductTabsProps) {
         )}
 
         {activeTab === "reviews" && (
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[14px]">
-              There are {product.reviews} customer review(s) for{" "}
-              <strong className="text-black">{product.title}</strong>.
-            </p>
+          <div className="mx-auto max-w-3xl space-y-6">
+            {reviewsLoading ? (
+              <div className="animate-pulse space-y-3">
+                <div className="h-20 w-full rounded bg-[#f5f6f8]" />
+                <div className="h-20 w-full rounded bg-[#f5f6f8]" />
+              </div>
+            ) : liveReviews.length > 0 ? (
+              <div className="space-y-4">
+                {liveReviews.map((rev) => (
+                  <div
+                    key={rev._id}
+                    className="border border-[#ebebeb] bg-white p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="font-medium text-black">
+                          {rev.customerName}
+                        </span>
+                        <span className="ml-2 text-[12px] text-[#999999]">
+                          {new Date(rev.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={`h-3.5 w-3.5 ${
+                              star <= rev.rating
+                                ? "fill-[#ffb800] text-[#ffb800]"
+                                : "fill-[#e5e5e5] text-[#e5e5e5]"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="mt-2 text-[13px] text-[#636363]">
+                      {rev.comment}
+                    </p>
+                    {rev.adminReply && (
+                      <div className="mt-3 border-l-2 border-[#F03333] bg-[#fafafa] px-3 py-2 text-[12px]">
+                        <strong className="text-black">Store Reply:</strong>{" "}
+                        {rev.adminReply}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-[14px]">
+                There are {displayReviewCount} customer review(s) for{" "}
+                <strong className="text-black">{product.title}</strong>.
+              </p>
+            )}
+
+            {backendProductId && (
+              <div className="border border-[#ebebeb] bg-[#fafafa] p-5">
+                <h3 className="text-[15px] font-medium text-black">
+                  Write a Review
+                </h3>
+                {isAuthenticated ? (
+                  <form onSubmit={handleSubmitReview} className="mt-3 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[12px] text-[#636363]">
+                        Your Rating:
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setRating(star)}
+                            aria-label={`Rate ${star} star`}
+                            className="cursor-pointer p-0.5"
+                          >
+                            <Star
+                              className={`h-4 w-4 ${
+                                star <= rating
+                                  ? "fill-[#ffb800] text-[#ffb800]"
+                                  : "fill-[#e0e0e0] text-[#e0e0e0]"
+                              }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <textarea
+                      required
+                      rows={3}
+                      value={comment}
+                      onChange={(e) => setComment(e.target.value)}
+                      placeholder="Share your feedback about this product..."
+                      className="w-full border border-[#dcdcdc] bg-white px-3 py-2 text-[13px] text-black focus:border-black focus:outline-none"
+                    />
+
+                    {reviewMsg && (
+                      <p
+                        className={`text-[12px] ${
+                          reviewMsg.type === "ok"
+                            ? "text-emerald-700"
+                            : "text-[#F03333]"
+                        }`}
+                      >
+                        {reviewMsg.text}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={submittingReview}
+                      className="cursor-pointer bg-black px-5 py-2.5 text-[12px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
+                    >
+                      {submittingReview ? "Submitting..." : "Submit Review"}
+                    </button>
+                  </form>
+                ) : (
+                  <p className="mt-2 text-[13px] text-[#636363]">
+                    Please{" "}
+                    <Link
+                      href="/login"
+                      className="font-medium text-[#F03333] hover:underline"
+                    >
+                      sign in
+                    </Link>{" "}
+                    to submit a verified customer review.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
         {activeTab === "more" && (
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[14px]">
-              More products from <strong className="text-black">{product.vendor}</strong> are available in the{" "}
-              <span className="text-[#F03333]">{product.category}</span> section below.
+              More products from{" "}
+              <strong className="text-black">{product.vendor}</strong> are
+              available in the{" "}
+              <span className="text-[#F03333]">{product.category}</span> section
+              below.
             </p>
           </div>
         )}

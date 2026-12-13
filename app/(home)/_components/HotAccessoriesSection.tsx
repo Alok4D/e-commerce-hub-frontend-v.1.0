@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import type { BackendProduct } from "@/lib/feature/catalog/catalogApi";
+import { mapBackendProductToHotAccessory } from "../_lib/storefrontMappers";
 import {
   hotAccessoriesProducts,
   HotAccessoryTab,
@@ -11,16 +13,25 @@ import HotAccessoryCard from "./hot-accessories/HotAccessoryCard";
 
 const ITEMS_PER_PAGE = 8; // 4 columns x 2 stacked items per slide matching Digic Home 2
 
-export default function HotAccessoriesSection() {
-  
+export default function HotAccessoriesSection({
+  products: apiProducts,
+}: {
+  products?: BackendProduct[];
+}) {
   const [activeTab, setActiveTab] = useState<HotAccessoryTab>("Top 100");
   const [pageIndex, setPageIndex] = useState(0);
 
-  const filteredProducts = useMemo(
-    () =>
-      hotAccessoriesProducts.filter((item) => item.tabs.includes(activeTab)),
-    [activeTab],
-  );
+  const sourceList = useMemo(() => {
+    if (apiProducts && apiProducts.length > 0) {
+      return apiProducts.map((p, idx) => mapBackendProductToHotAccessory(p, idx));
+    }
+    return hotAccessoriesProducts;
+  }, [apiProducts]);
+
+  const filteredProducts = useMemo(() => {
+    const tagged = sourceList.filter((item) => item.tabs.includes(activeTab));
+    return tagged.length > 0 ? tagged : sourceList;
+  }, [sourceList, activeTab]);
 
   const totalPages = Math.max(
     1,

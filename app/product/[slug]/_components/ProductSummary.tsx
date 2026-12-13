@@ -1,17 +1,34 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BadgeCheck, Heart, ShieldCheck, Shuffle } from "lucide-react";
+import { useAppSelector } from "@/lib/hooks/redux";
+import {
+  useToggleWishlistMutation,
+  useUpsertCartItemMutation,
+} from "@/lib/feature/commerce/commerceApi";
 import { ProductDetailData } from "./productLookup";
 import WishlistModal from "@/app/(home)/_components/digic-deals/WishlistModal";
 import { useCompare } from "@/app/compare/_components/CompareContext";
 
 interface ProductSummaryProps {
   product: ProductDetailData;
+  backendProductId?: string;
+  dealEndsAt?: string;
 }
 
-export default function ProductSummary({ product }: ProductSummaryProps) {
+export default function ProductSummary({
+  product,
+  backendProductId,
+  dealEndsAt,
+}: ProductSummaryProps) {
+  const router = useRouter();
+  const { isAuthenticated } = useAppSelector((s) => s.auth);
+  const [upsertCartItem, { isLoading: isAddingCart }] = useUpsertCartItemMutation();
+  const [toggleWishlist] = useToggleWishlistMutation();
+
   const minOrderQty = Math.max(1, product.moq || 1);
   const [quantity, setQuantity] = useState(minOrderQty);
   const [addedToCart, setAddedToCart] = useState(false);
@@ -20,22 +37,59 @@ export default function ProductSummary({ product }: ProductSummaryProps) {
   const compared = isInCompare(product.id);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
+  const initialSeconds = useMemo(() => {
+    if (dealEndsAt) {
+      const diff = Math.floor((new Date(dealEndsAt).getTime() - Date.now()) / 1000);
+      if (diff > 60) return diff;
+    }
+    return 2 * 86400 + 14 * 3600 + 35 * 60 + 20;
+  }, [dealEndsAt]);
+
   useEffect(() => {
-    setSecondsLeft(2 * 86400 + 14 * 3600 + 35 * 60 + 20);
+    setSecondsLeft(initialSeconds);
     const interval = setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [initialSeconds]);
 
   const days = String(Math.floor(secondsLeft / 86400)).padStart(2, "0");
   const hours = String(Math.floor((secondsLeft % 86400) / 3600)).padStart(2, "0");
   const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const secs = String(secondsLeft % 60).padStart(2, "0");
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
+    if (isAuthenticated && backendProductId) {
+      try {
+        await upsertCartItem({ productId: backendProductId, quantity }).unwrap();
+      } catch {
+        // Fallback visual confirmation if offline
+      }
+    }
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
+  };
+
+  const handleBuyNow = async () => {
+    if (isAuthenticated && backendProductId) {
+      try {
+        await upsertCartItem({ productId: backendProductId, quantity }).unwrap();
+      } catch {
+        // proceed to checkout
+      }
+    }
+    router.push("/checkout");
+  };
+
+  const handleWishlistClick = async () => {
+    if (isAuthenticated && backendProductId) {
+      try {
+        await toggleWishlist(backendProductId).unwrap();
+      } catch {
+        // ignore if offline
+      }
+    }
+    setWishlistOpen(true);
   };
 
   return (
@@ -191,28 +245,32 @@ export default function ProductSummary({ product }: ProductSummaryProps) {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="flex h-[46px] flex-1 cursor-pointer items-center justify-center bg-black px-6 text-[13px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
+          disabled={isAddingCart}
+          className="flex h-[46px] flex-1 cursor-pointer items-center justify-center bg-black px-6 text-[13px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
         >
-          {addedToCart
-            ? "Added to cart ✓"
-            : product.outOfStock
-              ? "Read more"
-              : "Add to cart"}
+          {isAddingCart
+            ? "Adding..."
+            : addedToCart
+              ? "Added to cart ✓"
+              : product.outOfStock
+                ? "Read more"
+                : "Add to cart"}
         </button>
 
-        <Link
-          href="/checkout"
-          className="flex h-[46px] items-center justify-center bg-[#F03333] px-7 text-[13px] font-medium uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+        <button
+          type="button"
+          onClick={handleBuyNow}
+          className="flex h-[46px] cursor-pointer items-center justify-center bg-[#F03333] px-7 text-[13px] font-medium uppercase tracking-wider text-white transition-opacity hover:opacity-90"
         >
           Buy Now
-        </Link>
+        </button>
       </div>
 
       {/* Wishlist & Compare */}
       <div className="mt-4 flex flex-wrap items-center gap-6 border-b border-[#ebebeb] pb-5">
         <button
           type="button"
-          onClick={() => setWishlistOpen(true)}
+          onClick={handleWishlistClick}
           className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-black transition-colors hover:text-[#F03333]"
         >
           <Heart className="h-4 w-4" />

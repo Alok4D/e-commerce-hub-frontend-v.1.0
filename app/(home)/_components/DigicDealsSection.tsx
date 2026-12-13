@@ -1,11 +1,32 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { BackendProduct } from "@/lib/feature/catalog/catalogApi";
+import { mapBackendProductToDealCard } from "../_lib/storefrontMappers";
 import { digicDealsProducts } from "./digic-deals/digicDealsData";
 import DigicDealCard from "./digic-deals/DigicDealCard";
 
-export default function DigicDealsSection() {
+export default function DigicDealsSection({
+  products: apiProducts,
+}: {
+  products?: BackendProduct[];
+}) {
+  const dealsList = useMemo(() => {
+    if (apiProducts && apiProducts.length > 0) {
+      return apiProducts.map(mapBackendProductToDealCard);
+    }
+    return digicDealsProducts;
+  }, [apiProducts]);
+
+  const initialSeconds = useMemo(() => {
+    const dealExpiry = apiProducts?.find((p) => p.dealEndsAt)?.dealEndsAt;
+    if (dealExpiry) {
+      const diff = Math.floor((new Date(dealExpiry).getTime() - Date.now()) / 1000);
+      if (diff > 60) return diff;
+    }
+    return 2 * 86400 + 14 * 3600 + 35 * 60 + 20;
+  }, [apiProducts]);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [slidesToShow, setSlidesToShow] = useState(4);
@@ -24,19 +45,19 @@ export default function DigicDealsSection() {
   }, []);
 
   useEffect(() => {
-    setSecondsLeft(2 * 86400 + 14 * 3600 + 35 * 60 + 20);
+    setSecondsLeft(initialSeconds);
     const interval = setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [initialSeconds]);
 
   const days = String(Math.floor(secondsLeft / 86400)).padStart(2, "0");
   const hours = String(Math.floor((secondsLeft % 86400) / 3600)).padStart(2, "0");
   const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const secs = String(secondsLeft % 60).padStart(2, "0");
 
-  const maxIndex = Math.max(0, digicDealsProducts.length - slidesToShow);
+  const maxIndex = Math.max(0, dealsList.length - slidesToShow);
   const clampedIndex = Math.min(activeIndex, maxIndex);
 
   const handlePrev = () => {
@@ -97,7 +118,7 @@ export default function DigicDealsSection() {
                   transform: `translateX(-${(clampedIndex * 100) / slidesToShow}%)`,
                 }}
               >
-                {digicDealsProducts.map((product) => (
+                {dealsList.map((product) => (
                   <div
                     key={product.id}
                     className="shrink-0 px-[3.5px]"

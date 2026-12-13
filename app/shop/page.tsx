@@ -4,6 +4,7 @@ import MainHeader from "../(home)/_components/MainHeader";
 import Footer from "../(home)/_components/Footer";
 import ShopBreadcrumb from "./_components/ShopBreadcrumb";
 import ShopClient from "./_components/ShopClient";
+import { ShopSkeletonBody } from "./_components/ShopSkeleton";
 
 export default function ShopPage() {
   return (
@@ -11,13 +12,7 @@ export default function ShopPage() {
       <TopHeader />
       <MainHeader />
       <ShopBreadcrumb />
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-[1440px] px-8 py-16 text-center text-[13px]">
-            Loading catalog filters...
-          </div>
-        }
-      >
+      <Suspense fallback={<ShopSkeletonBody />}>
         <ShopClient />
       </Suspense>
       <Footer />

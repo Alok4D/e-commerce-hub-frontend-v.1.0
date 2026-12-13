@@ -11,6 +11,8 @@ import {
   shopWarranties,
   shopMoqOptions,
   shopProducts,
+  type ShopCategoryGroup,
+  type ShopProduct,
 } from "./shopData";
 
 interface ShopSidebarProps {
@@ -29,6 +31,10 @@ interface ShopSidebarProps {
   maxPrice: number;
   onChangeMaxPrice: (price: number) => void;
   onResetFilters: () => void;
+  categories?: ShopCategoryGroup[];
+  brands?: Array<{ name: string; count: number }>;
+  ratingCounts?: Array<{ stars: number; count: number }>;
+  featuredProducts?: ShopProduct[];
 }
 
 export default function ShopSidebar({
@@ -47,10 +53,21 @@ export default function ShopSidebar({
   maxPrice,
   onChangeMaxPrice,
   onResetFilters,
+  categories: propCategories,
+  brands: propBrands,
+  ratingCounts: propRatings,
+  featuredProducts: propFeatured,
 }: ShopSidebarProps) {
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
 
-  const featuredProducts = shopProducts.slice(0, 3);
+  const categoriesList =
+    propCategories && propCategories.length > 0 ? propCategories : shopCategories;
+  const brandsList = propBrands && propBrands.length > 0 ? propBrands : shopBrands;
+  const ratingsList = propRatings && propRatings.length > 0 ? propRatings : shopRatings;
+  const featuredProducts =
+    propFeatured && propFeatured.length > 0
+      ? propFeatured.slice(0, 3)
+      : shopProducts.slice(0, 3);
 
   return (
     <aside className="w-full shrink-0 space-y-8 font-poppins text-[13px] text-[#636363] lg:w-[328px]">
@@ -71,7 +88,7 @@ export default function ShopSidebar({
           )}
         </div>
         <ul className="divide-y divide-[#ebebeb]">
-          {shopCategories.map((cat) => {
+          {categoriesList.map((cat) => {
             const isExpanded = expandedCat === cat.name;
             const isSelected = selectedCategory === cat.name;
             return (
@@ -210,7 +227,7 @@ export default function ShopSidebar({
               All Brands
             </button>
           </li>
-          {shopBrands.map((brand) => {
+          {brandsList.map((brand) => {
             const isSelected = selectedBrand === brand.name;
             return (
               <li key={brand.name}>
@@ -332,7 +349,7 @@ export default function ShopSidebar({
           Ratings
         </h3>
         <ul className="space-y-2.5 p-[20px]">
-          {shopRatings.map((r) => {
+          {ratingsList.map((r) => {
             const isSelected = selectedRating === r.stars;
             return (
               <li key={r.stars}>
@@ -382,26 +399,28 @@ export default function ShopSidebar({
         </h3>
         <ul className="space-y-4 p-[20px]">
           {featuredProducts.map((p) => (
-            <li key={p.id} className="flex items-center gap-3">
-              <img
-                src={p.frontImage}
-                alt={p.title}
-                className="h-16 w-16 shrink-0 border border-[#ebebeb] object-contain p-1"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-medium text-[#0066cc]">
-                  {p.title}
-                </p>
-                <div className="mt-0.5 text-[13px]">
-                  {p.originalPrice ? (
-                    <span className="font-medium text-[#FF0404]">
-                      {p.price}
-                    </span>
-                  ) : (
-                    <span className="font-medium text-black">{p.price}</span>
-                  )}
+            <li key={p.id}>
+              <Link href={p.href} className="group flex items-center gap-3">
+                <img
+                  src={p.frontImage}
+                  alt={p.title}
+                  className="h-16 w-16 shrink-0 border border-[#ebebeb] object-contain p-1"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-medium text-[#0066cc] transition-colors group-hover:text-[#F03333]">
+                    {p.title}
+                  </p>
+                  <div className="mt-0.5 text-[13px]">
+                    {p.originalPrice ? (
+                      <span className="font-medium text-[#FF0404]">
+                        {p.price}
+                      </span>
+                    ) : (
+                      <span className="font-medium text-black">{p.price}</span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </Link>
             </li>
           ))}
         </ul>

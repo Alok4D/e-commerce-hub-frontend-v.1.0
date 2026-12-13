@@ -1,0 +1,84 @@
+"use client";
+
+import React from "react";
+import {
+  useGetStorefrontHomeQuery,
+  type StorefrontHomePayload,
+} from "@/lib/feature/catalog/catalogApi";
+import HeroHome10Section from "./HeroHome10Section";
+import DigicCategoriesSection from "./DigicCategoriesSection";
+import DigicDealsSection from "./DigicDealsSection";
+import DigicDualBanners from "./DigicDualBanners";
+import DigicTabProductsSection from "./DigicTabProductsSection";
+import DigicSuperValueBanner from "./DigicSuperValueBanner";
+import DigicCategoryShowcase from "./DigicCategoryShowcase";
+import DigicTvHomeTheaterSection from "./DigicTvHomeTheaterSection";
+import HotAccessoriesSection from "./HotAccessoriesSection";
+import BrandCarousel from "./sections/BrandCarousel";
+import { HomeSkeletonBody } from "./HomeSkeleton";
+import { laptopProducts, mobileProducts } from "./digic-deals/digicDealsData";
+
+interface HomeStorefrontClientProps {
+  initialData: StorefrontHomePayload | null;
+}
+
+export default function HomeStorefrontClient({
+  initialData,
+}: HomeStorefrontClientProps) {
+  const { data: apiRes, isLoading } = useGetStorefrontHomeQuery();
+  const data = apiRes?.data ?? initialData;
+
+  if (!data && isLoading) {
+    return <HomeSkeletonBody />;
+  }
+
+  const banners = data?.banners || [];
+  const showcaseBanners = banners.filter((b) => b.slot === "showcase");
+  const laptopBanner =
+    banners.find((b) => b.key === "showcase-laptops") || showcaseBanners[0];
+  const mobileBanner =
+    banners.find((b) => b.key === "showcase-mobiles") || showcaseBanners[1];
+  const superValueBanner = banners.find((b) => b.slot === "super-value");
+  const qledBanner = banners.find((b) => b.slot === "qled");
+
+  return (
+    <>
+      <HeroHome10Section banners={data?.banners} />
+      <DigicCategoriesSection categories={data?.categories} />
+      <DigicDealsSection products={data?.sections?.deals} />
+      <DigicDualBanners banners={data?.banners} />
+      <DigicTabProductsSection
+        latest={data?.sections?.latest}
+        topRating={data?.sections?.topRating}
+        bestSelling={data?.sections?.bestSelling}
+      />
+      <DigicSuperValueBanner banner={superValueBanner} />
+      <DigicCategoryShowcase
+        title="Laptops & Computers"
+        bannerTitle="MacBook Air 2020"
+        bannerSubtitle="Small chip. Giant leap."
+        bannerImage="/images/digic-banners/macbook-air.jpg"
+        banner={laptopBanner}
+        tabs={["Asus", "Dell", "Acer", "HP", "Lenovo", "MSI"]}
+        products={laptopProducts}
+        apiProducts={data?.sections?.laptops}
+      />
+      <DigicCategoryShowcase
+        title="Mobile & Tablet"
+        bannerTitle="SMARTPHONE X11"
+        bannerSubtitle="Innovation & Performance"
+        bannerImage="/images/digic-banners/smartphone-x11.jpg"
+        banner={mobileBanner}
+        tabs={["Apple", "Samsung", "Xiaomi", "Realme", "Nokia"]}
+        products={mobileProducts}
+        apiProducts={data?.sections?.mobiles}
+      />
+      <DigicTvHomeTheaterSection
+        products={data?.sections?.tvTheater}
+        qledBanner={qledBanner}
+      />
+      <HotAccessoriesSection products={data?.sections?.hotAccessories} />
+      <BrandCarousel brands={data?.brands} />
+    </>
+  );
+}

@@ -1,85 +1,41 @@
 import TopHeader from "./_components/TopHeader";
 import MainHeader from "./_components/MainHeader";
-import HeroSection from "./_components/HeroSection";
-import HeroHome10Section from "./_components/HeroHome10Section";
-import DigicCategoriesSection from "./_components/DigicCategoriesSection";
-import DealsOfTheDay from "./_components/DealsOfTheDay";
-import DigicDealsSection from "./_components/DigicDealsSection";
-import HotAccessoriesSection from "./_components/HotAccessoriesSection";
-import DigicDualBanners from "./_components/DigicDualBanners";
-import DigicTabProductsSection from "./_components/DigicTabProductsSection";
-import DigicTvHomeTheaterSection from "./_components/DigicTvHomeTheaterSection";
-import DigicSuperValueBanner from "./_components/DigicSuperValueBanner";
-import DigicCategoryShowcase from "./_components/DigicCategoryShowcase";
-import { laptopProducts, mobileProducts } from "./_components/digic-deals/digicDealsData";
-import FullPromoBanner from "./_components/sections/FullPromoBanner";
-import PopularCategories from "./_components/sections/PopularCategories";
-import MidPromoBanners from "./_components/sections/MidPromoBanners";
-import CategoryProductShowcase from "./_components/sections/CategoryProductShowcase";
-import RecommendationSection from "./_components/sections/RecommendationSection";
-import BottomPromoBanners from "./_components/sections/BottomPromoBanners";
-import BrandCarousel from "./_components/sections/BrandCarousel";
+import HomeStorefrontClient from "./_components/HomeStorefrontClient";
 import Footer from "./_components/Footer";
+import type { StorefrontHomePayload } from "@/lib/feature/catalog/catalogApi";
 
-export default function Page() {
+export const dynamic = "force-dynamic";
+
+async function fetchInitialStorefrontHome(): Promise<StorefrontHomePayload | null> {
+  const apiUrl =
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(`${apiUrl}/storefront/home`, {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      success?: boolean;
+      data?: StorefrontHomePayload;
+    };
+    return json?.success && json.data ? json.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Page() {
+  const initialData = await fetchInitialStorefrontHome();
+
   return (
     <div className="min-h-screen bg-white font-open-sans text-[#333e48]">
       <TopHeader />
       <MainHeader />
-      {/* <HeroSection /> */}
-      <HeroHome10Section />
-      <DigicCategoriesSection />
-      {/* <DealsOfTheDay /> */}
-      <DigicDealsSection />
-     
-      <DigicDualBanners />
-
-      <DigicTabProductsSection />
-      <DigicSuperValueBanner />
-
-     
-
-      <DigicCategoryShowcase
-        title="Laptops & Computers"
-        bannerTitle="MacBook Air 2020"
-        bannerSubtitle="Small chip. Giant leap."
-        bannerImage="/images/digic-banners/macbook-air.jpg"
-        tabs={["Asus", "Dell", "Acer", "HP", "Lenovo", "MSI"]}
-        products={laptopProducts}
-      />
-      <DigicCategoryShowcase
-        title="Mobile & Tablet"
-        bannerTitle="SMARTPHONE X11"
-        bannerSubtitle="Innovation & Performance"
-        bannerImage="/images/digic-banners/smartphone-x11.jpg"
-        tabs={["Apple", "Samsung", "Xiaomi", "Realme", "Nokia"]}
-        products={mobileProducts}
-      />
-       <DigicTvHomeTheaterSection />
-       <HotAccessoriesSection />
-  
-      {/* <PopularCategories /> */}
-      {/* <FullPromoBanner /> */}
-      {/* <MidPromoBanners /> */}
-      {/* <CategoryProductShowcase
-        title="Headphones"
-        tabs={["Top 20", "Accessories", "All in One", "Audio Speakers"]}
-        bannerImage="/images/sections/side-banner-1.jpg"
-        bannerAlt="Headphones promo"
-      />
-      <CategoryProductShowcase
-        title="Smartphones & Tablets"
-        tabs={["Top 20", "Smartphones", "Tablets", "Accessories"]}
-        bannerImage="/images/sections/side-banner-2.jpg"
-        bannerAlt="Smartphones and tablets promo"
-      /> */}
-
-      {/* <RecommendationSection /> */}
-
-      <BrandCarousel />
-
-      {/* <BottomPromoBanners /> */}
-      
+      <HomeStorefrontClient initialData={initialData} />
       <Footer />
     </div>
   );
