@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
 import { useUpdateProfileMutation } from "@/lib/feature/auth/authApi";
+import { useUploadImageMutation } from "@/lib/feature/catalog/catalogApi";
 import { updateUser } from "@/lib/feature/auth/authSlice";
 import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 
@@ -10,6 +11,8 @@ export function UserProfileForm() {
   const dispatch = useAppDispatch();
   const authUser = useAppSelector((state) => state.auth.user);
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
+  const [uploadImage, { isLoading: isUploadingAvatar }] =
+    useUploadImageMutation();
 
   const [name, setName] = useState(authUser?.name || "Electro Admin");
   const email = authUser?.email || "admin@electro.com";
@@ -84,9 +87,26 @@ export function UserProfileForm() {
     setStatusMessage(null);
 
     try {
+      let nextAvatarUrl =
+        avatarPreview && !avatarPreview.startsWith("blob:")
+          ? avatarPreview
+          : authUser?.avatar || "";
+
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append("image", avatarFile);
+        formData.append("folder", "electro-ecommerce/avatars");
+        const uploadRes = await uploadImage(formData).unwrap();
+        if (uploadRes.success && uploadRes.data?.url) {
+          nextAvatarUrl = uploadRes.data.url;
+          setAvatarFile(null);
+        }
+      }
+
       const res = await updateProfile({
         name: name.trim(),
         phone: phone.trim(),
+        avatar: nextAvatarUrl,
       }).unwrap();
       if (res.success && res.data) {
         dispatch(updateUser(res.data));
@@ -274,10 +294,14 @@ export function UserProfileForm() {
       <div className="mt-6 flex justify-end border-t border-[#ebebeb] pt-5">
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || isUploadingAvatar}
           className="h-[44px] cursor-pointer rounded-[4px] bg-black px-7 text-[12.5px] font-semibold uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isLoading ? "Saving..." : "Save Changes"}
+          {isUploadingAvatar
+            ? "Uploading Photo..."
+            : isLoading
+              ? "Saving..."
+              : "Save Changes"}
         </button>
       </div>
     </form>

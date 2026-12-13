@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Heart, Shuffle } from "lucide-react";
+import { BadgeCheck, Heart, ShieldCheck, Shuffle } from "lucide-react";
 import { ProductDetailData } from "./productLookup";
 import WishlistModal from "@/app/(home)/_components/digic-deals/WishlistModal";
 import { useCompare } from "@/app/compare/_components/CompareContext";
@@ -12,7 +12,8 @@ interface ProductSummaryProps {
 }
 
 export default function ProductSummary({ product }: ProductSummaryProps) {
-  const [quantity, setQuantity] = useState(1);
+  const minOrderQty = Math.max(1, product.moq || 1);
+  const [quantity, setQuantity] = useState(minOrderQty);
   const [addedToCart, setAddedToCart] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const { addToCompare, isInCompare } = useCompare();
@@ -100,15 +101,32 @@ export default function ProductSummary({ product }: ProductSummaryProps) {
         )}
       </div>
 
-      {/* Vendor */}
-      <div className="mt-4 text-[13px]">
-        <span className="text-[#636363]">Sold By : </span>
-        <Link
-          href="/shop"
-          className="font-medium text-[#0066cc] hover:underline"
-        >
-          {product.vendor}
-        </Link>
+      {/* Verified Seller & Trust Badges */}
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-[13px]">
+        <div className="flex items-center gap-1.5">
+          <span className="text-[#636363]">Sold By : </span>
+          <Link
+            href="/shop"
+            className="font-medium text-[#0066cc] hover:underline"
+          >
+            {product.vendor}
+          </Link>
+          {product.verifiedSeller !== false && (
+            <span className="inline-flex items-center gap-1 rounded-[3px] bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <BadgeCheck className="h-3.5 w-3.5" />
+              <span>Verified Official Seller</span>
+            </span>
+          )}
+        </div>
+
+        <span className="inline-flex items-center gap-1 rounded-[3px] border border-[#e4e4e4] bg-[#fafafa] px-2.5 py-0.5 text-[11.5px] font-medium text-black">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#F03333]" />
+          <span>{product.warranty}</span>
+        </span>
+
+        <span className="rounded-[3px] border border-[#e4e4e4] bg-[#fafafa] px-2.5 py-0.5 text-[11.5px] font-medium text-black">
+          MOQ: {minOrderQty} {minOrderQty === 1 ? "pc" : "pcs"}
+        </span>
       </div>
 
       {/* Bullet Specs */}
@@ -151,7 +169,7 @@ export default function ProductSummary({ product }: ProductSummaryProps) {
         <div className="flex h-[46px] items-center border border-[#dcdcdc]">
           <button
             type="button"
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            onClick={() => setQuantity((q) => Math.max(minOrderQty, q - 1))}
             aria-label="Decrease quantity"
             className="flex h-full w-10 cursor-pointer items-center justify-center text-[16px] text-black hover:bg-[#f5f5f5]"
           >

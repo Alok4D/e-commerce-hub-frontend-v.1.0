@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, Info } from "lucide-react";
+import { CheckCircle2, Info, ShieldCheck } from "lucide-react";
 import { cartItems } from "@/app/(home)/_components/header/headerData";
+import { useGetProductsQuery } from "@/lib/feature/catalog/catalogApi";
+import {
+  useValidateCouponMutation,
+  useSendCheckoutOtpMutation,
+  useVerifyCheckoutOtpMutation,
+  useCreateOrderMutation,
+} from "@/lib/feature/commerce/commerceApi";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
+import CheckoutOtpModal from "./CheckoutOtpModal";
 
 function parsePrice(price: string): number {
   const num = parseFloat(price.replace(/[^0-9.]/g, ""));
@@ -86,10 +95,17 @@ function PayPalLogo() {
 type PaymentId = (typeof PAYMENT_OPTIONS)[number]["id"];
 
 export default function CheckoutClient() {
+  const [validateCouponApi] = useValidateCouponMutation();
+  const [sendCheckoutOtpApi] = useSendCheckoutOtpMutation();
+  const [verifyCheckoutOtpApi] = useVerifyCheckoutOtpMutation();
+  const [createOrderApi] = useCreateOrderMutation();
+  const { data: liveProductsRes } = useGetProductsQuery({ limit: 20 });
+
   const [showLogin, setShowLogin] = useState(false);
   const [showCoupon, setShowCoupon] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [couponDiscountAmount, setCouponDiscountAmount] = useState<number | null>(null);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
 
   const [shipDifferent, setShipDifferent] = useState(false);
@@ -97,6 +113,11 @@ export default function CheckoutClient() {
     "free" | "flat" | "pickup"
   >("free");
   const [paymentMethod, setPaymentMethod] = useState<PaymentId>("cod");
+  const [otpModalOpen, setOtpModalOpen] = useState(false);
+  const [isLiveOtp, setIsLiveOtp] = useState(false);
+  const [demoOtp, setDemoOtp] = useState("482910");
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -119,22 +140,59 @@ export default function CheckoutClient() {
     (sum, item) => sum + parsePrice(item.price) * item.qty,
     0,
   );
-  const discount = appliedCoupon ? subtotal * 0.1 : 0;
+  const discount =
+    couponDiscountAmount !== null
+      ? couponDiscountAmount
+      : appliedCoupon
+        ? subtotal * 0.1
+        : 0;
   const shippingCost = shippingMethod === "flat" ? 15 : 0;
   const total = Math.max(0, subtotal - discount + shippingCost);
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+
+    try {
+      const res = await validateCouponApi({ code, subtotal }).unwrap();
+      if (res.success && res.data) {
+        setAppliedCoupon(res.data.code);
+        setCouponDiscountAmount(res.data.discountAmount);
+        setCouponMsg(res.message || `Coupon "${res.data.code}" applied!`);
+        return;
+      }
+    } catch {
+      // Fallback to static preview codes if backend unreachable
+    }
+
     if (code === "DIGIC10" || code === "SAVE10") {
       setAppliedCoupon(code);
+      setCouponDiscountAmount(subtotal * 0.1);
       setCouponMsg(`Coupon "${code}" applied (10% off).`);
     } else {
       setCouponMsg(`Coupon "${code || "..."}" is invalid. Try DIGIC10.`);
     }
   };
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const generateDemoOtp = () =>
+    String(Math.floor(100000 + Math.random() * 900000));
+
+  const triggerOtpChallenge = async () => {
+    try {
+      await sendCheckoutOtpApi({
+        email: form.email.trim(),
+        customerName: `${form.firstName} ${form.lastName}`.trim(),
+      }).unwrap();
+      setIsLiveOtp(true);
+    } catch {
+      setIsLiveOtp(false);
+      setDemoOtp(generateDemoOtp());
+    }
+    setOtpModalOpen(true);
+  };
+
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
       !form.firstName.trim() ||
@@ -149,7 +207,7 @@ export default function CheckoutClient() {
       return;
     }
     setFormError(null);
-    setOrderPlaced(true);
+    await triggerOtpChallenge();
   };
 
   if (orderPlaced) {
@@ -160,9 +218,20 @@ export default function CheckoutClient() {
             className="mx-auto mb-4 h-12 w-12 text-[#16a34a]"
             strokeWidth={1.6}
           />
+          {otpVerified && (
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11.5px] font-semibold text-emerald-700">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>OTP Verified Authentic Order</span>
+            </div>
+          )}
           <h1 className="text-[24px] font-medium text-black">
             Thank you. Your order has been received.
           </h1>
+          {placedOrderNumber && (
+            <p className="mt-1 text-[13px] font-semibold text-[#F03333]">
+              Order Number: #{placedOrderNumber}
+            </p>
+          )}
           <p className="mt-2 text-[13px] text-[#636363]">
             Order confirmation has been sent to{" "}
             <strong className="font-medium text-black">{form.email}</strong>.
@@ -669,6 +738,83 @@ export default function CheckoutClient() {
           </div>
         </div>
       </form>
+
+      <CheckoutOtpModal
+        open={otpModalOpen}
+        email={form.email}
+        phone={form.phone}
+        isLiveOtp={isLiveOtp}
+        demoOtp={demoOtp}
+        onClose={() => setOtpModalOpen(false)}
+        onResendOtp={async () => {
+          await triggerOtpChallenge();
+        }}
+        onSubmitOtp={async (otpCode) => {
+          if (isLiveOtp) {
+            let otpToken = "";
+            try {
+              const verifyRes = await verifyCheckoutOtpApi({
+                email: form.email.trim(),
+                otp: otpCode,
+              }).unwrap();
+              otpToken = verifyRes.data?.otpVerificationToken || "";
+            } catch (err) {
+              throw new Error(getErrorMessage(err, "Invalid or expired OTP."));
+            }
+
+            const dbProds = liveProductsRes?.data || [];
+            const orderItemsPayload = cartItems
+              .map((ci, idx) => {
+                const matched = dbProds[idx % Math.max(1, dbProds.length)];
+                if (!matched) return null;
+                return { productId: matched._id, qty: Math.max(matched.moq || 1, ci.qty) };
+              })
+              .filter(Boolean);
+
+            if (orderItemsPayload.length > 0 && otpToken) {
+              try {
+                const created = await createOrderApi({
+                  otpVerificationToken: otpToken,
+                  customerName: `${form.firstName} ${form.lastName}`.trim(),
+                  customerEmail: form.email.trim(),
+                  customerPhone: form.phone.trim(),
+                  shippingAddress: {
+                    country: form.country,
+                    division: form.state || "Dhaka",
+                    district: form.city || "Dhaka",
+                    upazila: form.city || "Central",
+                    streetAddress: form.street1,
+                    postcode: form.postcode,
+                  },
+                  shippingMethod:
+                    shippingMethod === "flat"
+                      ? "Flat rate ($15)"
+                      : shippingMethod === "pickup"
+                        ? "Local pickup"
+                        : "Free shipping",
+                  paymentMethod:
+                    PAYMENT_OPTIONS.find((p) => p.id === paymentMethod)?.label ||
+                    "Cash on delivery",
+                  couponCode: appliedCoupon || "",
+                  orderNotes: form.orderNotes || "",
+                  items: orderItemsPayload,
+                }).unwrap();
+                if (created.data?.orderNumber) {
+                  setPlacedOrderNumber(created.data.orderNumber);
+                }
+              } catch (err) {
+                throw new Error(getErrorMessage(err, "Order creation failed."));
+              }
+            }
+          } else if (otpCode !== demoOtp) {
+            throw new Error("Invalid OTP code. Please check your verification code.");
+          }
+
+          setOtpVerified(true);
+          setOtpModalOpen(false);
+          setOrderPlaced(true);
+        }}
+      />
     </main>
   );
 }

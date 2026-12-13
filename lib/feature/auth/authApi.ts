@@ -124,6 +124,58 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Auth", "Users"],
     }),
+
+    logoutAllDevices: builder.mutation<ApiResponse<null>, void>({
+      query: () => ({
+        url: "/users/logout-all",
+        method: "POST",
+      }),
+      invalidatesTags: ["Auth"],
+    }),
+
+    deleteMyAccount: builder.mutation<ApiResponse<null>, void>({
+      query: () => ({
+        url: "/users/me",
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Auth", "Users"],
+    }),
+
+    getAllUsersAdmin: builder.query<
+      ApiResponse<IUser[]> & { meta?: { total: number } },
+      { searchTerm?: string; limit?: number } | void
+    >({
+      query: (params) => ({
+        url: "/users",
+        method: "GET",
+        params: params || { limit: 100 },
+      }),
+      providesTags: ["Users"],
+    }),
+
+    changeUserStatusAdmin: builder.mutation<
+      ApiResponse<IUser>,
+      { id: string; status: "active" | "blocked" }
+    >({
+      query: ({ id, status }) => ({
+        url: `/users/${id}/status`,
+        method: "PATCH",
+        body: { status },
+      }),
+      invalidatesTags: ["Users"],
+    }),
+
+    changeUserRoleAdmin: builder.mutation<
+      ApiResponse<IUser>,
+      { id: string; role: "user" | "admin" }
+    >({
+      query: ({ id, role }) => ({
+        url: `/users/${id}/role`,
+        method: "PATCH",
+        body: { role },
+      }),
+      invalidatesTags: ["Users"],
+    }),
   }),
 });
 
@@ -140,4 +192,9 @@ export const {
   useLogoutApiMutation,
   useGetMeQuery,
   useUpdateProfileMutation,
+  useLogoutAllDevicesMutation,
+  useDeleteMyAccountMutation,
+  useGetAllUsersAdminQuery,
+  useChangeUserStatusAdminMutation,
+  useChangeUserRoleAdminMutation,
 } = authApi;

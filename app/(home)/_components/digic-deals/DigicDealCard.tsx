@@ -2,9 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { BadgeCheck } from "lucide-react";
 import { DigicDealProduct } from "./digicDealsData";
 import QuickViewModal from "./QuickViewModal";
 import { useCompare } from "@/app/compare/_components/CompareContext";
+import { trackRecentlyViewed } from "./browsingHistory";
 
 interface DigicDealCardProps {
   product: DigicDealProduct;
@@ -50,6 +52,7 @@ export default function DigicDealCard({
       <div className="relative flex aspect-square w-full items-center justify-center p-[5px]">
         <Link
           href={product.href}
+          onClick={() => trackRecentlyViewed(product.id)}
           className="relative block h-full w-full overflow-hidden"
         >
           <img
@@ -146,67 +149,93 @@ export default function DigicDealCard({
         </div>
       </div>
 
-      {/* Product Content (.products-content: 263x150, padding 20px) */}
-      <div className="min-h-[150px] p-[20px] text-[13px] text-[#636363]">
+      {/* Product Content (.products-content) */}
+      <div className="min-h-[146px] p-[16px] text-[13px] text-[#636363]">
         <div className="flex flex-col">
-          {/* Rating */}
-          <div className="mb-1 flex items-center gap-1.5">
-            <div
-              className={`flex items-center ${
-                product.rating > 0 ? "text-[#ffb800]" : "text-[#d4d4d4]"
-              }`}
-            >
-              {[1, 2, 3, 4, 5].map((star) => (
-                <svg
-                  key={star}
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill={
-                    product.rating > 0 && star <= Math.round(product.rating)
-                      ? "currentColor"
-                      : product.rating === 0
+          {/* Rating + Verified Official Seller Badge */}
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1">
+              <div
+                className={`flex items-center ${
+                  product.rating > 0 ? "text-[#ffb800]" : "text-[#d4d4d4]"
+                }`}
+              >
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <svg
+                    key={star}
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill={
+                      product.rating > 0 && star <= Math.round(product.rating)
                         ? "currentColor"
-                        : "none"
-                  }
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                >
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-              ))}
+                        : product.rating === 0
+                          ? "currentColor"
+                          : "none"
+                    }
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  >
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                ))}
+              </div>
+              <span className="text-[11px] text-[#636363]">
+                ({product.reviews})
+              </span>
             </div>
-            <span className="text-[12px] text-[#636363]">({product.reviews})</span>
+
+            {product.verifiedSeller !== false && (
+              <span
+                title={product.sellerName ?? "Verified Official Seller"}
+                className="inline-flex items-center gap-1 rounded-[3px] bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700"
+              >
+                <BadgeCheck className="h-3 w-3 shrink-0" />
+                <span>Verified</span>
+              </span>
+            )}
           </div>
 
           {/* Category */}
           <Link
             href="/shop"
-            className="mb-1 text-[13px] font-normal text-[#636363] transition-colors hover:text-[#F03333]"
+            className="mb-0.5 text-[12px] font-normal text-[#636363] transition-colors hover:text-[#F03333]"
           >
             {product.category}
           </Link>
 
           {/* Title */}
-          <h3 className="mb-1 text-[14px] font-normal leading-[1.35] text-[#0066cc]">
-            <Link href={product.href} className="hover:underline">
+          <h3 className="mb-1 text-[13.5px] font-normal leading-[1.35] text-[#0066cc]">
+            <Link
+              href={product.href}
+              onClick={() => trackRecentlyViewed(product.id)}
+              className="line-clamp-2 hover:underline"
+            >
               {product.title}
             </Link>
           </h3>
 
-          {/* Price */}
-          <div className="flex items-center gap-2 pt-0.5 text-[15px]">
-            {product.originalPrice ? (
-              <>
-                <del className="text-[13px] font-normal text-[#636363]">
-                  {product.originalPrice}
-                </del>
-                <span className="font-normal text-[#FF0404]">
-                  {product.price}
-                </span>
-              </>
-            ) : (
-              <span className="font-normal text-black">{product.price}</span>
+          {/* Price & MOQ / Warranty strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[14.5px]">
+            <div className="flex items-center gap-2">
+              {product.originalPrice ? (
+                <>
+                  <del className="text-[12.5px] font-normal text-[#636363]">
+                    {product.originalPrice}
+                  </del>
+                  <span className="font-medium text-[#FF0404]">
+                    {product.price}
+                  </span>
+                </>
+              ) : (
+                <span className="font-normal text-black">{product.price}</span>
+              )}
+            </div>
+
+            {product.moq && product.moq > 1 && (
+              <span className="rounded-[3px] border border-[#ebebeb] bg-[#fafafa] px-1.5 py-0.5 text-[10px] font-medium text-[#555555]">
+                MOQ: {product.moq} pcs
+              </span>
             )}
           </div>
         </div>

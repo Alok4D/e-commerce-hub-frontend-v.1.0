@@ -8,6 +8,12 @@ export interface IUser {
   email: string;
   phone?: string;
   avatar?: string;
+  gender?: "Male" | "Female" | "Other";
+  dateOfBirth?: string;
+  memberTier?: string;
+  points?: number;
+  ordersCount?: number;
+  totalSpent?: number;
   role: UserRole;
   authProvider?: AuthProviderType;
   status?: UserStatus;
@@ -75,4 +81,6 @@ export interface UpdateProfileRequest {
   name?: string;
   phone?: string;
   avatar?: string;
+  gender?: "Male" | "Female" | "Other";
+  dateOfBirth?: string;
 }

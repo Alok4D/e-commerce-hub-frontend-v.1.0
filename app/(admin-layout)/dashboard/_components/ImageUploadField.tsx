@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Upload, Link2, Trash2 } from "lucide-react";
+import { Upload, Link2, Trash2, Loader2 } from "lucide-react";
+import { useUploadImageMutation } from "@/lib/feature/catalog/catalogApi";
 
 interface ImageUploadFieldProps {
   label: string;
@@ -74,6 +75,7 @@ export default function ImageUploadField({
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [uploadImage, { isLoading: isUploading }] = useUploadImageMutation();
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -86,6 +88,19 @@ export default function ImageUploadField({
     if (file.size > MAX_FILE_BYTES) {
       setUploadError("Image size must be 5MB or less.");
       return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("folder", "electro-ecommerce");
+      const res = await uploadImage(formData).unwrap();
+      if (res.success && res.data?.url) {
+        onChange(res.data.url);
+        return;
+      }
+    } catch {
+      // Fallback to local optimized preview if unauthenticated or offline
     }
 
     try {
@@ -155,11 +170,16 @@ export default function ImageUploadField({
             />
             <button
               type="button"
+              disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex h-[34px] cursor-pointer items-center gap-1.5 rounded-[4px] bg-black px-3.5 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#F03333]"
+              className="inline-flex h-[34px] cursor-pointer items-center gap-1.5 rounded-[4px] bg-black px-3.5 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
             >
-              <Upload className="h-3.5 w-3.5" />
-              <span>Upload Photo</span>
+              {isUploading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Upload className="h-3.5 w-3.5" />
+              )}
+              <span>{isUploading ? "Uploading..." : "Upload Photo"}</span>
             </button>
 
             {value && (

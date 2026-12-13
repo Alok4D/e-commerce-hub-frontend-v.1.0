@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import type { AdminOrder } from "../_lib/adminTypes";
 
 interface RevenuePoint {
   label: string;
@@ -8,7 +9,7 @@ interface RevenuePoint {
   orders: number;
 }
 
-const DATA_7D: RevenuePoint[] = [
+const DEFAULT_7D: RevenuePoint[] = [
   { label: "Mon", revenue: 620, orders: 4 },
   { label: "Tue", revenue: 940, orders: 6 },
   { label: "Wed", revenue: 780, orders: 5 },
@@ -18,18 +19,66 @@ const DATA_7D: RevenuePoint[] = [
   { label: "Sun", revenue: 1940, orders: 13 },
 ];
 
-const DATA_30D: RevenuePoint[] = [
+const DEFAULT_30D: RevenuePoint[] = [
   { label: "Wk 1", revenue: 4250, orders: 29 },
   { label: "Wk 2", revenue: 5890, orders: 41 },
   { label: "Wk 3", revenue: 5120, orders: 36 },
   { label: "Wk 4", revenue: 7640, orders: 52 },
 ];
 
-export default function RevenueBarChart() {
+export default function RevenueBarChart({
+  orders,
+}: {
+  orders?: AdminOrder[];
+}) {
   const [range, setRange] = useState<"7d" | "30d">("7d");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const series = range === "7d" ? DATA_7D : DATA_30D;
+  const { series7d, series30d } = useMemo(() => {
+    const valid = (orders || []).filter((o) => o.orderStatus !== "Cancelled");
+    if (valid.length === 0) {
+      return { series7d: DEFAULT_7D, series30d: DEFAULT_30D };
+    }
+
+    const now = new Date();
+    const dayPoints: RevenuePoint[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const iso = d.toISOString().slice(0, 10);
+      const label = d.toLocaleDateString("en-US", { weekday: "short" });
+      const dayOrders = valid.filter((o) => o.createdAt === iso);
+      dayPoints.push({
+        label,
+        revenue: Math.round(
+          dayOrders.reduce((sum, o) => sum + o.totalAmount, 0)
+        ),
+        orders: dayOrders.length,
+      });
+    }
+
+    const weekPoints: RevenuePoint[] = [0, 1, 2, 3].map((wkIdx) => {
+      const endOffset = (3 - wkIdx) * 7;
+      const startOffset = endOffset + 6;
+      const wkOrders = valid.filter((o) => {
+        const diffDays = Math.floor(
+          (now.getTime() - new Date(o.createdAt).getTime()) / 86400000
+        );
+        return diffDays >= endOffset && diffDays <= startOffset;
+      });
+      return {
+        label: `Wk ${wkIdx + 1}`,
+        revenue: Math.round(
+          wkOrders.reduce((sum, o) => sum + o.totalAmount, 0)
+        ),
+        orders: wkOrders.length,
+      };
+    });
+
+    return { series7d: dayPoints, series30d: weekPoints };
+  }, [orders]);
+
+  const series = range === "7d" ? series7d : series30d;
   const maxRevenue = Math.max(...series.map((d) => d.revenue), 1);
   const totalRevenue = series.reduce((acc, item) => acc + item.revenue, 0);
   const totalOrders = series.reduce((acc, item) => acc + item.orders, 0);

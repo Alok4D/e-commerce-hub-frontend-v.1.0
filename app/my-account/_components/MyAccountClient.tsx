@@ -3,7 +3,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  AccountOrder,
+  AccountReviewItem,
+  AccountShippingAddress,
   AccountUser,
+  AccountWishlistItem,
   DEFAULT_ACCOUNT_USER,
   MY_ACCOUNT_STORAGE_KEY,
 } from "./myAccountData";
@@ -12,8 +16,20 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
 import {
   useGetMeQuery,
   useLogoutApiMutation,
+  useLogoutAllDevicesMutation,
+  useDeleteMyAccountMutation,
   useUpdateProfileMutation,
 } from "@/lib/feature/auth/authApi";
+import {
+  useGetMyOrdersQuery,
+  useCancelMyOrderMutation,
+  useGetMyAddressesQuery,
+  useCreateAddressMutation,
+  useDeleteAddressMutation,
+  useGetMyReviewsQuery,
+  useGetMyWishlistQuery,
+  useToggleWishlistMutation,
+} from "@/lib/feature/commerce/commerceApi";
 import { logOut, updateUser } from "@/lib/feature/auth/authSlice";
 
 export default function MyAccountClient() {
@@ -23,11 +39,28 @@ export default function MyAccountClient() {
     (state) => state.auth
   );
 
-  const { data: meData } = useGetMeQuery(undefined, {
+  const { data: meData } = useGetMeQuery(undefined, { skip: !isAuthenticated });
+  const { data: myOrdersRes } = useGetMyOrdersQuery(undefined, {
     skip: !isAuthenticated,
   });
+  const { data: myAddressesRes } = useGetMyAddressesQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+  const { data: myReviewsRes } = useGetMyReviewsQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+  const { data: myWishlistRes } = useGetMyWishlistQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
   const [updateProfile] = useUpdateProfileMutation();
   const [logoutApi] = useLogoutApiMutation();
+  const [logoutAllApi] = useLogoutAllDevicesMutation();
+  const [deleteMyAccountApi] = useDeleteMyAccountMutation();
+  const [cancelOrderApi] = useCancelMyOrderMutation();
+  const [createAddressApi] = useCreateAddressMutation();
+  const [deleteAddressApi] = useDeleteAddressMutation();
+  const [toggleWishlistApi] = useToggleWishlistMutation();
 
   const [guestUser, setGuestUser] = useState<AccountUser>(DEFAULT_ACCOUNT_USER);
 
@@ -56,12 +89,104 @@ export default function MyAccountClient() {
         fullName: liveUser.name || guestUser.fullName,
         email: liveUser.email || guestUser.email,
         phone: liveUser.phone ?? guestUser.phone,
+        gender: liveUser.gender ?? guestUser.gender,
+        dateOfBirth: liveUser.dateOfBirth ?? guestUser.dateOfBirth,
         avatar: liveUser.avatar || guestUser.avatar,
+        memberTier: liveUser.memberTier || guestUser.memberTier,
+        points: liveUser.points ?? guestUser.points,
         role: liveUser.role === "admin" ? "admin" : "customer",
       };
     }
     return guestUser;
   }, [isAuthenticated, meData, authUser, guestUser]);
+
+  const liveOrders: AccountOrder[] | undefined = useMemo(() => {
+    if (!isAuthenticated || !myOrdersRes?.data) return undefined;
+    return myOrdersRes.data.map((o) => ({
+      id: `#${o.orderNumber}`,
+      rawId: o._id,
+      date: new Date(o.createdAt).toLocaleDateString("en-US", {
+        month: "long",
+        day: "2-digit",
+        year: "numeric",
+      }),
+      totalAmount: `$${o.totalAmount.toFixed(2)}`,
+      paymentStatus: o.paymentStatus,
+      orderStatus: o.orderStatus === "Shipped" ? "Processing" : o.orderStatus,
+      shippingMethod: o.shippingMethod,
+      products: o.items.map((it) => ({
+        title: it.title,
+        image: it.image,
+        qty: it.qty,
+        price: `$${it.price.toFixed(2)}`,
+        href: "/shop",
+      })),
+    })) as AccountOrder[];
+  }, [isAuthenticated, myOrdersRes]);
+
+  const liveAddresses: AccountShippingAddress[] | undefined = useMemo(() => {
+    if (!isAuthenticated || !myAddressesRes?.data) return undefined;
+    return myAddressesRes.data.map((a) => ({
+      id: a._id,
+      label: a.label,
+      fullName: a.fullName,
+      phone: a.phone,
+      division: a.division,
+      district: a.district,
+      upazila: a.upazila,
+      streetAddress: a.streetAddress,
+      isDefault: a.isDefault,
+    }));
+  }, [isAuthenticated, myAddressesRes]);
+
+  const liveReviews: AccountReviewItem[] | undefined = useMemo(() => {
+    if (!isAuthenticated || !myReviewsRes?.data) return undefined;
+    return myReviewsRes.data.map((r) => ({
+      id: r._id,
+      productTitle:
+        typeof r.product === "string" || !r.product
+          ? "Store Product"
+          : r.product.title || "Store Product",
+      productImage:
+        typeof r.product === "string" || !r.product
+          ? "/images/digic-deals/p1-front.jpg"
+          : r.product.frontImage || "/images/digic-deals/p1-front.jpg",
+      rating: r.rating,
+      comment: r.comment,
+      date: new Date(r.createdAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      href:
+        typeof r.product === "string" || !r.product?.slug
+          ? "/shop"
+          : `/product/${r.product.slug}`,
+    }));
+  }, [isAuthenticated, myReviewsRes]);
+
+  const liveWishlist: AccountWishlistItem[] | undefined = useMemo(() => {
+    if (!isAuthenticated || !myWishlistRes?.data?.products) return undefined;
+    return myWishlistRes.data.products.map((p, idx) => {
+      const eff = Number(p.effectivePrice ?? p.regularPrice ?? 0);
+      return {
+        id: idx + 1,
+        rawId: p._id,
+        title: p.title,
+        category:
+          typeof p.category === "string" || !p.category
+            ? "Electronics"
+            : p.category.name || "Electronics",
+        price: `$${eff.toFixed(2)}`,
+        originalPrice: p.salePrice
+          ? `$${Number(p.regularPrice ?? eff).toFixed(2)}`
+          : undefined,
+        inStock: (p.stock ?? 0) > 0 && !p.outOfStock,
+        image: p.frontImage || "/images/shop/cat-accessories.jpg",
+        href: `/product/${p.slug}`,
+      };
+    }) as AccountWishlistItem[];
+  }, [isAuthenticated, myWishlistRes]);
 
   const handleUpdateUser = async (nextUser: AccountUser) => {
     setGuestUser(nextUser);
@@ -75,6 +200,8 @@ export default function MyAccountClient() {
       const res = await updateProfile({
         name: nextUser.fullName,
         phone: nextUser.phone,
+        gender: nextUser.gender,
+        dateOfBirth: nextUser.dateOfBirth,
         avatar: nextUser.avatar.startsWith("http")
           ? nextUser.avatar
           : undefined,
@@ -92,15 +219,41 @@ export default function MyAccountClient() {
         await logoutApi().unwrap();
       }
     } catch {
-      // Always clear local auth session on logout
+      // Clear local auth session
     } finally {
       dispatch(logOut());
       try {
         localStorage.removeItem(MY_ACCOUNT_STORAGE_KEY);
       } catch {
-        // ignore storage errors
+        // ignore
       }
       router.push("/login");
+    }
+  };
+
+  const handleLogoutAllDevices = async () => {
+    try {
+      if (isAuthenticated) {
+        await logoutAllApi().unwrap();
+      }
+    } catch {
+      // Clear local auth session
+    } finally {
+      dispatch(logOut());
+      router.push("/login");
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      if (isAuthenticated) {
+        await deleteMyAccountApi().unwrap();
+      }
+    } catch {
+      // Clear local session
+    } finally {
+      dispatch(logOut());
+      router.push("/");
     }
   };
 
@@ -109,8 +262,49 @@ export default function MyAccountClient() {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <MyAccountDashboard
           user={activeAccountUser}
+          externalOrders={liveOrders}
+          externalAddresses={liveAddresses}
+          externalReviews={liveReviews}
+          externalWishlist={liveWishlist}
+          onCancelExternalOrder={
+            isAuthenticated
+              ? async (rawOrderId: string) => {
+                  await cancelOrderApi(rawOrderId);
+                }
+              : undefined
+          }
+          onSyncAddresses={
+            isAuthenticated
+              ? async (nextList, added, removedId) => {
+                  if (added) {
+                    await createAddressApi({
+                      label: added.label,
+                      fullName: added.fullName,
+                      phone: added.phone,
+                      division: added.division,
+                      district: added.district,
+                      upazila: added.upazila,
+                      streetAddress: added.streetAddress,
+                      isDefault: added.isDefault,
+                    });
+                  } else if (removedId) {
+                    await deleteAddressApi(removedId);
+                  }
+                  void nextList;
+                }
+              : undefined
+          }
+          onToggleExternalWishlist={
+            isAuthenticated
+              ? async (rawProductId: string) => {
+                  await toggleWishlistApi(rawProductId);
+                }
+              : undefined
+          }
           onUpdateUser={handleUpdateUser}
           onLogout={handleLogout}
+          onLogoutAllDevices={handleLogoutAllDevices}
+          onDeleteAccount={handleDeleteAccount}
         />
       </div>
     </section>

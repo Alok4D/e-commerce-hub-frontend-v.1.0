@@ -1,6 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import {
+  useGetAllOrdersAdminQuery,
+  useUpdateOrderStatusAdminMutation,
+} from "@/lib/feature/commerce/commerceApi";
+import { useAppSelector } from "@/lib/hooks/redux";
 import { useAdminStore } from "../_lib/useAdminStore";
 import type {
   AdminOrder,
@@ -12,19 +17,52 @@ import OrderTable from "./_components/OrderTable";
 import OrderDetailModal from "./_components/OrderDetailModal";
 
 export default function OrdersPage() {
-  const { data, hydrated, updateStore, resetDemoData } = useAdminStore();
+  const { isAuthenticated, user } = useAppSelector((s) => s.auth);
+  const isAdminAuth = isAuthenticated && user?.role === "admin";
+
+  const { data: localData, hydrated, updateStore, resetDemoData } = useAdminStore();
+  const { data: apiOrders } = useGetAllOrdersAdminQuery(undefined, { skip: !isAdminAuth });
+  const [updateOrderStatus] = useUpdateOrderStatusAdminMutation();
+
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"All" | AdminOrderStatus>(
-    "All"
-  );
+  const [statusFilter, setStatusFilter] = useState<"All" | AdminOrderStatus>("All");
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+
+  const orders: AdminOrder[] = useMemo(() => {
+    if (isAdminAuth && apiOrders?.data) {
+      return apiOrders.data.map((o) => ({
+        id: o._id,
+        customerName: `${o.customerName} (#${o.orderNumber})`,
+        customerEmail: o.customerEmail,
+        customerPhone: o.customerPhone,
+        shippingAddress: o.shippingAddress,
+        paymentMethod: o.paymentMethod as AdminOrder["paymentMethod"],
+        paymentStatus: o.paymentStatus,
+        orderStatus: o.orderStatus,
+        shippingMethod: o.shippingMethod,
+        subtotal: o.subtotal,
+        shippingCost: o.shippingCost,
+        discountAmount: o.discountAmount,
+        totalAmount: o.totalAmount,
+        couponCode: o.couponCode,
+        items: o.items.map((it) => ({
+          productId: it.product,
+          title: it.title,
+          image: it.image,
+          qty: it.qty,
+          price: it.price,
+          categoriesLabel: it.categoriesLabel,
+        })),
+        createdAt: o.createdAt?.slice(0, 10) || "",
+      }));
+    }
+    return localData.orders;
+  }, [isAdminAuth, apiOrders, localData.orders]);
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return data.orders.filter((o) => {
-      if (statusFilter !== "All" && o.orderStatus !== statusFilter) {
-        return false;
-      }
+    return orders.filter((o) => {
+      if (statusFilter !== "All" && o.orderStatus !== statusFilter) return false;
       if (
         q &&
         !o.id.toLowerCase().includes(q) &&
@@ -35,16 +73,20 @@ export default function OrdersPage() {
       }
       return true;
     });
-  }, [data.orders, search, statusFilter]);
+  }, [orders, search, statusFilter]);
 
   const activeOrder: AdminOrder | null =
-    data.orders.find((o) => o.id === selectedOrderId) ?? null;
+    orders.find((o) => o.id === selectedOrderId) ?? null;
 
-  const handleUpdateStatus = (
+  const handleUpdateStatus = async (
     orderId: string,
     orderStatus: AdminOrderStatus,
     paymentStatus: AdminPaymentStatus
   ) => {
+    if (isAdminAuth) {
+      await updateOrderStatus({ id: orderId, orderStatus, paymentStatus });
+      return;
+    }
     updateStore((prev) => ({
       ...prev,
       orders: prev.orders.map((o) =>
@@ -54,11 +96,11 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-full space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <AdminPageHeader
         title="Orders Management"
-        subtitle="Track checkouts, BD division/district addresses, payment status & order fulfillment."
-        onResetDemo={resetDemoData}
+        subtitle="Track OTP-verified checkouts, shipping addresses, payment status & order fulfillment."
+        onResetDemo={!isAdminAuth ? resetDemoData : undefined}
       />
 
       {!hydrated ? (

@@ -1,23 +1,80 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import {
+  useGetAllReviewsAdminQuery,
+  useUpdateReviewAdminMutation,
+  useDeleteReviewAdminMutation,
+  useGetContactMessagesAdminQuery,
+  useMarkContactReadAdminMutation,
+  useReplyContactAdminMutation,
+} from "@/lib/feature/commerce/commerceApi";
+import { useAppSelector } from "@/lib/hooks/redux";
 import { useAdminStore } from "../_lib/useAdminStore";
+import type { AdminContactMessage, AdminProductReview } from "../_lib/adminTypes";
 import AdminPageHeader from "../_components/AdminPageHeader";
 import ReviewsModerationTab from "./_components/ReviewsModerationTab";
 import ContactInboxTab from "./_components/ContactInboxTab";
 
 export default function ReviewsAndInboxPage() {
-  const { data, hydrated, updateStore, resetDemoData } = useAdminStore();
+  const { isAuthenticated, user } = useAppSelector((s) => s.auth);
+  const isAdminAuth = isAuthenticated && user?.role === "admin";
+
+  const { data: localData, hydrated, updateStore, resetDemoData } = useAdminStore();
+  const { data: apiReviews } = useGetAllReviewsAdminQuery(undefined, { skip: !isAdminAuth });
+  const { data: apiMsgs } = useGetContactMessagesAdminQuery(undefined, { skip: !isAdminAuth });
+  const [updateReview] = useUpdateReviewAdminMutation();
+  const [deleteReview] = useDeleteReviewAdminMutation();
+  const [markRead] = useMarkContactReadAdminMutation();
+  const [replyContact] = useReplyContactAdminMutation();
+
   const [activeTab, setActiveTab] = useState<"reviews" | "inbox">("reviews");
 
-  const unreadCount = data.messages.filter((m) => m.status === "unread").length;
+  const reviews: AdminProductReview[] = useMemo(() => {
+    if (isAdminAuth && apiReviews?.data) {
+      return apiReviews.data.map((r) => ({
+        id: r._id,
+        productTitle: typeof r.product === "string" ? "Product" : r.product.title,
+        productImage:
+          typeof r.product === "string"
+            ? "/images/digic-deals/p1-front.jpg"
+            : r.product.frontImage,
+        customerName: r.customerName,
+        customerEmail: r.customerEmail,
+        rating: r.rating,
+        comment: r.comment,
+        status: r.status,
+        adminReply: r.adminReply,
+        createdAt: r.createdAt?.slice(0, 10) || "",
+      }));
+    }
+    return localData.reviews;
+  }, [isAdminAuth, apiReviews, localData.reviews]);
+
+  const messages: AdminContactMessage[] = useMemo(() => {
+    if (isAdminAuth && apiMsgs?.data) {
+      return apiMsgs.data.map((m) => ({
+        id: m._id,
+        name: m.name,
+        email: m.email,
+        subject: m.subject,
+        message: m.message,
+        status: m.status,
+        replyText: m.replyText,
+        createdAt: m.createdAt?.slice(0, 10) || "",
+      }));
+    }
+    return localData.messages;
+  }, [isAdminAuth, apiMsgs, localData.messages]);
+
+  const unreadCount = messages.filter((m) => m.status === "unread").length;
 
   return (
-    <div className="mx-auto max-w-full space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <AdminPageHeader
         title="Reviews & Inbox"
-        subtitle="Moderate customer product reviews and reply to storefront Contact page inquiries."
-        onResetDemo={resetDemoData}
+        subtitle="Moderate customer product reviews and reply to storefront Contact inquiries."
+        onResetDemo={!isAdminAuth ? resetDemoData : undefined}
       />
 
       <div className="flex items-center gap-6 border-b border-[#ebebeb]">
@@ -30,7 +87,7 @@ export default function ReviewsAndInboxPage() {
               : "text-[#767676] hover:text-black"
           }`}
         >
-          Product Reviews ({data.reviews.length})
+          Product Reviews ({reviews.length})
           {activeTab === "reviews" && (
             <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#F03333]" />
           )}
@@ -45,7 +102,7 @@ export default function ReviewsAndInboxPage() {
               : "text-[#767676] hover:text-black"
           }`}
         >
-          <span>Contact Inbox ({data.messages.length})</span>
+          <span>Contact Inbox ({messages.length})</span>
           {unreadCount > 0 && (
             <span className="rounded-full bg-[#F03333] px-2 py-0.5 text-[10.5px] font-bold text-white">
               {unreadCount} new
@@ -61,36 +118,50 @@ export default function ReviewsAndInboxPage() {
         <div className="h-64 animate-pulse rounded-[6px] border border-[#ebebeb] bg-white" />
       ) : activeTab === "reviews" ? (
         <ReviewsModerationTab
-          reviews={data.reviews}
-          onUpdateStatus={(id, status) =>
+          reviews={reviews}
+          onUpdateStatus={async (id, status) => {
+            if (isAdminAuth) {
+              await updateReview({ id, status });
+              return;
+            }
             updateStore((prev) => ({
               ...prev,
               reviews: prev.reviews.map((r) =>
                 r.id === id ? { ...r, status } : r
               ),
-            }))
-          }
-          onReply={(id, replyText) =>
+            }));
+          }}
+          onReply={async (id, adminReply) => {
+            if (isAdminAuth) {
+              await updateReview({ id, status: "approved", adminReply });
+              return;
+            }
             updateStore((prev) => ({
               ...prev,
               reviews: prev.reviews.map((r) =>
-                r.id === id
-                  ? { ...r, adminReply: replyText, status: "approved" }
-                  : r
+                r.id === id ? { ...r, adminReply, status: "approved" } : r
               ),
-            }))
-          }
-          onDelete={(id) =>
+            }));
+          }}
+          onDelete={async (id) => {
+            if (isAdminAuth) {
+              await deleteReview(id);
+              return;
+            }
             updateStore((prev) => ({
               ...prev,
               reviews: prev.reviews.filter((r) => r.id !== id),
-            }))
-          }
+            }));
+          }}
         />
       ) : (
         <ContactInboxTab
-          messages={data.messages}
-          onMarkRead={(id) =>
+          messages={messages}
+          onMarkRead={async (id) => {
+            if (isAdminAuth) {
+              await markRead(id);
+              return;
+            }
             updateStore((prev) => ({
               ...prev,
               messages: prev.messages.map((m) =>
@@ -98,18 +169,20 @@ export default function ReviewsAndInboxPage() {
                   ? { ...m, status: "read" }
                   : m
               ),
-            }))
-          }
-          onReplyMessage={(id, replyText) =>
+            }));
+          }}
+          onReplyMessage={async (id, replyText) => {
+            if (isAdminAuth) {
+              await replyContact({ id, replyText });
+              return;
+            }
             updateStore((prev) => ({
               ...prev,
               messages: prev.messages.map((m) =>
-                m.id === id
-                  ? { ...m, status: "replied", replyText }
-                  : m
+                m.id === id ? { ...m, status: "replied", replyText } : m
               ),
-            }))
-          }
+            }));
+          }}
         />
       )}
     </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Camera, Trash2, CheckCircle2, Pencil } from "lucide-react";
 import { AccountUser, GenderOption } from "./myAccountData";
 import { getErrorMessage } from "@/lib/utils/getErrorMessage";
+import { useUploadImageMutation } from "@/lib/feature/catalog/catalogApi";
 
 interface PersonalInfoTabProps {
   user: AccountUser;
@@ -27,6 +28,7 @@ export default function PersonalInfoTab({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploadImage] = useUploadImageMutation();
 
   useEffect(() => {
     setFullName(user.fullName);
@@ -37,10 +39,28 @@ export default function PersonalInfoTab({
     setAvatar(user.avatar);
   }, [user]);
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg("Image size must be 5MB or less.");
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("folder", "electro-ecommerce/avatars");
+      const res = await uploadImage(formData).unwrap();
+      if (res.success && res.data?.url) {
+        setAvatar(res.data.url);
+        setIsEditing(true);
+        return;
+      }
+    } catch {
+      // Fallback to local FileReader preview if offline/unauthenticated
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {

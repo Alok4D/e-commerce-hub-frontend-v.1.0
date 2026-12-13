@@ -6,6 +6,7 @@ import {
 export interface ProductDetailData extends ShopProduct {
   sku: string;
   vendor: string;
+  description: string;
   specs: string[];
   tags: string[];
   images: string[];
@@ -30,14 +31,15 @@ export function getProductBySlug(slug: string): ProductDetailData {
   return {
     ...found,
     sku: `D2300-${found.id}`,
-    vendor: "Wpbingo",
+    vendor: found.sellerName ?? "Electro Official Store",
+    description: `${found.title} is crafted with precision engineering and everyday reliability. Backed by ${found.warranty} from ${found.sellerName ?? "Electro Official Store"}.`,
     specs: [
-      "5.0 inch HD Screen",
-      "Android 4.4 KitKat OS",
-      "1.4 GHz Quad Core™ Processor",
-      "20 MP front Camera",
+      `${found.warranty} Included`,
+      `Minimum Order Quantity (MOQ): ${found.moq} ${found.moq === 1 ? "pc" : "pcs"}`,
+      "Official Genuine Hardware Guarantee",
+      "Fast USB-C / Universal Compatibility",
     ],
-    tags: ["Hot", "Trend"],
+    tags: found.isHot ? ["Hot", "Verified", found.brand] : ["Verified", found.brand],
     images: [found.frontImage, found.backImage, found.frontImage],
     categorySlug: categoryToSlug[found.category] ?? "accessories",
   };

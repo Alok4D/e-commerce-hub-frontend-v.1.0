@@ -39,6 +39,13 @@ export interface AdminProduct {
   isHot: boolean;
   frontImage: string;
   backImage: string;
+  images?: string[];
+  description?: string;
+  warranty?: string;
+  moq?: number;
+  sellerName?: string;
+  verifiedSeller?: boolean;
+  tags?: string[];
   colors: string[];
   storageOptions: string[];
   specs: string[];

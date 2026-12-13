@@ -4,22 +4,68 @@ import React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import {
+  useGetCategoriesQuery,
+  useGetBrandsQuery,
+  useGetProductBySlugQuery,
+  useUpdateProductMutation,
+} from "@/lib/feature/catalog/catalogApi";
+import { useAppSelector } from "@/lib/hooks/redux";
 import { useAdminStore } from "../../../_lib/useAdminStore";
+import {
+  mapAdminProductToPayload,
+  mapBackendProductToAdmin,
+} from "../../../_lib/adminMappers";
 import AdminPageHeader from "../../../_components/AdminPageHeader";
 import ProductEditorForm from "../../_components/ProductEditorForm";
 
 export default function EditProductPage() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
-  const { data, hydrated, updateStore } = useAdminStore();
+  const { isAuthenticated, user } = useAppSelector((s) => s.auth);
+  const isAdminAuth = isAuthenticated && user?.role === "admin";
 
-  const product = data.products.find((p) => p.id === params.id) ?? null;
+  const { data: localData, hydrated, updateStore } = useAdminStore();
+  const { data: apiProductRes, isLoading: loadingProduct } =
+    useGetProductBySlugQuery(params.id, { skip: !isAdminAuth });
+  const { data: apiCats } = useGetCategoriesQuery(undefined, { skip: !isAdminAuth });
+  const { data: apiBrands } = useGetBrandsQuery(undefined, { skip: !isAdminAuth });
+  const [updateProduct] = useUpdateProductMutation();
+
+  const categories =
+    isAdminAuth && apiCats?.data
+      ? apiCats.data.map((c) => ({
+          id: c._id,
+          name: c.name,
+          slug: c.slug,
+          image: c.image,
+          subcategories: c.subcategories || [],
+          featured: Boolean(c.featured),
+        }))
+      : localData.categories;
+
+  const brands =
+    isAdminAuth && apiBrands?.data
+      ? apiBrands.data.map((b) => ({
+          id: b._id,
+          name: b.name,
+          slug: b.slug,
+          logo: b.logo,
+          website: b.website,
+          isActive: Boolean(b.isActive),
+        }))
+      : localData.brands;
+
+  const product =
+    isAdminAuth && apiProductRes?.data?.product
+      ? mapBackendProductToAdmin(apiProductRes.data.product)
+      : localData.products.find((p) => p.id === params.id) ?? null;
 
   return (
-    <div className="mx-auto max-w-full space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <AdminPageHeader
         title={product ? `Edit: ${product.title}` : "Edit Product"}
-        subtitle="Update pricing, stock, local photos, variants, or storefront category placement."
+        subtitle="Update pricing, stock, Cloudinary photos, MOQ, warranty, or storefront placement."
         actionButton={
           <Link
             href="/dashboard/products"
@@ -31,7 +77,7 @@ export default function EditProductPage() {
         }
       />
 
-      {!hydrated ? (
+      {!hydrated || (isAdminAuth && loadingProduct) ? (
         <div className="h-96 animate-pulse rounded-[6px] border border-[#ebebeb] bg-white" />
       ) : !product ? (
         <div className="rounded-[6px] border border-[#ebebeb] bg-white p-10 text-center">
@@ -39,7 +85,7 @@ export default function EditProductPage() {
             Product Not Found
           </h2>
           <p className="mt-1 text-[13px] text-[#636363]">
-            This product may have been deleted or reset.
+            This product may have been deleted or does not exist in MongoDB.
           </p>
           <Link
             href="/dashboard/products"
@@ -51,9 +97,17 @@ export default function EditProductPage() {
       ) : (
         <ProductEditorForm
           initialProduct={product}
-          categories={data.categories}
-          brands={data.brands}
-          onSave={(updated) => {
+          categories={categories}
+          brands={brands}
+          onSave={async (updated) => {
+            if (isAdminAuth) {
+              await updateProduct({
+                id: updated.id,
+                body: mapAdminProductToPayload(updated),
+              }).unwrap();
+              router.push("/dashboard/products");
+              return;
+            }
             updateStore((prev) => ({
               ...prev,
               products: prev.products.map((p) =>

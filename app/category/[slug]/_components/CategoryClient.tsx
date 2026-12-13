@@ -21,6 +21,10 @@ export default function CategoryClient({
   const [selectedBrand, setSelectedBrand] = useState("All");
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
+  const [selectedWarranty, setSelectedWarranty] = useState("All");
+  const [selectedMoq, setSelectedMoq] = useState<"all" | "1" | "5+" | "10+">(
+    "all"
+  );
   const [maxPrice, setMaxPrice] = useState(350);
   const [viewMode, setViewMode] = useState<ViewMode>("grid-4");
   const [sortBy, setSortBy] = useState<SortOption>("default");
@@ -42,6 +46,12 @@ export default function CategoryClient({
       if (selectedRating !== null && Math.floor(p.rating) < selectedRating) {
         return false;
       }
+      if (selectedWarranty !== "All" && p.warranty !== selectedWarranty) {
+        return false;
+      }
+      if (selectedMoq === "1" && p.moq !== 1) return false;
+      if (selectedMoq === "5+" && p.moq < 5) return false;
+      if (selectedMoq === "10+" && p.moq < 10) return false;
       if (p.numericPrice > maxPrice) {
         return false;
       }
@@ -64,6 +74,8 @@ export default function CategoryClient({
     selectedBrand,
     selectedColor,
     selectedRating,
+    selectedWarranty,
+    selectedMoq,
     maxPrice,
     sortBy,
   ]);
@@ -80,6 +92,8 @@ export default function CategoryClient({
     setSelectedBrand("All");
     setSelectedColor("");
     setSelectedRating(null);
+    setSelectedWarranty("All");
+    setSelectedMoq("all");
     setMaxPrice(350);
     setSortBy("default");
     setCurrentPage(1);
@@ -109,6 +123,16 @@ export default function CategoryClient({
             selectedRating={selectedRating}
             onSelectRating={(r) => {
               setSelectedRating(r);
+              setCurrentPage(1);
+            }}
+            selectedWarranty={selectedWarranty}
+            onSelectWarranty={(w) => {
+              setSelectedWarranty(w);
+              setCurrentPage(1);
+            }}
+            selectedMoq={selectedMoq}
+            onSelectMoq={(m) => {
+              setSelectedMoq(m);
               setCurrentPage(1);
             }}
             maxPrice={maxPrice}
@@ -161,6 +185,16 @@ export default function CategoryClient({
                 selectedRating={selectedRating}
                 onSelectRating={(r) => {
                   setSelectedRating(r);
+                  setCurrentPage(1);
+                }}
+                selectedWarranty={selectedWarranty}
+                onSelectWarranty={(w) => {
+                  setSelectedWarranty(w);
+                  setCurrentPage(1);
+                }}
+                selectedMoq={selectedMoq}
+                onSelectMoq={(m) => {
+                  setSelectedMoq(m);
                   setCurrentPage(1);
                 }}
                 maxPrice={maxPrice}

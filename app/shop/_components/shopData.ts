@@ -1,5 +1,6 @@
 import {
   DigicDealProduct,
+  WarrantyOption,
   digicDealsProducts,
   laptopProducts,
   mobileProducts,
@@ -10,6 +11,8 @@ export interface ShopProduct extends DigicDealProduct {
   brand: string;
   color: string;
   popularity: number;
+  warranty: WarrantyOption;
+  moq: number;
 }
 
 export interface ShopCategoryGroup {
@@ -186,6 +189,25 @@ export const topCategoryCards = [
 
 const brandCycle = ["Dell", "Iphone", "Nokia", "Realme", "Samsung", "Xiaomi"];
 const colorCycle = ["Green", "Orange", "Pink", "Red"];
+const warrantyCycle: WarrantyOption[] = [
+  "2 Years Official",
+  "1 Year Official",
+  "6 Months Seller",
+];
+const moqCycle = [1, 5, 1, 10, 2, 1];
+
+export const shopWarranties: WarrantyOption[] = [
+  "2 Years Official",
+  "1 Year Official",
+  "6 Months Seller",
+];
+
+export const shopMoqOptions = [
+  { label: "All Buyers", value: "all" as const },
+  { label: "Retail (MOQ 1 pc)", value: "1" as const },
+  { label: "B2B Bulk (MOQ 5+ pcs)", value: "5+" as const },
+  { label: "Wholesale (MOQ 10+ pcs)", value: "10+" as const },
+];
 
 function parseNumericPrice(price: string): number {
   const match = price.match(/\$([\d,.]+)/);
@@ -204,4 +226,9 @@ export const shopProducts: ShopProduct[] = combinedRaw.map((item, idx) => ({
   brand: brandCycle[idx % brandCycle.length],
   color: colorCycle[idx % colorCycle.length],
   popularity: 100 - idx * 4,
+  warranty: item.warranty ?? warrantyCycle[idx % warrantyCycle.length],
+  moq: item.moq ?? moqCycle[idx % moqCycle.length],
+  verifiedSeller: item.verifiedSeller ?? true,
+  sellerName:
+    item.sellerName ?? `${brandCycle[idx % brandCycle.length]} Official`,
 }));

@@ -13,13 +13,14 @@ import {
   HOME_PLACEMENT_OPTIONS,
   PRESET_COLORS,
 } from "../../_lib/adminSeedData";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 import ImageUploadField from "../../_components/ImageUploadField";
 
 interface ProductEditorFormProps {
   initialProduct: AdminProduct | null;
   categories: AdminCategory[];
   brands: AdminBrand[];
-  onSave: (product: AdminProduct, isEdit: boolean) => void;
+  onSave: (product: AdminProduct, isEdit: boolean) => void | Promise<void>;
 }
 
 const slugify = (val: string) =>
@@ -43,13 +44,13 @@ export default function ProductEditorForm({
   const [title, setTitle] = useState(initialProduct?.title ?? "");
   const [slug, setSlug] = useState(initialProduct?.slug ?? "");
   const [categoryId, setCategoryId] = useState<string>(
-    initialProduct?.categoryIds?.[0] ?? categories[0]?.id ?? ""
+    initialProduct?.categoryIds?.[0] || categories[0]?.id || ""
   );
   const [subcategory, setSubcategory] = useState<string>(
-    initialProduct?.subcategoryNames?.[0] ?? ""
+    initialProduct?.subcategoryNames?.[0] || ""
   );
   const [brandId, setBrandId] = useState(
-    initialProduct?.brandId ?? brands[0]?.id ?? ""
+    initialProduct?.brandId || brands[0]?.id || ""
   );
   const [regularPrice, setRegularPrice] = useState<string>(
     initialProduct ? String(initialProduct.regularPrice) : "199"
@@ -70,6 +71,25 @@ export default function ProductEditorForm({
   const [backImage, setBackImage] = useState(
     initialProduct?.backImage ?? "/images/digic-deals/p1-back.jpg"
   );
+  const [description, setDescription] = useState(
+    initialProduct?.description ??
+      "Engineered for crisp everyday performance, reliable connectivity, and long-lasting durability."
+  );
+  const [warranty, setWarranty] = useState(
+    initialProduct?.warranty ?? "1 Year Official"
+  );
+  const [moq, setMoq] = useState(
+    initialProduct?.moq ? String(initialProduct.moq) : "1"
+  );
+  const [sellerName, setSellerName] = useState(
+    initialProduct?.sellerName ?? "Electro Official Store"
+  );
+  const [verifiedSeller, setVerifiedSeller] = useState(
+    initialProduct?.verifiedSeller ?? true
+  );
+  const [tagsText, setTagsText] = useState(
+    initialProduct?.tags?.join(", ") ?? "Hot, Official, Verified"
+  );
   const [colors, setColors] = useState<string[]>(
     initialProduct?.colors ?? ["#111111"]
   );
@@ -85,6 +105,7 @@ export default function ProductEditorForm({
     initialProduct?.homeSections ?? ["latest"]
   );
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const availableSubcategories = useMemo(() => {
     const selectedCat = categories.find((cat) => cat.id === categoryId);
@@ -127,7 +148,7 @@ export default function ProductEditorForm({
     setStorageInput("");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
       setError("Product title is required.");
@@ -167,6 +188,15 @@ export default function ProductEditorForm({
         backImage.trim() ||
         frontImage.trim() ||
         "/images/digic-deals/p1-back.jpg",
+      description: description.trim(),
+      warranty,
+      moq: Math.max(1, Number(moq) || 1),
+      sellerName: sellerName.trim() || "Electro Official Store",
+      verifiedSeller,
+      tags: tagsText
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
       colors,
       storageOptions,
       specs: specsText
@@ -181,7 +211,15 @@ export default function ProductEditorForm({
         initialProduct?.createdAt ?? new Date().toISOString().slice(0, 10),
     };
 
-    onSave(payload, isEdit);
+    setError("");
+    setSaving(true);
+    try {
+      await onSave(payload, isEdit);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to save product."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -240,6 +278,18 @@ export default function ProductEditorForm({
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
                   className="h-[42px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13.5px] text-black focus:border-black focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                  Product Description (Shown on Details Tab)
+                </label>
+                <textarea
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full rounded-[4px] border border-[#e4e4e4] p-3 text-[13px] text-black focus:border-black focus:outline-none"
                 />
               </div>
             </div>
@@ -501,6 +551,70 @@ export default function ProductEditorForm({
               />
             </div>
 
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                  B2B MOQ (pcs)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={moq}
+                  onChange={(e) => setMoq(e.target.value)}
+                  className="h-[42px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13.5px] text-black focus:border-black focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                  Warranty
+                </label>
+                <select
+                  value={warranty}
+                  onChange={(e) => setWarranty(e.target.value)}
+                  className="h-[42px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-2.5 text-[12.5px] text-black focus:border-black focus:outline-none"
+                >
+                  <option value="2 Years Official">2 Years Official</option>
+                  <option value="1 Year Official">1 Year Official</option>
+                  <option value="6 Months Seller">6 Months Seller</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                Official Seller Name
+              </label>
+              <input
+                type="text"
+                value={sellerName}
+                onChange={(e) => setSellerName(e.target.value)}
+                className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13px] text-black focus:border-black focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                Tags (comma separated)
+              </label>
+              <input
+                type="text"
+                value={tagsText}
+                onChange={(e) => setTagsText(e.target.value)}
+                className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13px] text-black focus:border-black focus:outline-none"
+              />
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-black">
+              <input
+                type="checkbox"
+                checked={verifiedSeller}
+                onChange={(e) => setVerifiedSeller(e.target.checked)}
+                className="h-4 w-4 accent-[#F03333]"
+              />
+              <span>Show Verified Official Seller Badge</span>
+            </label>
+
             <button
               type="button"
               onClick={() => setIsHot((prev) => !prev)}
@@ -557,10 +671,17 @@ export default function ProductEditorForm({
         </Link>
         <button
           type="submit"
-          className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[4px] bg-black px-6 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+          disabled={saving}
+          className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-[4px] bg-black px-6 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
         >
           <Save className="h-4 w-4" />
-          <span>{isEdit ? "Update Product" : "Publish Product"}</span>
+          <span>
+            {saving
+              ? "Saving..."
+              : isEdit
+                ? "Update Product"
+                : "Publish Product"}
+          </span>
         </button>
       </div>
     </form>

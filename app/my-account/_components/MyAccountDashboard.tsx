@@ -16,6 +16,7 @@ import {
 import {
   AccountNavTab,
   AccountOrder,
+  AccountReviewItem,
   AccountShippingAddress,
   AccountUser,
   AccountWishlistItem,
@@ -36,8 +37,21 @@ import SecuritySettingsTab from "./SecuritySettingsTab";
 
 interface MyAccountDashboardProps {
   user: AccountUser;
+  externalOrders?: AccountOrder[];
+  externalAddresses?: AccountShippingAddress[];
+  externalReviews?: AccountReviewItem[];
+  externalWishlist?: AccountWishlistItem[];
+  onCancelExternalOrder?: (rawId: string) => void | Promise<void>;
+  onSyncAddresses?: (
+    nextList: AccountShippingAddress[],
+    added?: AccountShippingAddress,
+    removedId?: string
+  ) => void | Promise<void>;
+  onToggleExternalWishlist?: (rawProductId: string) => void | Promise<void>;
   onUpdateUser: (updated: AccountUser) => void | Promise<void>;
   onLogout: () => void | Promise<void>;
+  onLogoutAllDevices?: () => void | Promise<void>;
+  onDeleteAccount?: () => void | Promise<void>;
 }
 
 const NAV_ITEMS: {
@@ -57,19 +71,40 @@ const NAV_ITEMS: {
 
 export default function MyAccountDashboard({
   user,
+  externalOrders,
+  externalAddresses,
+  externalReviews,
+  externalWishlist,
+  onCancelExternalOrder,
+  onSyncAddresses,
+  onToggleExternalWishlist,
   onUpdateUser,
   onLogout,
+  onLogoutAllDevices,
+  onDeleteAccount,
 }: MyAccountDashboardProps) {
   const [activeTab, setActiveTab] = useState<AccountNavTab>("overview");
-  const [orders, setOrders] = useState<AccountOrder[]>(INITIAL_ORDERS);
-  const [addresses, setAddresses] =
+  const [localOrders, setLocalOrders] = useState<AccountOrder[]>(INITIAL_ORDERS);
+  const [localAddresses, setLocalAddresses] =
     useState<AccountShippingAddress[]>(INITIAL_ADDRESSES);
-  const [wishlist, setWishlist] = useState<AccountWishlistItem[]>(
+  const [localWishlist, setLocalWishlist] = useState<AccountWishlistItem[]>(
     INITIAL_WISHLIST_ITEMS
   );
 
-  const handleCancelOrder = (orderId: string) => {
-    setOrders((prev) =>
+  const orders = externalOrders ?? localOrders;
+  const addresses = externalAddresses ?? localAddresses;
+  const reviews = externalReviews ?? INITIAL_REVIEWS;
+  const wishlist = externalWishlist ?? localWishlist;
+
+  const handleCancelOrder = async (orderId: string) => {
+    const matched = orders.find((o) => o.id === orderId) as
+      | (AccountOrder & { rawId?: string })
+      | undefined;
+    if (onCancelExternalOrder && matched?.rawId) {
+      await onCancelExternalOrder(matched.rawId);
+      return;
+    }
+    setLocalOrders((prev) =>
       prev.map((order) =>
         order.id === orderId ? { ...order, orderStatus: "Cancelled" } : order
       )
@@ -90,12 +125,19 @@ export default function MyAccountDashboard({
       orderStatus: "Pending",
       paymentStatus: "Unpaid (COD)",
     };
-    setOrders((prev) => [cloned, ...prev]);
+    setLocalOrders((prev) => [cloned, ...prev]);
     setActiveTab("orders");
   };
 
-  const handleRemoveWishlist = (id: number) => {
-    setWishlist((prev) => prev.filter((item) => item.id !== id));
+  const handleRemoveWishlist = async (id: number) => {
+    const target = wishlist.find((item) => item.id === id) as
+      | (AccountWishlistItem & { rawId?: string })
+      | undefined;
+    if (onToggleExternalWishlist && target?.rawId) {
+      await onToggleExternalWishlist(target.rawId);
+      return;
+    }
+    setLocalWishlist((prev) => prev.filter((item) => item.id !== id));
   };
 
   const getCountForTab = (key: AccountNavTab): number | null => {
@@ -174,7 +216,7 @@ export default function MyAccountDashboard({
             user={user}
             orders={orders}
             wishlist={wishlist}
-            reviews={INITIAL_REVIEWS}
+            reviews={reviews}
             recentlyViewed={INITIAL_RECENTLY_VIEWED}
             onNavigate={setActiveTab}
             onReorder={handleReorder}
@@ -195,12 +237,24 @@ export default function MyAccountDashboard({
         {activeTab === "addresses" && (
           <AccountAddressesTab
             addresses={addresses}
-            onSaveAddresses={setAddresses}
+            onSaveAddresses={async (nextList) => {
+              if (onSyncAddresses) {
+                const added = nextList.find(
+                  (a) => !addresses.some((old) => old.id === a.id)
+                );
+                const removed = addresses.find(
+                  (old) => !nextList.some((a) => a.id === old.id)
+                );
+                await onSyncAddresses(nextList, added, removed?.id);
+                return;
+              }
+              setLocalAddresses(nextList);
+            }}
           />
         )}
 
         {activeTab === "reviews" && (
-          <AccountReviewsTab reviews={INITIAL_REVIEWS} />
+          <AccountReviewsTab reviews={reviews} />
         )}
 
         {activeTab === "wishlist" && (
@@ -216,8 +270,8 @@ export default function MyAccountDashboard({
 
         {activeTab === "security" && (
           <SecuritySettingsTab
-            onLogoutAllDevices={onLogout}
-            onDeleteAccount={onLogout}
+            onLogoutAllDevices={onLogoutAllDevices ?? onLogout}
+            onDeleteAccount={onDeleteAccount ?? onLogout}
           />
         )}
       </div>

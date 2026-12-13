@@ -1,3 +1,8 @@
+export type WarrantyOption =
+  | "2 Years Official"
+  | "1 Year Official"
+  | "6 Months Seller";
+
 export interface DigicDealProduct {
   id: number;
   title: string;
@@ -12,9 +17,13 @@ export interface DigicDealProduct {
   frontImage: string;
   backImage: string;
   href: string;
+  verifiedSeller?: boolean;
+  sellerName?: string;
+  warranty?: WarrantyOption;
+  moq?: number;
 }
 
-export const digicDealsProducts: DigicDealProduct[] = [
+const rawDigicDealsProducts: DigicDealProduct[] = [
   {
     id: 1,
     title: "Bag Supply Charger 5v 2a",
@@ -95,7 +104,7 @@ export const digicDealsProducts: DigicDealProduct[] = [
   },
 ];
 
-export const laptopProducts: DigicDealProduct[] = [
+const rawLaptopProducts: DigicDealProduct[] = [
   {
     id: 101,
     title: "Wireless On Ear Headphones",
@@ -159,7 +168,7 @@ export const laptopProducts: DigicDealProduct[] = [
   },
 ];
 
-export const mobileProducts: DigicDealProduct[] = [
+const rawMobileProducts: DigicDealProduct[] = [
   {
     id: 201,
     title: "Smartphone X seri 02",
@@ -220,3 +229,37 @@ export const mobileProducts: DigicDealProduct[] = [
     href: "/product/720p-hd-portable",
   },
 ];
+
+const SELLER_BADGES = [
+  "Electro Official Store",
+  "Samsung Flagship",
+  "Apple Authorized",
+  "Dell Direct",
+  "Xiaomi Official",
+];
+
+const WARRANTY_LIST: WarrantyOption[] = [
+  "2 Years Official",
+  "1 Year Official",
+  "6 Months Seller",
+];
+
+const MOQ_TIERS = [1, 5, 1, 10, 2, 1];
+
+function enrichDealProducts(list: DigicDealProduct[]): DigicDealProduct[] {
+  return list.map((item, idx) => ({
+    ...item,
+    verifiedSeller: idx % 5 !== 4,
+    sellerName: SELLER_BADGES[idx % SELLER_BADGES.length],
+    warranty: WARRANTY_LIST[idx % WARRANTY_LIST.length],
+    moq: MOQ_TIERS[idx % MOQ_TIERS.length],
+  }));
+}
+
+export const digicDealsProducts: DigicDealProduct[] = enrichDealProducts(
+  rawDigicDealsProducts
+);
+export const laptopProducts: DigicDealProduct[] =
+  enrichDealProducts(rawLaptopProducts);
+export const mobileProducts: DigicDealProduct[] =
+  enrichDealProducts(rawMobileProducts);

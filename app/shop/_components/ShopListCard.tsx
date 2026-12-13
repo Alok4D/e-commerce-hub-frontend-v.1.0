@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { ShopProduct } from "./shopData";
 import QuickViewModal from "@/app/(home)/_components/digic-deals/QuickViewModal";
+import { trackRecentlyViewed } from "@/app/(home)/_components/digic-deals/browsingHistory";
 
 interface ShopListCardProps {
   product: ShopProduct;
@@ -35,6 +37,7 @@ export default function ShopListCard({ product }: ShopListCardProps) {
 
         <Link
           href={product.href}
+          onClick={() => trackRecentlyViewed(product.id)}
           className="relative block h-full w-full overflow-hidden"
         >
           <img
@@ -52,33 +55,57 @@ export default function ShopListCard({ product }: ShopListCardProps) {
 
       {/* Details */}
       <div className="flex flex-1 flex-col justify-center">
-        <div className="mb-1.5 flex items-center gap-1.5">
-          <div
-            className={`flex items-center ${
-              product.rating > 0 ? "text-[#ffb800]" : "text-[#d4d4d4]"
-            }`}
-          >
-            {[1, 2, 3, 4, 5].map((star) => (
-              <svg
-                key={star}
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-            ))}
+        <div className="mb-1.5 flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5">
+            <div
+              className={`flex items-center ${
+                product.rating > 0 ? "text-[#ffb800]" : "text-[#d4d4d4]"
+              }`}
+            >
+              {[1, 2, 3, 4, 5].map((star) => (
+                <svg
+                  key={star}
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              ))}
+            </div>
+            <span className="text-[12px] text-[#636363]">
+              ({product.reviews})
+            </span>
           </div>
-          <span className="text-[12px] text-[#636363]">({product.reviews})</span>
+
+          {product.verifiedSeller !== false && (
+            <span className="inline-flex items-center gap-1 rounded-[3px] bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <BadgeCheck className="h-3.5 w-3.5" />
+              <span>{product.sellerName ?? "Official Seller"}</span>
+            </span>
+          )}
         </div>
 
-        <span className="mb-1 text-[12.5px] text-[#636363]">
-          {product.category} • {product.brand}
-        </span>
+        <div className="mb-1 flex flex-wrap items-center gap-2 text-[12px] text-[#636363]">
+          <span>
+            {product.category} &bull; {product.brand}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-[3px] border border-[#e4e4e4] bg-[#fafafa] px-2 py-0.5 text-[11px] text-black">
+            <ShieldCheck className="h-3 w-3 text-[#F03333]" />
+            {product.warranty}
+          </span>
+          <span className="rounded-[3px] border border-[#e4e4e4] bg-[#fafafa] px-2 py-0.5 text-[11px] font-medium text-black">
+            MOQ: {product.moq} {product.moq === 1 ? "pc" : "pcs"}
+          </span>
+        </div>
 
         <h3 className="mb-2 text-[17px] font-medium text-[#0066cc]">
-          <Link href={product.href} className="hover:underline">
+          <Link
+            href={product.href}
+            onClick={() => trackRecentlyViewed(product.id)}
+            className="hover:underline"
+          >
             {product.title}
           </Link>
         </h3>

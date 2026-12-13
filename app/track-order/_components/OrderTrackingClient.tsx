@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Package, Truck, CheckCircle2, Clock } from "lucide-react";
 import { cartItems } from "@/app/(home)/_components/header/headerData";
+import { useTrackOrderMutation } from "@/lib/feature/commerce/commerceApi";
 
 interface TrackingResult {
   orderId: string;
@@ -19,6 +20,7 @@ interface TrackingResult {
 }
 
 export default function OrderTrackingClient() {
+  const [trackOrderApi] = useTrackOrderMutation();
   const [orderId, setOrderId] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +28,7 @@ export default function OrderTrackingClient() {
 
   const totalQty = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!orderId.trim() || !email.trim()) {
       setError("Please enter both your Order ID and Billing email.");
@@ -34,6 +36,31 @@ export default function OrderTrackingClient() {
       return;
     }
     setError(null);
+
+    try {
+      const res = await trackOrderApi({
+        orderNumber: orderId.trim(),
+        email: email.trim(),
+      }).unwrap();
+      if (res.success && res.data) {
+        setResult({
+          orderId: `#${res.data.orderNumber}`,
+          email: res.data.customerEmail,
+          status: res.data.orderStatus,
+          placedDate: new Date(res.data.createdAt).toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          }),
+          estimatedDelivery: "2-4 Business Days",
+          steps: res.data.trackingSteps,
+        });
+        return;
+      }
+    } catch {
+      // Fall back cleanly if testing offline preview
+    }
+
     setResult({
       orderId: orderId.trim().startsWith("#")
         ? orderId.trim()

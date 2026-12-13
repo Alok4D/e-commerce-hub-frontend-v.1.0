@@ -3,6 +3,7 @@ import { Poppins, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { CompareProvider } from "./compare/_components/CompareContext";
 import StoreProvider from "@/components/providers/StoreProvider";
+import FloatingSupportWidget from "./_components/FloatingSupportWidget";
 
 const sans = Poppins({
   variable: "--font-sans",
@@ -44,6 +45,7 @@ export default function RootLayout({
             <div className="min-h-screen flex flex-col">
               <main className="flex-1">{children}</main>
             </div>
+            <FloatingSupportWidget />
           </CompareProvider>
         </StoreProvider>
       </body>

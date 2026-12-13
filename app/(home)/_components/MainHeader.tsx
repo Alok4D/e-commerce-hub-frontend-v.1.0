@@ -1,23 +1,32 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { categories } from "./header/headerData";
 import CartDropdown from "./header/CartDropdown";
 import ElectronicMegaMenu from "./header/ElectronicMegaMenu";
 import AllCategoriesMenu from "./header/AllCategoriesMenu";
-import { Truck } from "lucide-react";
+import ImageSearchModal from "./header/ImageSearchModal";
+import { Camera, SlidersHorizontal, Truck } from "lucide-react";
 import { useCompare } from "@/app/compare/_components/CompareContext";
 
 
 export default function MainHeader() {
-
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
+  const [advOpen, setAdvOpen] = useState(false);
+  const [filterBrand, setFilterBrand] = useState("All");
+  const [filterMaxPrice, setFilterMaxPrice] = useState("350");
+  const [filterWarranty, setFilterWarranty] = useState("All");
+  const [filterMoq, setFilterMoq] = useState("all");
+  const [imageSearchOpen, setImageSearchOpen] = useState(false);
   const { items: compareItems } = useCompare();
 
   const categoryRef = useRef<HTMLDivElement>(null);
+  const advRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -27,6 +36,9 @@ export default function MainHeader() {
       ) {
         setCategoryOpen(false);
       }
+      if (advRef.current && !advRef.current.contains(event.target as Node)) {
+        setAdvOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -34,6 +46,19 @@ export default function MainHeader() {
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (selectedCategory !== "All Categories") {
+      params.set("cat", selectedCategory);
+    }
+    if (filterBrand !== "All") params.set("brand", filterBrand);
+    if (filterMaxPrice !== "350") params.set("maxPrice", filterMaxPrice);
+    if (filterWarranty !== "All") params.set("warranty", filterWarranty);
+    if (filterMoq !== "all") params.set("moq", filterMoq);
+
+    setAdvOpen(false);
+    const qs = params.toString();
+    router.push(qs ? `/shop?${qs}` : "/shop");
   };
 
   return (
@@ -70,19 +95,148 @@ export default function MainHeader() {
           </Link>
         </div>
 
-        {/* Center: Search Bar with Categories & Yellow Button */}
+        {/* Center: Upgraded Multi-Attribute Search Bar + Image Search */}
         <form
           onSubmit={handleSearchSubmit}
-          className="order-3 flex w-full items-center rounded-full border-2 border-[#FED700] bg-white lg:order-2 lg:max-w-[650px] xl:max-w-[700px]"
+          className="relative order-3 flex w-full items-center rounded-full border-2 border-[#FED700] bg-white lg:order-2 lg:max-w-[650px] xl:max-w-[700px]"
         >
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search for products"
+            placeholder="Search products, brands, specs..."
             aria-label="Search for products"
-            className="h-[42px] w-full flex-1 rounded-l-full bg-transparent pl-6 pr-3 text-[14px] text-[#333e48] placeholder:text-[#7c7c7c] focus:outline-none"
+            className="h-[42px] min-w-0 flex-1 rounded-l-full bg-transparent pl-5 pr-2 text-[13.5px] text-[#333e48] placeholder:text-[#7c7c7c] focus:outline-none"
           />
+
+          {/* Image Search Button */}
+          <button
+            type="button"
+            onClick={() => setImageSearchOpen(true)}
+            title="Search by Image"
+            aria-label="Image Search"
+            className="flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full text-[#555555] transition-colors hover:bg-[#f5f5f5] hover:text-[#F03333]"
+          >
+            <Camera className="h-[17px] w-[17px]" />
+          </button>
+
+          {/* Multi-Attribute Search Filters Toggle */}
+          <div className="relative shrink-0" ref={advRef}>
+            <button
+              type="button"
+              onClick={() => setAdvOpen((prev) => !prev)}
+              title="Multi-Attribute Filters (Brand, Price, Warranty, MOQ)"
+              aria-label="Search Filters"
+              className={`flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full transition-colors ${
+                advOpen ||
+                filterBrand !== "All" ||
+                filterWarranty !== "All" ||
+                filterMoq !== "all" ||
+                filterMaxPrice !== "350"
+                  ? "bg-[#F03333]/10 text-[#F03333]"
+                  : "text-[#555555] hover:bg-[#f5f5f5] hover:text-black"
+              }`}
+            >
+              <SlidersHorizontal className="h-[16px] w-[16px]" />
+            </button>
+
+            {advOpen && (
+              <div className="absolute right-0 top-full z-50 mt-2.5 w-[290px] rounded-[6px] border border-[#ebebeb] bg-white p-4 font-poppins text-[12.5px] shadow-xl sm:w-[330px]">
+                <div className="mb-3 flex items-center justify-between border-b border-[#f0f0f0] pb-2">
+                  <span className="font-semibold text-black">
+                    Multi-Attribute Search Filters
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFilterBrand("All");
+                      setFilterMaxPrice("350");
+                      setFilterWarranty("All");
+                      setFilterMoq("all");
+                    }}
+                    className="cursor-pointer text-[11px] font-medium text-[#F03333] hover:underline"
+                  >
+                    Reset
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium uppercase text-[#636363]">
+                      Brand
+                    </label>
+                    <select
+                      value={filterBrand}
+                      onChange={(e) => setFilterBrand(e.target.value)}
+                      className="h-[36px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-2 text-[12px] text-black focus:border-black focus:outline-none"
+                    >
+                      <option value="All">All Brands</option>
+                      <option value="Dell">Dell</option>
+                      <option value="Iphone">Iphone</option>
+                      <option value="Nokia">Nokia</option>
+                      <option value="Realme">Realme</option>
+                      <option value="Samsung">Samsung</option>
+                      <option value="Xiaomi">Xiaomi</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium uppercase text-[#636363]">
+                      Warranty
+                    </label>
+                    <select
+                      value={filterWarranty}
+                      onChange={(e) => setFilterWarranty(e.target.value)}
+                      className="h-[36px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-2 text-[12px] text-black focus:border-black focus:outline-none"
+                    >
+                      <option value="All">Any Warranty</option>
+                      <option value="2 Years Official">2 Years Official</option>
+                      <option value="1 Year Official">1 Year Official</option>
+                      <option value="6 Months Seller">6 Months Seller</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium uppercase text-[#636363]">
+                      B2B MOQ
+                    </label>
+                    <select
+                      value={filterMoq}
+                      onChange={(e) => setFilterMoq(e.target.value)}
+                      className="h-[36px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-2 text-[12px] text-black focus:border-black focus:outline-none"
+                    >
+                      <option value="all">All Quantities</option>
+                      <option value="1">Retail (MOQ 1 pc)</option>
+                      <option value="5+">B2B Bulk (5+ pcs)</option>
+                      <option value="10+">Wholesale (10+ pcs)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium uppercase text-[#636363]">
+                      Max Price: ${filterMaxPrice}
+                    </label>
+                    <input
+                      type="range"
+                      min={50}
+                      max={350}
+                      step={25}
+                      value={filterMaxPrice}
+                      onChange={(e) => setFilterMaxPrice(e.target.value)}
+                      className="mt-2 w-full cursor-pointer accent-[#F03333]"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="mt-4 h-[36px] w-full cursor-pointer rounded-[4px] bg-black text-[11.5px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
+                >
+                  Apply &amp; Search
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Category Selector */}
           <div className="relative hidden shrink-0 sm:block" ref={categoryRef}>
@@ -90,9 +244,9 @@ export default function MainHeader() {
               type="button"
               onClick={() => setCategoryOpen((prev) => !prev)}
               aria-expanded={categoryOpen}
-              className="inline-flex h-[42px] cursor-pointer items-center gap-2 px-4 text-[14px] text-[#555555] transition-colors hover:text-[#333e48]"
+              className="inline-flex h-[42px] cursor-pointer items-center gap-1.5 border-l border-[#ececec] px-3.5 text-[13px] text-[#555555] transition-colors hover:text-[#333e48]"
             >
-              <span className="max-w-[140px] truncate">{selectedCategory}</span>
+              <span className="max-w-[125px] truncate">{selectedCategory}</span>
               <svg
                 width="12"
                 height="12"
@@ -313,6 +467,11 @@ export default function MainHeader() {
           </div>
         </div>
       </div>
+
+      <ImageSearchModal
+        open={imageSearchOpen}
+        onClose={() => setImageSearchOpen(false)}
+      />
     </div>
   );
 }

@@ -8,6 +8,8 @@ import {
   shopBrands,
   shopColors,
   shopRatings,
+  shopWarranties,
+  shopMoqOptions,
   shopProducts,
 } from "./shopData";
 
@@ -20,6 +22,10 @@ interface ShopSidebarProps {
   onSelectColor: (color: string) => void;
   selectedRating: number | null;
   onSelectRating: (rating: number | null) => void;
+  selectedWarranty: string;
+  onSelectWarranty: (w: string) => void;
+  selectedMoq: "all" | "1" | "5+" | "10+";
+  onSelectMoq: (moq: "all" | "1" | "5+" | "10+") => void;
   maxPrice: number;
   onChangeMaxPrice: (price: number) => void;
   onResetFilters: () => void;
@@ -34,6 +40,10 @@ export default function ShopSidebar({
   onSelectColor,
   selectedRating,
   onSelectRating,
+  selectedWarranty,
+  onSelectWarranty,
+  selectedMoq,
+  onSelectMoq,
   maxPrice,
   onChangeMaxPrice,
   onResetFilters,
@@ -228,6 +238,87 @@ export default function ShopSidebar({
                     <span>{brand.name}</span>
                   </span>
                   <span className="text-[#999999]">({brand.count})</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* Warranty Filter */}
+      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
+          Warranty
+        </h3>
+        <ul className="space-y-2 p-[20px]">
+          <li>
+            <button
+              type="button"
+              onClick={() => onSelectWarranty("All")}
+              className={`cursor-pointer transition-colors hover:text-[#F03333] ${
+                selectedWarranty === "All"
+                  ? "font-medium text-[#F03333]"
+                  : "text-[#636363]"
+              }`}
+            >
+              All Warranties
+            </button>
+          </li>
+          {shopWarranties.map((w) => {
+            const active = selectedWarranty === w;
+            return (
+              <li key={w}>
+                <button
+                  type="button"
+                  onClick={() => onSelectWarranty(active ? "All" : w)}
+                  className={`flex w-full cursor-pointer items-center gap-2 text-left transition-colors hover:text-[#F03333] ${
+                    active ? "font-medium text-[#F03333]" : "text-[#636363]"
+                  }`}
+                >
+                  <span
+                    className={`flex h-3.5 w-3.5 items-center justify-center border ${
+                      active
+                        ? "border-[#F03333] bg-[#F03333] text-white"
+                        : "border-[#cccccc] bg-white"
+                    }`}
+                  >
+                    {active && <span className="text-[9px]">✓</span>}
+                  </span>
+                  <span>{w}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* B2B Minimum Order Quantity (MOQ) Filter */}
+      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
+          B2B Order Qty (MOQ)
+        </h3>
+        <ul className="space-y-2 p-[20px]">
+          {shopMoqOptions.map((opt) => {
+            const active = selectedMoq === opt.value;
+            return (
+              <li key={opt.value}>
+                <button
+                  type="button"
+                  onClick={() => onSelectMoq(opt.value)}
+                  className={`flex w-full cursor-pointer items-center gap-2 text-left transition-colors hover:text-[#F03333] ${
+                    active ? "font-medium text-[#F03333]" : "text-[#636363]"
+                  }`}
+                >
+                  <span
+                    className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border ${
+                      active ? "border-[#F03333]" : "border-[#cccccc]"
+                    }`}
+                  >
+                    {active && (
+                      <span className="h-2 w-2 rounded-full bg-[#F03333]" />
+                    )}
+                  </span>
+                  <span>{opt.label}</span>
                 </button>
               </li>
             );

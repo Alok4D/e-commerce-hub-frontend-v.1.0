@@ -50,12 +50,7 @@ export default function ProductTabs({ product }: ProductTabsProps) {
       <div className="py-8 leading-[1.8]">
         {activeTab === "description" && (
           <div className="mx-auto max-w-4xl space-y-4">
-            <p>
-              {product.title} is crafted with precision engineering and sleek
-              everyday usability. Built to deliver consistent performance,
-              fast connectivity, and lasting durability for home, office, and
-              travel.
-            </p>
+            <p>{product.description}</p>
             <ul className="list-disc space-y-1.5 pl-5">
               {product.specs.map((spec) => (
                 <li key={spec}>{spec}</li>
@@ -90,7 +85,15 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                   <th className="bg-[#fafafa] px-4 py-3 text-left font-medium text-black">
                     Warranty
                   </th>
-                  <td className="px-4 py-3">1 Year Official Warranty</td>
+                  <td className="px-4 py-3">{product.warranty}</td>
+                </tr>
+                <tr className="border-t border-[#ebebeb]">
+                  <th className="bg-[#fafafa] px-4 py-3 text-left font-medium text-black">
+                    B2B MOQ
+                  </th>
+                  <td className="px-4 py-3">
+                    {product.moq} {product.moq === 1 ? "pc" : "pcs"}
+                  </td>
                 </tr>
               </tbody>
             </table>
