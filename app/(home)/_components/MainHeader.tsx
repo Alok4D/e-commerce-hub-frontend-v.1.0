@@ -381,35 +381,9 @@ export default function MainHeader() {
                   className="inline-flex h-[50px] items-center text-[13px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:text-[#F03333]"
                 >
                   <span>SHOP</span>
-                  <ChevronDown className="ml-[5px] h-3.5 w-3.5 opacity-85 transition-transform duration-200 group-hover/nav:rotate-180" />
+
                 </Link>
-                <div className="invisible absolute -left-20 top-full z-50 w-[680px] translate-y-2 border-t-2 border-[#F03333] bg-white px-8 py-7 text-black opacity-0 shadow-2xl transition-all duration-200 group-hover/nav:visible group-hover/nav:translate-y-0 group-hover/nav:opacity-100">
-                  <div className="grid grid-cols-3 gap-8">
-                    {SHOP_MEGA_COLUMNS.map((col, colIdx) => (
-                      <div key={colIdx} className="space-y-6">
-                        {col.groups.map((group) => (
-                          <div key={group.title}>
-                            <h4 className="mb-3 text-[14px] font-semibold text-black">
-                              {group.title}
-                            </h4>
-                            <ul className="space-y-2">
-                              {group.links.map((link) => (
-                                <li key={link.label}>
-                                  <Link
-                                    href={link.href}
-                                    className="block text-[12.5px] text-[#636363] transition-colors hover:text-[#F03333]"
-                                  >
-                                    {link.label}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+             
               </div>
 
               {/* ELECTRONIC 4-Column + 2 Promo Banners Mega Menu */}

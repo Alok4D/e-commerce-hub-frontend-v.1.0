@@ -5,9 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
+  FolderTree,
   Package,
   ShoppingBag,
   Users,
+  TicketPercent,
+  MessageSquare,
   User as UserIcon,
   LogOut,
   Menu,
@@ -21,11 +24,16 @@ import {
 } from "@/lib/feature/auth/authApi";
 import { logOut, updateUser } from "@/lib/feature/auth/authSlice";
 
+const STRICT_ADMIN_AUTH = process.env.NEXT_PUBLIC_STRICT_ADMIN_AUTH === "true";
+
 const ADMIN_ROUTES = [
   { href: "/dashboard", label: "Overview", icon: Home },
+  { href: "/dashboard/categories", label: "Categories & Brands", icon: FolderTree },
   { href: "/dashboard/products", label: "Products", icon: Package },
   { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag },
   { href: "/dashboard/users", label: "Users", icon: Users },
+  { href: "/dashboard/coupons", label: "Coupons", icon: TicketPercent },
+  { href: "/dashboard/reviews", label: "Reviews & Inbox", icon: MessageSquare },
   { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
 ];
 
@@ -82,7 +90,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }, [meData, dispatch]);
 
   useEffect(() => {
-    if (isHydrated && (!isAuthenticated || user?.role !== "admin")) {
+    if (
+      STRICT_ADMIN_AUTH &&
+      isHydrated &&
+      (!isAuthenticated || user?.role !== "admin")
+    ) {
       router.replace("/login");
     }
   }, [isHydrated, isAuthenticated, user?.role, router]);
@@ -108,7 +120,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     }
   };
 
-  if (!isHydrated) {
+  if (STRICT_ADMIN_AUTH && !isHydrated) {
     return (
       <div className="fixed inset-0 flex h-screen w-screen items-center justify-center bg-[#f8f9fa]">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#e4e4e4] border-t-[#F03333]" />
@@ -116,14 +128,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!isAuthenticated || user?.role !== "admin") {
+  if (STRICT_ADMIN_AUTH && (!isAuthenticated || user?.role !== "admin")) {
     return null;
   }
 
   const adminUser = {
-    name: user.name || "Electro Admin",
-    role: user.role || "admin",
-    avatar: user.avatar || "",
+    name: user?.name || "Electro Admin",
+    role: user?.role || "admin",
+    avatar: user?.avatar || "",
   };
 
   return (
@@ -321,6 +333,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3">
+            {!STRICT_ADMIN_AUTH && (
+              <span className="hidden rounded-[4px] border border-[#e9e9e9] bg-[#f8f9fa] px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-[#666666] sm:inline-flex">
+                Static Preview
+              </span>
+            )}
             <div className="hidden flex-col text-right sm:flex">
               <span className="text-[13.5px] font-medium leading-none text-black">
                 {adminUser.name}
@@ -331,9 +348,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </div>
             <Link
               href="/dashboard/profile"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F03333]/10 text-xs font-bold uppercase text-[#F03333] transition-colors hover:bg-[#F03333] hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F03333]/10 text-xs font-bold uppercase text-[#F03333] transition-colors hover:bg-[#F03333] hover:text-white"
             >
-              {adminUser.name.charAt(0)}
+              {adminUser.avatar ? (
+                <img
+                  src={adminUser.avatar}
+                  alt={adminUser.name}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                adminUser.name.charAt(0)
+              )}
             </Link>
           </div>
         </header>
