@@ -61,7 +61,7 @@ export default function UsersPage() {
   }, [users, search, roleFilter, statusFilter]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Users & Roles"
         subtitle="Manage store customers, Google/Local auth accounts, roles, and access status."

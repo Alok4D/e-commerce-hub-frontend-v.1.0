@@ -9,7 +9,7 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<"profile" | "password">("profile");
 
   return (
-    <div className="max-w-5xl space-y-8">
+    <div className="max-w-full space-y-8">
       <div>
         <h1 className="text-[26px] font-semibold tracking-tight text-black">
           My Profile

@@ -17,6 +17,7 @@ import OrderTable from "./_components/OrderTable";
 import OrderDetailModal from "./_components/OrderDetailModal";
 
 export default function OrdersPage() {
+
   const { isAuthenticated, user } = useAppSelector((s) => s.auth);
   const isAdminAuth = isAuthenticated && user?.role === "admin";
 
@@ -96,7 +97,7 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Orders Management"
         subtitle="Track OTP-verified checkouts, shipping addresses, payment status & order fulfillment."

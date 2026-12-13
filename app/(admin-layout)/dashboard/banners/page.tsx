@@ -159,7 +159,7 @@ export default function BannersAdminPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Banners & Hero Variants"
         subtitle="Switch between Variant 1 (Home 10) and Variant 2 (Home 6) hero styles and customize banner images & text."
