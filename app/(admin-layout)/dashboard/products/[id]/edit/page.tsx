@@ -16,7 +16,7 @@ export default function EditProductPage() {
   const product = data.products.find((p) => p.id === params.id) ?? null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title={product ? `Edit: ${product.title}` : "Edit Product"}
         subtitle="Update pricing, stock, local photos, variants, or storefront category placement."

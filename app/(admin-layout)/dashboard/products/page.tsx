@@ -49,7 +49,7 @@ export default function ProductsPage() {
   }, [data.products, search, categoryFilter, brandFilter, stockFilter]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Products"
         subtitle="Manage catalog inventory, categories, product photos & storefront placements."

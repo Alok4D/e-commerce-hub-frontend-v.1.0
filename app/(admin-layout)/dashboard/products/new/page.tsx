@@ -13,7 +13,7 @@ export default function AddProductPage() {
   const { data, hydrated, updateStore } = useAdminStore();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Add New Product"
         subtitle="Create a new store product with local photo uploads, pricing, variants, and homepage sections."
