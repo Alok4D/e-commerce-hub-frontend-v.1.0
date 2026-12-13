@@ -199,7 +199,7 @@ export default function HeroHome6Section({
     >
       {/* Top Hero Slider (.slider-6: 1920x582 -> 500 -> 400) */}
       <div
-        className="group relative h-[400px] w-full overflow-hidden border-t-[3px] border-t-[#f03333] bg-[#edf3fd] sm:h-[500px] lg:h-[582px]"
+        className="group relative h-[400px] w-full overflow-hidden  bg-[#edf3fd] sm:h-[500px] lg:h-[582px]"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
