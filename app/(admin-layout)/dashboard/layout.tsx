@@ -12,6 +12,7 @@ import {
   TicketPercent,
   MessageSquare,
   User as UserIcon,
+  Image as ImageIcon,
   LogOut,
   Menu,
   PanelLeft,
@@ -29,6 +30,7 @@ const STRICT_ADMIN_AUTH = process.env.NEXT_PUBLIC_STRICT_ADMIN_AUTH === "true";
 const ADMIN_ROUTES = [
   { href: "/dashboard", label: "Overview", icon: Home },
   { href: "/dashboard/categories", label: "Categories & Brands", icon: FolderTree },
+  { href: "/dashboard/banners", label: "Banners & Hero", icon: ImageIcon },
   { href: "/dashboard/products", label: "Products", icon: Package },
   { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag },
   { href: "/dashboard/users", label: "Users", icon: Users },

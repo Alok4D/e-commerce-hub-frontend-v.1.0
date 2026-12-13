@@ -328,6 +328,54 @@
   animation: rsBtnScale09 1s cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.31s both;
 }
 
+/* Digic Home 6 Revolution Slider Layer Animations */
+@keyframes rsCharBackwardIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0) rotate(-90deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes rsSlideMaskDown {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rsSlideMaskUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-rs-char-in {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: rsCharBackwardIn 0.85s cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+
+.animate-rs-sub-down {
+  animation: rsSlideMaskDown 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.32s both;
+}
+
+.animate-rs-btn-up {
+  animation: rsSlideMaskUp 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.33s both;
+}
+
 button, a{
   cursor: pointer;
 }

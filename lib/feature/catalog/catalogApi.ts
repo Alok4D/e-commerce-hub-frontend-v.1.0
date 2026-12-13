@@ -59,10 +59,22 @@ export interface BackendProduct {
   createdAt?: string;
 }
 
+export type BannerSlot =
+  | "hero"
+  | "dual"
+  | "super-value"
+  | "showcase"
+  | "qled"
+  | "home6-hero"
+  | "home6-spotlight"
+  | "home6-bento";
+
+export type HeroVariantOption = "home10" | "home6" | "both";
+
 export interface BackendBanner {
   _id: string;
   key: string;
-  slot: "hero" | "dual" | "super-value" | "showcase" | "qled";
+  slot: BannerSlot;
   title: string;
   subtitle?: string;
   accentWord?: string;
@@ -71,10 +83,14 @@ export interface BackendBanner {
   ctaHref: string;
   image: string;
   sortOrder: number;
+  isActive?: boolean;
 }
 
 export interface StorefrontHomePayload {
   banners: BackendBanner[];
+  settings?: {
+    heroVariant: HeroVariantOption;
+  };
   categories: BackendCategory[];
   brands: BackendBrand[];
   sections: {
@@ -86,6 +102,13 @@ export interface StorefrontHomePayload {
     mobiles: BackendProduct[];
     tvTheater: BackendProduct[];
     hotAccessories: BackendProduct[];
+  };
+}
+
+export interface StorefrontAdminPayload {
+  banners: BackendBanner[];
+  settings: {
+    heroVariant: HeroVariantOption;
   };
 }
 
@@ -108,6 +131,58 @@ export const catalogApi = baseApi.injectEndpoints({
         method: "GET",
       }),
       providesTags: ["Storefront", "Categories", "Brands", "Products"],
+    }),
+
+    getStorefrontAdmin: builder.query<ApiResponse<StorefrontAdminPayload>, void>({
+      query: () => ({
+        url: "/storefront/admin",
+        method: "GET",
+      }),
+      providesTags: ["Storefront"],
+    }),
+
+    updateStorefrontSettings: builder.mutation<
+      ApiResponse<{ heroVariant: HeroVariantOption }>,
+      { heroVariant: HeroVariantOption }
+    >({
+      query: (body) => ({
+        url: "/storefront/settings",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Storefront", "Dashboard"],
+    }),
+
+    createBanner: builder.mutation<
+      ApiResponse<BackendBanner>,
+      Partial<BackendBanner>
+    >({
+      query: (body) => ({
+        url: "/storefront/banners",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Storefront", "Dashboard"],
+    }),
+
+    updateBanner: builder.mutation<
+      ApiResponse<BackendBanner>,
+      { id: string; body: Partial<BackendBanner> }
+    >({
+      query: ({ id, body }) => ({
+        url: `/storefront/banners/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Storefront", "Dashboard"],
+    }),
+
+    deleteBanner: builder.mutation<ApiResponse<null>, string>({
+      query: (id) => ({
+        url: `/storefront/banners/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Storefront", "Dashboard"],
     }),
 
     getCategories: builder.query<
@@ -271,6 +346,11 @@ export const catalogApi = baseApi.injectEndpoints({
 export const {
   useUploadImageMutation,
   useGetStorefrontHomeQuery,
+  useGetStorefrontAdminQuery,
+  useUpdateStorefrontSettingsMutation,
+  useCreateBannerMutation,
+  useUpdateBannerMutation,
+  useDeleteBannerMutation,
   useGetCategoriesQuery,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,

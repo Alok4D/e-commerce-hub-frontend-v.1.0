@@ -36,6 +36,7 @@ export default async function Page() {
       <TopHeader />
       <MainHeader />
       <HomeStorefrontClient initialData={initialData} />
+
       <Footer />
     </div>
   );

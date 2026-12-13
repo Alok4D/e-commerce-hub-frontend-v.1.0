@@ -1,11 +1,11 @@
 "use client";
 
-import React from "react";
 import {
   useGetStorefrontHomeQuery,
   type StorefrontHomePayload,
 } from "@/lib/feature/catalog/catalogApi";
 import HeroHome10Section from "./HeroHome10Section";
+import HeroHome6Section from "./HeroHome6Section";
 import DigicCategoriesSection from "./DigicCategoriesSection";
 import DigicDealsSection from "./DigicDealsSection";
 import DigicDualBanners from "./DigicDualBanners";
@@ -40,10 +40,15 @@ export default function HomeStorefrontClient({
     banners.find((b) => b.key === "showcase-mobiles") || showcaseBanners[1];
   const superValueBanner = banners.find((b) => b.slot === "super-value");
   const qledBanner = banners.find((b) => b.slot === "qled");
+  const heroVariant = data?.settings?.heroVariant ?? "both";
 
   return (
     <>
-      <HeroHome10Section banners={data?.banners} />
+      {heroVariant === "home6" ? (
+        <HeroHome6Section banners={data?.banners} />
+      ) : (
+        <HeroHome10Section banners={data?.banners} />
+      )}
       <DigicCategoriesSection categories={data?.categories} />
       <DigicDealsSection products={data?.sections?.deals} />
       <DigicDualBanners banners={data?.banners} />
@@ -79,6 +84,7 @@ export default function HomeStorefrontClient({
       />
       <HotAccessoriesSection products={data?.sections?.hotAccessories} />
       <BrandCarousel brands={data?.brands} />
+      {heroVariant === "both" && <HeroHome6Section banners={data?.banners} />}
     </>
   );
 }
