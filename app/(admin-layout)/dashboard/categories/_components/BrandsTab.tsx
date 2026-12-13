@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Plus, Pencil, Trash2, X, Award, ExternalLink } from "lucide-react";
 import type { AdminBrand, AdminProduct } from "../../_lib/adminTypes";
 import StatusBadge from "../../_components/StatusBadge";
+import ImageUploadField from "../../_components/ImageUploadField";
 
 interface BrandsTabProps {
   brands: AdminBrand[];
@@ -239,25 +240,13 @@ export default function BrandsTab({
                 />
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.04em] text-black">
-                  Logo Image Path / URL
-                </label>
-                <div className="flex items-center gap-3">
-                  <img
-                    src={logo || "/images/digic-brands/brand-1.jpg"}
-                    alt="Logo"
-                    className="h-11 w-14 shrink-0 rounded-[4px] border border-[#ebebeb] bg-white object-contain p-1"
-                  />
-                  <input
-                    type="text"
-                    value={logo}
-                    onChange={(e) => setLogo(e.target.value)}
-                    placeholder="/images/digic-brands/brand-1.jpg"
-                    className="h-[42px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13.5px] text-black focus:border-black focus:outline-none"
-                  />
-                </div>
-              </div>
+              <ImageUploadField
+                label="Brand Logo"
+                value={logo}
+                onChange={setLogo}
+                fallbackImage="/images/digic-brands/brand-1.jpg"
+                containPreview
+              />
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.04em] text-black">

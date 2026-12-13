@@ -19,9 +19,9 @@ interface ProductsTableProps {
   onCategoryFilterChange: (val: string) => void;
   brandFilter: string;
   onBrandFilterChange: (val: string) => void;
-  stockFilter: "all" | "in-stock" | "out-of-stock" | "multi-cat";
+  stockFilter: "all" | "in-stock" | "out-of-stock";
   onStockFilterChange: (
-    val: "all" | "in-stock" | "out-of-stock" | "multi-cat"
+    val: "all" | "in-stock" | "out-of-stock"
   ) => void;
   onPreview: (product: AdminProduct) => void;
   onEdit: (product: AdminProduct) => void;
@@ -89,13 +89,12 @@ export default function ProductsTable({
           value={stockFilter}
           onChange={(e) =>
             onStockFilterChange(
-              e.target.value as "all" | "in-stock" | "out-of-stock" | "multi-cat"
+              e.target.value as "all" | "in-stock" | "out-of-stock"
             )
           }
           className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-3 text-[13px] text-black focus:border-black focus:outline-none"
         >
           <option value="all">All Inventory</option>
-          <option value="multi-cat">Multi-Category Only</option>
           <option value="in-stock">In Stock Only</option>
           <option value="out-of-stock">Out Of Stock Only</option>
         </select>
@@ -107,7 +106,7 @@ export default function ProductsTable({
           <thead>
             <tr className="border-b border-[#ebebeb] bg-[#fafafa] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#767676]">
               <th className="px-4 py-3">Product</th>
-              <th className="px-4 py-3">Multi-Categories</th>
+              <th className="px-4 py-3">Category</th>
               <th className="px-4 py-3">Brand</th>
               <th className="px-4 py-3">Price</th>
               <th className="px-4 py-3">Stock</th>

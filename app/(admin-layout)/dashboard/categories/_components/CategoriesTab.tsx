@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Plus, Pencil, Trash2, Star, X, FolderTree } from "lucide-react";
 import type { AdminCategory, AdminProduct } from "../../_lib/adminTypes";
 import StatusBadge from "../../_components/StatusBadge";
+import ImageUploadField from "../../_components/ImageUploadField";
 
 interface CategoriesTabProps {
   categories: AdminCategory[];
@@ -272,25 +273,13 @@ export default function CategoriesTab({
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.04em] text-black">
-                  Thumbnail Image Path / URL
-                </label>
-                <div className="flex items-center gap-3">
-                  <img
-                    src={image || "/images/shop/cat-accessories.jpg"}
-                    alt="Preview"
-                    className="h-11 w-11 shrink-0 rounded-[4px] border border-[#ebebeb] bg-[#fafafa] object-cover"
-                  />
-                  <input
-                    type="text"
-                    value={image}
-                    onChange={(e) => setImage(e.target.value)}
-                    placeholder="/images/shop/cat-accessories.jpg"
-                    className="h-[42px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13.5px] text-black focus:border-black focus:outline-none"
-                  />
-                </div>
-              </div>
+              <ImageUploadField
+                label="Category Thumbnail"
+                value={image}
+                onChange={setImage}
+                fallbackImage="/images/shop/cat-accessories.jpg"
+                containPreview={false}
+              />
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.04em] text-black">

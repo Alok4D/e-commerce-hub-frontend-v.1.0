@@ -17,7 +17,7 @@ export default function ProductsPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [brandFilter, setBrandFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState<
-    "all" | "in-stock" | "out-of-stock" | "multi-cat"
+    "all" | "in-stock" | "out-of-stock"
   >("all");
 
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(
@@ -49,7 +49,6 @@ export default function ProductsPage() {
       }
       if (stockFilter === "in-stock" && p.stock === 0) return false;
       if (stockFilter === "out-of-stock" && p.stock > 0) return false;
-      if (stockFilter === "multi-cat" && p.categoryIds.length <= 1) return false;
       return true;
     });
   }, [data.products, search, categoryFilter, brandFilter, stockFilter]);
@@ -57,8 +56,8 @@ export default function ProductsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <AdminPageHeader
-        title="Multi-Category Products"
-        subtitle="Manage catalog inventory, assign multiple categories, hover images & storefront placements."
+        title="Products"
+        subtitle="Manage catalog inventory, categories, product photos & storefront placements."
         onResetDemo={resetDemoData}
         actionButton={
           <button

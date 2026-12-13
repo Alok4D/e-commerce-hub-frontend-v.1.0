@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { X, Check, Flame, Plus } from "lucide-react";
+import { X, Flame, Plus } from "lucide-react";
 import type {
   AdminBrand,
   AdminCategory,
@@ -12,6 +12,7 @@ import {
   HOME_PLACEMENT_OPTIONS,
   PRESET_COLORS,
 } from "../../_lib/adminSeedData";
+import ImageUploadField from "../../_components/ImageUploadField";
 
 interface ProductFormModalProps {
   initialProduct: AdminProduct | null;
@@ -42,12 +43,11 @@ export default function ProductFormModal({
   );
   const [title, setTitle] = useState(initialProduct?.title ?? "");
   const [slug, setSlug] = useState(initialProduct?.slug ?? "");
-  const [categoryIds, setCategoryIds] = useState<string[]>(
-    initialProduct?.categoryIds ??
-      (categories[0] ? [categories[0].id] : [])
+  const [categoryId, setCategoryId] = useState<string>(
+    initialProduct?.categoryIds?.[0] ?? categories[0]?.id ?? ""
   );
-  const [subcategoryNames, setSubcategoryNames] = useState<string[]>(
-    initialProduct?.subcategoryNames ?? []
+  const [subcategory, setSubcategory] = useState<string>(
+    initialProduct?.subcategoryNames?.[0] ?? ""
   );
   const [brandId, setBrandId] = useState(
     initialProduct?.brandId ?? brands[0]?.id ?? ""
@@ -87,16 +87,11 @@ export default function ProductFormModal({
   );
   const [error, setError] = useState("");
 
-  // Available subcategories derived dynamically from ALL selected categories
+  // Available subcategories derived from the selected category
   const availableSubcategories = useMemo(() => {
-    const set = new Set<string>();
-    categories
-      .filter((cat) => categoryIds.includes(cat.id))
-      .forEach((cat) => {
-        cat.subcategories.forEach((s) => set.add(s));
-      });
-    return Array.from(set);
-  }, [categories, categoryIds]);
+    const selectedCat = categories.find((cat) => cat.id === categoryId);
+    return selectedCat?.subcategories ?? [];
+  }, [categories, categoryId]);
 
   const parsedRegular = Number(regularPrice) || 0;
   const parsedSale = salePrice ? Number(salePrice) : 0;
@@ -105,18 +100,12 @@ export default function ProductFormModal({
       ? Math.round(((parsedRegular - parsedSale) / parsedRegular) * 100)
       : 0;
 
-  const toggleCategory = (catId: string) => {
-    setCategoryIds((prev) =>
-      prev.includes(catId)
-        ? prev.filter((id) => id !== catId)
-        : [...prev, catId]
-    );
-  };
-
-  const toggleSubcategory = (sub: string) => {
-    setSubcategoryNames((prev) =>
-      prev.includes(sub) ? prev.filter((s) => s !== sub) : [...prev, sub]
-    );
+  const handleCategoryChange = (nextCatId: string) => {
+    setCategoryId(nextCatId);
+    const nextCat = categories.find((c) => c.id === nextCatId);
+    if (!nextCat?.subcategories.includes(subcategory)) {
+      setSubcategory("");
+    }
   };
 
   const toggleColor = (hex: string) => {
@@ -146,8 +135,8 @@ export default function ProductFormModal({
       setError("Product title is required.");
       return;
     }
-    if (categoryIds.length === 0) {
-      setError("Select at least 1 category for this product.");
+    if (!categoryId) {
+      setError("Please select a category for this product.");
       return;
     }
     if (!brandId) {
@@ -168,8 +157,8 @@ export default function ProductFormModal({
       sku: sku.trim() || `ELC-${Date.now().toString().slice(-4)}`,
       title: title.trim(),
       slug: slug.trim() || slugify(title),
-      categoryIds,
-      subcategoryNames,
+      categoryIds: [categoryId],
+      subcategoryNames: subcategory ? [subcategory] : [],
       brandId,
       regularPrice: parsedRegular,
       salePrice: parsedSale > 0 ? parsedSale : undefined,
@@ -204,10 +193,10 @@ export default function ProductFormModal({
         <div className="flex items-center justify-between border-b border-[#ebebeb] px-6 py-4">
           <div>
             <h2 className="text-[18px] font-semibold text-black">
-              {isEdit ? "Edit Product" : "Add Multi-Category Product"}
+              {isEdit ? "Edit Product" : "Add New Product"}
             </h2>
             <p className="text-[12px] text-[#636363]">
-              Assign multiple categories, variants, hover imagery &amp; home
+              Configure product details, variants, local photos &amp; home
               carousel placements
             </p>
           </div>
@@ -279,75 +268,42 @@ export default function ProductFormModal({
             </div>
           </div>
 
-          {/* Multi-Category Selector Section */}
-          <div className="rounded-[6px] border border-[#ebebeb] bg-[#fafafa] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-[13px] font-semibold uppercase tracking-[0.04em] text-black">
-                  Multi-Category Assignment * ({categoryIds.length} selected)
-                </h3>
-                <p className="text-[12px] text-[#636363]">
-                  Select one or more categories where this product can be
-                  discovered and sold
-                </p>
-              </div>
-              {categoryIds.length > 1 && (
-                <span className="rounded-[4px] bg-[#F03333] px-2.5 py-0.5 text-[11px] font-semibold uppercase text-white">
-                  Multi-Category Active
-                </span>
-              )}
+          {/* Category & Subcategory Selection */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                Category *
+              </label>
+              <select
+                value={categoryId}
+                onChange={(e) => handleCategoryChange(e.target.value)}
+                className="h-[42px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-3 text-[13.5px] text-black focus:border-black focus:outline-none"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
-              {categories.map((cat) => {
-                const selected = categoryIds.includes(cat.id);
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => toggleCategory(cat.id)}
-                    className={`flex cursor-pointer items-center justify-between rounded-[4px] border px-3 py-2 text-left text-[12.5px] font-medium transition-colors ${
-                      selected
-                        ? "border-black bg-black text-white"
-                        : "border-[#e4e4e4] bg-white text-[#555555] hover:border-black hover:text-black"
-                    }`}
-                  >
-                    <span className="truncate">{cat.name}</span>
-                    {selected && (
-                      <Check className="ml-1.5 h-3.5 w-3.5 shrink-0 text-[#F03333]" />
-                    )}
-                  </button>
-                );
-              })}
+            <div>
+              <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                Subcategory
+              </label>
+              <select
+                value={subcategory}
+                onChange={(e) => setSubcategory(e.target.value)}
+                className="h-[42px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-3 text-[13.5px] text-black focus:border-black focus:outline-none"
+              >
+                <option value="">None / General</option>
+                {availableSubcategories.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
+              </select>
             </div>
-
-            {/* Dynamic Subcategory Chips from Selected Categories */}
-            {availableSubcategories.length > 0 && (
-              <div className="mt-4 border-t border-[#e9e9e9] pt-3">
-                <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#636363]">
-                  Subcategory Tags (from selected categories)
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {availableSubcategories.map((sub) => {
-                    const active = subcategoryNames.includes(sub);
-                    return (
-                      <button
-                        key={sub}
-                        type="button"
-                        onClick={() => toggleSubcategory(sub)}
-                        className={`cursor-pointer rounded-[4px] border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
-                          active
-                            ? "border-[#F03333] bg-[#F03333]/10 text-[#F03333]"
-                            : "border-[#e4e4e4] bg-white text-[#636363] hover:border-black hover:text-black"
-                        }`}
-                      >
-                        {active ? `✓ ${sub}` : `+ ${sub}`}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Pricing, Stock & Flags */}
@@ -433,55 +389,22 @@ export default function ProductFormModal({
             </div>
           </div>
 
-          {/* Dual Images + Hover Preview */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="space-y-3 md:col-span-2">
-              <div>
-                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
-                  Front Image URL / Path
-                </label>
-                <input
-                  type="text"
-                  value={frontImage}
-                  onChange={(e) => setFrontImage(e.target.value)}
-                  className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13px] text-black focus:border-black focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
-                  Hover Back Image URL / Path
-                </label>
-                <input
-                  type="text"
-                  value={backImage}
-                  onChange={(e) => setBackImage(e.target.value)}
-                  className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13px] text-black focus:border-black focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-center gap-3 rounded-[6px] border border-[#ebebeb] bg-[#fafafa] p-3">
-              <div className="text-center">
-                <img
-                  src={frontImage || "/images/digic-deals/watch-1.jpg"}
-                  alt="Front"
-                  className="h-20 w-20 rounded-[4px] border border-[#ebebeb] bg-white object-contain p-1"
-                />
-                <span className="mt-1 block text-[10.5px] text-[#767676]">
-                  Front
-                </span>
-              </div>
-              <div className="text-center">
-                <img
-                  src={backImage || frontImage || "/images/digic-deals/watch-2.jpg"}
-                  alt="Hover"
-                  className="h-20 w-20 rounded-[4px] border border-[#ebebeb] bg-white object-contain p-1"
-                />
-                <span className="mt-1 block text-[10.5px] text-[#767676]">
-                  Hover
-                </span>
-              </div>
-            </div>
+          {/* Product Images (Local Upload + Optional URL) */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <ImageUploadField
+              label="Front Product Image *"
+              value={frontImage}
+              onChange={setFrontImage}
+              fallbackImage="/images/digic-deals/watch-1.jpg"
+              containPreview
+            />
+            <ImageUploadField
+              label="Hover Back Image"
+              value={backImage}
+              onChange={setBackImage}
+              fallbackImage="/images/digic-deals/watch-2.jpg"
+              containPreview
+            />
           </div>
 
           {/* Colors, Storage & Home Placements */}

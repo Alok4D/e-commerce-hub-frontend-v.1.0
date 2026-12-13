@@ -9,14 +9,14 @@ export default function ProductStatsStrip({
   products,
 }: ProductStatsStripProps) {
   const published = products.filter((p) => p.status === "published").length;
-  const multiCat = products.filter((p) => p.categoryIds.length > 1).length;
+  const inStock = products.filter((p) => p.stock > 0).length;
   const outOfStock = products.filter((p) => p.stock === 0).length;
   const hot = products.filter((p) => p.isHot).length;
 
   const cards = [
     { label: "Total Products", value: products.length, accent: "text-black" },
     { label: "Published", value: published, accent: "text-emerald-700" },
-    { label: "Multi-Category", value: multiCat, accent: "text-[#F03333]" },
+    { label: "In Stock", value: inStock, accent: "text-black" },
     { label: "Out Of Stock", value: outOfStock, accent: "text-[#F03333]" },
     { label: "Hot Badges", value: hot, accent: "text-black" },
   ];
