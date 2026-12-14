@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { BackendBanner, BackendProduct } from "@/lib/feature/catalog/catalogApi";
@@ -67,7 +67,7 @@ export default function DigicCategoryShowcase({
   const clampedIndex = Math.min(activeIndex, maxIndex);
 
   return (
-    <section className="mb-[70px] w-full bg-white font-poppins text-[13px] text-[#636363]">
+    <section className="mb-[30px] w-full bg-white font-poppins text-[13px] text-[#636363]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         {/* Top Row: Section Title (.title-block-2: 24px Poppins #000000) + Brand Tabs + 21x21 Arrows */}
         <div className="mb-[25px] flex flex-wrap items-center justify-between gap-4 border-b border-[#ebebeb]">
