@@ -194,7 +194,7 @@ export default function HeroHome6Section({
 
   return (
     <section
-      className="relative w-full bg-white font-poppins"
+      className="relative z-10 w-full bg-white font-poppins"
       aria-label="Home 6 Featured Showcase"
     >
       {/* Top Hero Slider (.slider-6: 1920x582 -> 500 -> 400) */}

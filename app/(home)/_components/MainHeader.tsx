@@ -97,7 +97,7 @@ export default function MainHeader() {
   };
 
   return (
-    <div className="w-full bg-white font-open-sans text-[#333e48]">
+    <div className="relative z-40 w-full bg-white font-open-sans text-[#333e48]">
       <div className="mx-auto flex max-w-[1430px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:flex-nowrap lg:gap-7 lg:px-8">
         {/* Left: Exact Electro Vector SVG Logo */}
         <div className="flex shrink-0 items-center">
@@ -493,13 +493,13 @@ export default function MainHeader() {
       </div>
 
       {/* Digic Navigation Bar: Full-bleed white left + visible 38px diagonal black slant */}
-      <div className="relative w-full border-t border-[#ebebeb] bg-white font-poppins lg:bg-[linear-gradient(to_right,#ffffff_50%,#000000_50%)]">
+      <div className="relative z-30 w-full border-t border-[#ebebeb] bg-white font-poppins lg:bg-[linear-gradient(to_right,#ffffff_50%,#000000_50%)]">
         <div className="mx-auto flex max-w-[1440px] items-stretch px-4 sm:px-6 lg:px-8">
           {/* Left: White All Categories with Techno Store Hover & Flyout Animations */}
           <AllCategoriesMenu />
 
           {/* Right: Black Nav Bar with non-clipping 40px Diagonal Slant */}
-          <div className="relative z-20 flex flex-1 items-center justify-between bg-black pl-12 text-white lg:bg-transparent lg:pl-14">
+          <div className="relative z-30 flex flex-1 items-center justify-between bg-black pl-12 text-white lg:bg-transparent lg:pl-14">
             {/* Diagonal Slanted Black Background Layer (isolated so dropdowns are never clipped) */}
             <div
               aria-hidden="true"
