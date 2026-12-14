@@ -8,9 +8,12 @@ import CartDropdown from "./header/CartDropdown";
 import ElectronicMegaMenu from "./header/ElectronicMegaMenu";
 import AllCategoriesMenu from "./header/AllCategoriesMenu";
 import ImageSearchModal from "./header/ImageSearchModal";
-import { Camera, SlidersHorizontal, Truck } from "lucide-react";
+import { Camera, SlidersHorizontal, Truck, LayoutDashboard, User as UserIcon, LogOut } from "lucide-react";
 import { useCompare } from "@/app/compare/_components/CompareContext";
-import { useAppSelector } from "@/lib/hooks/redux";
+import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
+import { useGetMeQuery, useLogoutApiMutation } from "@/lib/feature/auth/authApi";
+import { logOut } from "@/lib/feature/auth/authSlice";
+import { getResolvedAvatar, getUserInitials } from "@/lib/utils/avatar";
 
 
 export default function MainHeader() {
@@ -24,8 +27,38 @@ export default function MainHeader() {
   const [filterWarranty, setFilterWarranty] = useState("All");
   const [filterMoq, setFilterMoq] = useState("all");
   const [imageSearchOpen, setImageSearchOpen] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
   const { items: compareItems } = useCompare();
+  const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((s) => s.cart.wishlist);
+  const { user: authUser, isAuthenticated, isHydrated: authHydrated } =
+    useAppSelector((s) => s.auth);
+  const { data: meRes } = useGetMeQuery(undefined, { skip: !isAuthenticated });
+  const [logoutApi] = useLogoutApiMutation();
+
+  const activeUser = meRes?.data || authUser;
+  const resolvedAvatar = getResolvedAvatar(activeUser?.avatar, activeUser?.role);
+  const dashboardHref =
+    isAuthenticated && activeUser?.role === "admin"
+      ? "/dashboard"
+      : isAuthenticated
+        ? "/my-account"
+        : "/login";
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [resolvedAvatar]);
+
+  const handleLogout = async () => {
+    try {
+      await logoutApi().unwrap();
+    } catch {
+      // Clear local session even if request fails
+    } finally {
+      dispatch(logOut());
+      router.push("/login");
+    }
+  };
 
   const categoryRef = useRef<HTMLDivElement>(null);
   const advRef = useRef<HTMLDivElement>(null);
@@ -313,26 +346,96 @@ export default function MainHeader() {
         <div className="order-2 flex shrink-0 items-center gap-6 lg:order-3">
           {/* Action Icons: Compare, Wishlist, Cart */}
           <div className="flex items-center gap-5 sm:gap-6">
-            <Link
-              href="/my-account"
-              aria-label="My Account"
-              className="text-[#333e48] transition-colors hover:text-[#0062bd]"
-            >
-              <svg
-                width="22.5"
-                height="22.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            {authHydrated && isAuthenticated && activeUser ? (
+              <div className="group/avatar relative">
+                <Link
+                  href={dashboardHref}
+                  aria-label={
+                    activeUser.role === "admin"
+                      ? "Admin Dashboard"
+                      : "My Account Dashboard"
+                  }
+                  title={`${activeUser.name} (${
+                    activeUser.role === "admin" ? "Admin Dashboard" : "My Account"
+                  })`}
+                  className="flex items-center justify-center rounded-full ring-2 ring-[#ebebeb] transition-all hover:ring-[#FED700]"
+                >
+                  {!avatarLoadError ? (
+                    <img
+                      src={resolvedAvatar}
+                      alt={activeUser.name}
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarLoadError(true)}
+                      className="h-[32px] w-[32px] rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-[32px] w-[32px] items-center justify-center rounded-full bg-gradient-to-br from-[#333e48] to-[#111827] text-[11px] font-semibold tracking-wider text-white">
+                      {getUserInitials(activeUser.name)}
+                    </span>
+                  )}
+                </Link>
+
+                {/* Quick Role & Logout Hover Menu */}
+                <div className="invisible absolute right-0 top-full z-50 w-52 pt-2 opacity-0 transition-all duration-150 group-hover/avatar:visible group-hover/avatar:opacity-100">
+                  <div className="border border-[#ebebeb] bg-white p-2 shadow-xl">
+                    <div className="border-b border-[#f0f0f0] px-2.5 py-2">
+                      <p className="truncate text-[12.5px] font-semibold text-black">
+                        {activeUser.name}
+                      </p>
+                      <p className="text-[10.5px] uppercase tracking-wider text-[#F03333]">
+                        {activeUser.role === "admin"
+                          ? "Administrator"
+                          : "Customer Account"}
+                      </p>
+                    </div>
+                    <Link
+                      href={dashboardHref}
+                      className="mt-1 flex items-center gap-2 px-2.5 py-2 text-[12.5px] text-[#333e48] transition-colors hover:bg-[#f5f5f5] hover:text-black"
+                    >
+                      {activeUser.role === "admin" ? (
+                        <LayoutDashboard className="h-3.5 w-3.5 text-[#F03333]" />
+                      ) : (
+                        <UserIcon className="h-3.5 w-3.5 text-[#F03333]" />
+                      )}
+                      <span>
+                        {activeUser.role === "admin"
+                          ? "Admin Dashboard"
+                          : "My Account"}
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-2 text-left text-[12.5px] text-[#636363] transition-colors hover:bg-[#fff5f5] hover:text-[#F03333]"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                aria-label="Sign in"
+                className="text-[#333e48] transition-colors hover:text-[#0062bd]"
               >
-                <path d="M17.925 20.056a6 6 0 0 0-11.851.001" />
-                <circle cx="12" cy="11" r="4" />
-                <circle cx="12" cy="12" r="10" />
-              </svg>
-            </Link>
+                <svg
+                  width="22.5"
+                  height="22.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M17.925 20.056a6 6 0 0 0-11.851.001" />
+                  <circle cx="12" cy="11" r="4" />
+                  <circle cx="12" cy="12" r="10" />
+                </svg>
+              </Link>
+            )}
             <Link
               href="/compare"
               aria-label="Compare products"

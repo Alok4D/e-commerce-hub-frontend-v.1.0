@@ -24,6 +24,7 @@ import {
   useLogoutApiMutation,
 } from "@/lib/feature/auth/authApi";
 import { logOut, updateUser } from "@/lib/feature/auth/authSlice";
+import { getResolvedAvatar, getUserInitials } from "@/lib/utils/avatar";
 
 const STRICT_ADMIN_AUTH = process.env.NEXT_PUBLIC_STRICT_ADMIN_AUTH !== "false";
 
@@ -84,6 +85,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [adminAvatarError, setAdminAvatarError] = useState(false);
 
   useEffect(() => {
     if (meData?.success && meData.data?._id) {
@@ -137,7 +139,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const adminUser = {
     name: user?.name || "Electro Admin",
     role: user?.role || "admin",
-    avatar: user?.avatar || "",
+    avatar: getResolvedAvatar(user?.avatar, user?.role || "admin"),
   };
 
   return (
@@ -352,14 +354,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               href="/dashboard/profile"
               className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F03333]/10 text-xs font-bold uppercase text-[#F03333] transition-colors hover:bg-[#F03333] hover:text-white"
             >
-              {adminUser.avatar ? (
+              {adminUser.avatar && !adminAvatarError ? (
                 <img
                   src={adminUser.avatar}
                   alt={adminUser.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAdminAvatarError(true)}
                   className="h-full w-full object-cover"
                 />
               ) : (
-                adminUser.name.charAt(0)
+                getUserInitials(adminUser.name)
               )}
             </Link>
           </div>

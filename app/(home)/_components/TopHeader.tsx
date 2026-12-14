@@ -2,31 +2,14 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
-import { useLogoutApiMutation } from "@/lib/feature/auth/authApi";
-import { logOut } from "@/lib/feature/auth/authSlice";
+import { useAppSelector } from "@/lib/hooks/redux";
 
 
 
 export default function TopHeader() {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
   const { user, isAuthenticated, isHydrated } = useAppSelector(
     (state) => state.auth
   );
-  const [logoutApi] = useLogoutApiMutation();
-
-  const handleLogout = async () => {
-    try {
-      await logoutApi().unwrap();
-    } catch {
-      // Clear local session even if request fails
-    } finally {
-      dispatch(logOut());
-      router.push("/login");
-    }
-  };
 
 
   const [currencyOpen, setCurrencyOpen] = useState(false);
@@ -181,51 +164,30 @@ export default function TopHeader() {
             <span>Track Your Order</span>
           </Link>
 
-          <span
-            className="hidden h-3.5 w-[1px] bg-[#dcdcdc] md:inline-block"
-            aria-hidden="true"
-          />
-
-      
-          <span className="h-3.5 w-[1px] bg-[#dcdcdc]" aria-hidden="true" />
-
-          {/* Register or Sign in */}
-          <div className="inline-flex items-center gap-1.5 whitespace-nowrap pl-2.5 text-[#333e48] md:gap-2 md:pl-3">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0 text-[#4f5962]"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M20 21a8 8 0 1 0-16 0" />
-            </svg>
-            <div className="inline-flex items-center gap-1.5">
-              {isHydrated && isAuthenticated && user ? (
-                <>
-                  <Link
-                    href={user.role === "admin" ? "/dashboard" : "/my-account"}
-                    className="font-medium text-black transition-colors hover:text-[#F03333]"
-                  >
-                    {user.name.split(" ")[0]}
-                  </Link>
-                  <span className="text-[#9e9e9e]">|</span>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="cursor-pointer text-[#636363] transition-colors hover:text-[#F03333]"
-                  >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
+          {/* Show Register or Sign in ONLY when user is not logged in */}
+          {isHydrated && !isAuthenticated && (
+            <>
+              <span
+                className="hidden h-3.5 w-[1px] bg-[#dcdcdc] md:inline-block"
+                aria-hidden="true"
+              />
+              <div className="inline-flex items-center gap-1.5 whitespace-nowrap pl-2.5 text-[#333e48] md:gap-2 md:pl-3">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="shrink-0 text-[#4f5962]"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M20 21a8 8 0 1 0-16 0" />
+                </svg>
+                <div className="inline-flex items-center gap-1.5">
                   <Link
                     href="/register"
                     className="hidden transition-colors hover:text-[#0062bd] min-[360px]:inline"
@@ -241,10 +203,10 @@ export default function TopHeader() {
                   >
                     Sign in
                   </Link>
-                </>
-              )}
-            </div>
-          </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
