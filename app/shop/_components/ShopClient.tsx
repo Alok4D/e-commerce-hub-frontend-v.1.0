@@ -258,7 +258,7 @@ export default function ShopClient() {
         }}
       /> */}
 
-      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 font-poppins sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-0 font-poppins sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row">
           {/* Desktop Sidebar */}
           <div className="hidden lg:block">
