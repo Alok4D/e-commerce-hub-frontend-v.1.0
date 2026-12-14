@@ -53,7 +53,7 @@ export default function AddProductPage() {
       : localData.brands;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Add New Product"
         subtitle="Create a new store product synced with Cloudinary images and Shop Details metadata."

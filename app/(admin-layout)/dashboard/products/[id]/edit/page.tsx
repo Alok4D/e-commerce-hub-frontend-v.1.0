@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, AlertCircle } from "lucide-react";
@@ -72,7 +72,7 @@ export default function EditProductPage() {
       : localData.products.find((p) => p.id === params.id) ?? null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title={product ? `Edit: ${product.title}` : "Edit Product"}
         subtitle="Update pricing, stock, Cloudinary photos, MOQ, warranty, or storefront placement."
