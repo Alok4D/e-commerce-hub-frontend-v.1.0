@@ -32,8 +32,9 @@ export default function OrdersPage() {
   const orders: AdminOrder[] = useMemo(() => {
     if (isAdminAuth && apiOrders?.data) {
       return apiOrders.data.map((o) => ({
-        id: o._id,
-        customerName: `${o.customerName} (#${o.orderNumber})`,
+        id: o.orderNumber || o._id,
+        rawId: o._id,
+        customerName: o.customerName,
         customerEmail: o.customerEmail,
         customerPhone: o.customerPhone,
         shippingAddress: o.shippingAddress,
@@ -46,6 +47,8 @@ export default function OrdersPage() {
         discountAmount: o.discountAmount,
         totalAmount: o.totalAmount,
         couponCode: o.couponCode,
+        otpVerified: Boolean(o.otpVerified),
+        orderNotes: o.orderNotes || "",
         items: o.items.map((it) => ({
           productId: it.product,
           title: it.title,
@@ -84,14 +87,28 @@ export default function OrdersPage() {
     orderStatus: AdminOrderStatus,
     paymentStatus: AdminPaymentStatus
   ) => {
+    const target = orders.find((o) => o.id === orderId);
+    const resolvedPayment: AdminPaymentStatus =
+      orderStatus === "Completed" &&
+      target?.paymentMethod === "Cash on delivery" &&
+      paymentStatus === "Unpaid (COD)"
+        ? "Paid"
+        : paymentStatus;
+
     if (isAdminAuth) {
-      await updateOrderStatus({ id: orderId, orderStatus, paymentStatus });
+      await updateOrderStatus({
+        id: target?.rawId || orderId,
+        orderStatus,
+        paymentStatus: resolvedPayment,
+      });
       return;
     }
     updateStore((prev) => ({
       ...prev,
       orders: prev.orders.map((o) =>
-        o.id === orderId ? { ...o, orderStatus, paymentStatus } : o
+        o.id === orderId
+          ? { ...o, orderStatus, paymentStatus: resolvedPayment }
+          : o
       ),
     }));
   };

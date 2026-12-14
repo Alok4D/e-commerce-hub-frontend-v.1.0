@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import { AccountWishlistItem } from "./myAccountData";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 
 interface AccountWishlistTabProps {
   items: AccountWishlistItem[];
@@ -14,6 +15,8 @@ export default function AccountWishlistTab({
   items,
   onRemoveItem,
 }: AccountWishlistTabProps) {
+  const { addProductToCart } = useCartActions();
+  const [addedId, setAddedId] = useState<number | null>(null);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ebebeb] pb-4">
@@ -84,13 +87,37 @@ export default function AccountWishlistTab({
               </div>
 
               <div className="flex items-center gap-2.5">
-                <Link
-                  href="/cart"
-                  className="inline-flex h-[40px] items-center gap-2 bg-black px-5 text-[12px] font-medium uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333]"
-                >
-                  <ShoppingBag className="h-3.5 w-3.5" />
-                  <span>Add to Cart</span>
-                </Link>
+                {item.inStock ? (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await addProductToCart({
+                        id: item.id,
+                        backendId: item.rawId,
+                        title: item.title,
+                        price: item.price,
+                        originalPrice: item.originalPrice,
+                        frontImage: item.image,
+                        href: item.href,
+                      });
+                      setAddedId(item.id);
+                      setTimeout(() => setAddedId(null), 1500);
+                    }}
+                    className="inline-flex h-[40px] cursor-pointer items-center gap-2 bg-black px-5 text-[12px] font-medium uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333]"
+                  >
+                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <span>
+                      {addedId === item.id ? "Added ✓" : "Add to Cart"}
+                    </span>
+                  </button>
+                ) : (
+                  <Link
+                    href={item.href}
+                    className="inline-flex h-[40px] items-center gap-2 bg-black px-5 text-[12px] font-medium uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333]"
+                  >
+                    <span>Read More</span>
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={() => onRemoveItem(item.id)}

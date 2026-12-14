@@ -10,6 +10,7 @@ import AllCategoriesMenu from "./header/AllCategoriesMenu";
 import ImageSearchModal from "./header/ImageSearchModal";
 import { Camera, SlidersHorizontal, Truck } from "lucide-react";
 import { useCompare } from "@/app/compare/_components/CompareContext";
+import { useAppSelector } from "@/lib/hooks/redux";
 
 
 export default function MainHeader() {
@@ -24,6 +25,7 @@ export default function MainHeader() {
   const [filterMoq, setFilterMoq] = useState("all");
   const [imageSearchOpen, setImageSearchOpen] = useState(false);
   const { items: compareItems } = useCompare();
+  const wishlistItems = useAppSelector((s) => s.cart.wishlist);
 
   const categoryRef = useRef<HTMLDivElement>(null);
   const advRef = useRef<HTMLDivElement>(null);
@@ -361,7 +363,7 @@ export default function MainHeader() {
             <Link
               href="/wishlist"
               aria-label="Wishlist"
-              className="text-[#333e48] transition-colors hover:text-[#0062bd]"
+              className="relative text-[#333e48] transition-colors hover:text-[#0062bd]"
             >
               <svg
                 width="21"
@@ -375,6 +377,11 @@ export default function MainHeader() {
               >
                 <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
               </svg>
+              {wishlistItems.length > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#F03333] px-1 text-[10px] font-semibold text-white">
+                  {wishlistItems.length}
+                </span>
+              )}
             </Link>
 
             <CartDropdown />

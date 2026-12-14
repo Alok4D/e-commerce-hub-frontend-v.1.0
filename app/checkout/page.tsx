@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
@@ -33,7 +34,15 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <CheckoutClient />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-[1440px] px-4 py-16 text-center text-[13px] text-[#636363]">
+            Loading checkout...
+          </div>
+        }
+      >
+        <CheckoutClient />
+      </Suspense>
       <Footer />
     </div>
   );

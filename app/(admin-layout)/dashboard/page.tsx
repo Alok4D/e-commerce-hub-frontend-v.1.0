@@ -91,18 +91,29 @@ export default function DashboardOverview() {
           createdAt: o.createdAt?.slice(0, 10) || "",
         })) ?? localData.orders,
       users:
-        apiUsers?.data?.map((u) => ({
-          id: u._id,
-          name: u.name,
-          email: u.email,
-          phone: u.phone || "—",
-          role: u.role,
-          authProvider: u.authProvider || "local",
-          status: u.status || "active",
-          ordersCount: 0,
-          totalSpent: 0,
-          joinedAt: u.createdAt?.slice(0, 10) || "",
-        })) ?? localData.users,
+        apiUsers?.data?.map((u) => {
+          const matchingOrders = (apiOrders?.data ?? []).filter(
+            (o) =>
+              o.orderStatus !== "Cancelled" &&
+              (o.user === u._id ||
+                o.customerEmail?.toLowerCase() === u.email?.toLowerCase())
+          );
+          return {
+            id: u._id,
+            name: u.name,
+            email: u.email,
+            phone: u.phone || "—",
+            role: u.role,
+            authProvider: u.authProvider || "local",
+            status: u.status || "active",
+            ordersCount: matchingOrders.length,
+            totalSpent: matchingOrders.reduce(
+              (sum, o) => sum + Number(o.totalAmount || 0),
+              0
+            ),
+            joinedAt: u.createdAt?.slice(0, 10) || "",
+          };
+        }) ?? localData.users,
       coupons:
         apiCoupons?.data?.map((c) => ({
           id: c._id,

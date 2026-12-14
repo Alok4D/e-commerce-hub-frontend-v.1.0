@@ -1,36 +1,40 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { X, Minus, Plus, Truck, ShoppingBag } from "lucide-react";
-import { cartItems as initialCartItems } from "@/app/(home)/_components/header/headerData";
-
-interface CartItem {
-  id: number;
-  name: string;
-  qty: number;
-  price: string;
-  image: string;
-}
-
-function parsePrice(price: string): number {
-  const num = parseFloat(price.replace(/[^0-9.]/g, ""));
-  return Number.isNaN(num) ? 0 : num;
-}
-
-function formatMoney(amount: number): string {
-  return `$${amount.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-const FREE_SHIPPING_THRESHOLD = 75;
+import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
+import {
+  computeShippingCost,
+  formatMoney,
+  FREE_SHIPPING_THRESHOLD,
+  getCartItemKey,
+  setAppliedCoupon,
+} from "@/lib/feature/commerce/cartSlice";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
+import {
+  useGetMyAddressesQuery,
+  useValidateCouponMutation,
+} from "@/lib/feature/commerce/commerceApi";
 
 export default function CartClient() {
-  const [items, setItems] = useState<CartItem[]>(initialCartItems);
+  const dispatch = useAppDispatch();
+  const { isAuthenticated } = useAppSelector((s) => s.auth);
+  const {
+    items,
+    appliedCoupon,
+    updateCartItemQuantity,
+    removeCartItem,
+    clearCart,
+  } = useCartActions();
+
+  const [validateCoupon, { isLoading: isValidatingCoupon }] =
+    useValidateCouponMutation();
+  const { data: addrRes } = useGetMyAddressesQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
   const [couponCode, setCouponCode] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponMessage, setCouponMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -40,41 +44,65 @@ export default function CartClient() {
     "free" | "flat" | "pickup"
   >("free");
   const [showCalcShipping, setShowCalcShipping] = useState(false);
-  const [shippingCountry, setShippingCountry] = useState("United States (US)");
-  const [shippingState, setShippingState] = useState("California");
+  const [shippingCountry, setShippingCountry] = useState("Bangladesh");
+  const [shippingState, setShippingState] = useState("Dhaka");
   const [shippingCity, setShippingCity] = useState("");
   const [shippingZip, setShippingZip] = useState("");
   const [shippingUpdated, setShippingUpdated] = useState(false);
 
-  const handleQtyChange = (id: number, delta: number) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, qty: Math.max(1, item.qty + delta) }
-          : item,
-      ),
-    );
+  const subtotal = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  const productSavings = items.reduce((sum, item) => {
+    if (item.originalPrice && item.originalPrice > item.price) {
+      return sum + (item.originalPrice - item.price) * item.quantity;
+    }
+    return sum;
+  }, 0);
+
+  // Sync default address preview for authenticated shoppers
+  useEffect(() => {
+    const list = addrRes?.data;
+    if (list && list.length > 0) {
+      const def = list.find((a) => a.isDefault) || list[0];
+      if (def.division) setShippingState(def.division);
+      if (def.district) setShippingCity(def.district);
+    }
+  }, [addrRes]);
+
+  // Enforce $75+ Free Shipping rule automatically unless Local Pickup is selected
+  useEffect(() => {
+    if (shippingMethod === "pickup") return;
+    if (subtotal >= FREE_SHIPPING_THRESHOLD && shippingMethod !== "free") {
+      setShippingMethod("free");
+    } else if (subtotal < FREE_SHIPPING_THRESHOLD && shippingMethod === "free") {
+      setShippingMethod("flat");
+    }
+  }, [subtotal, shippingMethod]);
+
+  const handleQtyChange = async (
+    item: (typeof items)[number],
+    delta: number
+  ) => {
+    await updateCartItemQuantity(item, item.quantity + delta);
   };
 
-  const handleQtyInput = (id: number, value: string) => {
+  const handleQtyInput = async (
+    item: (typeof items)[number],
+    value: string
+  ) => {
     const parsed = parseInt(value, 10);
     if (Number.isNaN(parsed) || parsed < 1) return;
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, qty: parsed } : item)),
-    );
+    await updateCartItemQuantity(item, parsed);
   };
 
-  const handleRemove = (id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const handleClearCart = () => {
-    setItems([]);
-    setAppliedCoupon(null);
+  const handleClearCart = async () => {
+    await clearCart();
     setCouponMessage(null);
   };
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     const code = couponCode.trim().toUpperCase();
     if (!code) {
@@ -84,17 +112,30 @@ export default function CartClient() {
       });
       return;
     }
-    if (code === "DIGIC10" || code === "SAVE10") {
-      setAppliedCoupon(code);
-      setCouponMessage({
-        type: "success",
-        text: `Coupon "${code}" applied (10% discount).`,
-      });
-    } else {
-      setCouponMessage({
-        type: "error",
-        text: `Coupon "${code}" does not exist! Try DIGIC10.`,
-      });
+    try {
+      const res = await validateCoupon({ code, subtotal }).unwrap();
+      if (res.success && res.data) {
+        dispatch(
+          setAppliedCoupon({
+            code: res.data.code,
+            discountType: res.data.discountType,
+            discountValue: res.data.discountValue,
+          })
+        );
+        setCouponMessage({
+          type: "success",
+          text: `Coupon "${res.data.code}" applied (-${formatMoney(res.data.discountAmount)}).`,
+        });
+      }
+    } catch (err: unknown) {
+      const msg =
+        typeof err === "object" &&
+        err !== null &&
+        "data" in err &&
+        typeof (err as { data?: { message?: string } }).data?.message === "string"
+          ? (err as { data: { message: string } }).data.message
+          : `Coupon "${code}" is invalid or expired.`;
+      setCouponMessage({ type: "error", text: msg });
     }
   };
 
@@ -105,23 +146,23 @@ export default function CartClient() {
     setTimeout(() => setShippingUpdated(false), 3000);
   };
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + parsePrice(item.price) * item.qty,
-    0,
-  );
-  const discount = appliedCoupon ? subtotal * 0.1 : 0;
-  const effectiveShipping =
-    shippingMethod === "flat" ? 15 : 0;
+  const discount = appliedCoupon
+    ? appliedCoupon.discountType === "percentage"
+      ? (subtotal * appliedCoupon.discountValue) / 100
+      : Math.min(subtotal, appliedCoupon.discountValue)
+    : 0;
+  const effectiveShipping = computeShippingCost(subtotal, shippingMethod);
   const total = Math.max(0, subtotal - discount + effectiveShipping);
 
   const shippingProgress = Math.min(
     100,
-    (subtotal / FREE_SHIPPING_THRESHOLD) * 100,
+    (subtotal / FREE_SHIPPING_THRESHOLD) * 100
   );
   const remainingForFreeShipping = Math.max(
     0,
-    FREE_SHIPPING_THRESHOLD - subtotal,
+    FREE_SHIPPING_THRESHOLD - subtotal
   );
+  const qualifiesFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 pb-16 font-poppins text-[13px] text-[#636363] sm:px-6 lg:px-8">
@@ -194,44 +235,74 @@ export default function CartClient() {
                 </thead>
                 <tbody className="divide-y divide-[#ebebeb]">
                   {items.map((item) => {
-                    const unitPrice = parsePrice(item.price);
-                    const rowSubtotal = unitPrice * item.qty;
+                    const rowSubtotal = item.price * item.quantity;
+                    const minQty = Math.max(1, item.moq || 1);
 
                     return (
                       <tr
-                        key={item.id}
+                        key={getCartItemKey(item)}
                         className="transition-colors hover:bg-[#fafafa]"
                       >
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-4">
                             <Link
-                              href="/shop"
+                              href={item.href || "/shop"}
                               className="h-20 w-20 shrink-0 border border-[#ebebeb] bg-white p-1.5"
                             >
                               <img
                                 src={item.image}
-                                alt={item.name}
+                                alt={item.title}
                                 className="h-full w-full object-contain"
                               />
                             </Link>
-                            <Link
-                              href="/shop"
-                              className="text-[14px] font-medium text-black transition-colors hover:text-[#F03333]"
-                            >
-                              {item.name}
-                            </Link>
+                            <div>
+                              <Link
+                                href={item.href || "/shop"}
+                                className="text-[14px] font-medium text-black transition-colors hover:text-[#F03333]"
+                              >
+                                {item.title}
+                              </Link>
+                              {(minQty > 1 ||
+                                item.selectedColor ||
+                                item.selectedStorage) && (
+                                <p className="mt-1 text-[11px] text-[#888888]">
+                                  {[
+                                    minQty > 1 ? `MOQ: ${minQty}` : null,
+                                    item.selectedColor
+                                      ? `Color: ${item.selectedColor}`
+                                      : null,
+                                    item.selectedStorage
+                                      ? `Storage: ${item.selectedStorage}`
+                                      : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" • ")}
+                                </p>
+                              )}
+                            </div>
                           </div>
                         </td>
 
                         <td className="px-4 py-4 font-medium text-[#333333]">
-                          {item.price}
+                          {item.originalPrice && item.originalPrice > item.price ? (
+                            <div className="flex flex-col">
+                              <span className="text-[#FF0404]">
+                                {formatMoney(item.price)}
+                              </span>
+                              <del className="text-[11.5px] font-normal text-[#999999]">
+                                {formatMoney(item.originalPrice)}
+                              </del>
+                            </div>
+                          ) : (
+                            <span>{formatMoney(item.price)}</span>
+                          )}
                         </td>
 
                         <td className="px-4 py-4">
                           <div className="inline-flex h-10 items-center border border-[#e5e5e5] bg-white">
                             <button
                               type="button"
-                              onClick={() => handleQtyChange(item.id, -1)}
+                              onClick={() => void handleQtyChange(item, -1)}
                               aria-label="Decrease quantity"
                               className="flex h-full w-9 cursor-pointer items-center justify-center text-[#666666] transition-colors hover:text-black"
                             >
@@ -239,17 +310,17 @@ export default function CartClient() {
                             </button>
                             <input
                               type="number"
-                              min={1}
-                              value={item.qty}
+                              min={minQty}
+                              value={item.quantity}
                               onChange={(e) =>
-                                handleQtyInput(item.id, e.target.value)
+                                void handleQtyInput(item, e.target.value)
                               }
-                              aria-label={`Quantity for ${item.name}`}
+                              aria-label={`Quantity for ${item.title}`}
                               className="h-full w-11 border-x border-[#e5e5e5] text-center text-[13px] font-medium text-black outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             />
                             <button
                               type="button"
-                              onClick={() => handleQtyChange(item.id, 1)}
+                              onClick={() => void handleQtyChange(item, 1)}
                               aria-label="Increase quantity"
                               className="flex h-full w-9 cursor-pointer items-center justify-center text-[#666666] transition-colors hover:text-black"
                             >
@@ -265,8 +336,8 @@ export default function CartClient() {
                         <td className="px-4 py-4 text-center">
                           <button
                             type="button"
-                            onClick={() => handleRemove(item.id)}
-                            aria-label={`Remove ${item.name}`}
+                            onClick={() => void removeCartItem(item)}
+                            aria-label={`Remove ${item.title}`}
                             className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[#cccccc] text-[#666666] transition-colors hover:border-[#F03333] hover:text-[#F03333]"
                           >
                             <X className="h-3.5 w-3.5" />
@@ -294,9 +365,10 @@ export default function CartClient() {
                 />
                 <button
                   type="submit"
-                  className="h-11 cursor-pointer bg-black px-6 text-[11px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+                  disabled={isValidatingCoupon}
+                  className="h-11 cursor-pointer bg-black px-6 text-[11px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
                 >
-                  Apply Coupon
+                  {isValidatingCoupon ? "Checking..." : "Apply Coupon"}
                 </button>
               </form>
 
@@ -309,7 +381,7 @@ export default function CartClient() {
                 </Link>
                 <button
                   type="button"
-                  onClick={handleClearCart}
+                  onClick={() => void handleClearCart()}
                   className="h-11 cursor-pointer bg-[#f2f2f2] px-5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#333333] transition-colors hover:bg-[#F03333] hover:text-white"
                 >
                   Clear Cart
@@ -346,14 +418,23 @@ export default function CartClient() {
                 </span>
               </div>
 
+              {productSavings > 0 && (
+                <div className="flex items-center justify-between border-b border-[#ebebeb] py-3.5 text-[13px]">
+                  <span className="text-[#16a34a]">Sale Price Savings</span>
+                  <span className="font-medium text-[#16a34a]">
+                    -{formatMoney(productSavings)}
+                  </span>
+                </div>
+              )}
+
               {appliedCoupon && (
                 <div className="flex items-center justify-between border-b border-[#ebebeb] py-3.5 text-[13px]">
                   <span className="text-[#16a34a]">
-                    Coupon ({appliedCoupon})
+                    Coupon ({appliedCoupon.code})
                     <button
                       type="button"
                       onClick={() => {
-                        setAppliedCoupon(null);
+                        dispatch(setAppliedCoupon(null));
                         setCouponMessage(null);
                       }}
                       className="ml-2 cursor-pointer text-[11px] text-[#888888] underline hover:text-[#F03333]"
@@ -374,21 +455,38 @@ export default function CartClient() {
                     Shipping
                   </span>
                   <div className="space-y-2 text-right text-[13px]">
-                    <label className="flex cursor-pointer items-center justify-end gap-2">
-                      <span>Free shipping</span>
+                    <label
+                      className={`flex items-center justify-end gap-2 ${
+                        qualifiesFreeShipping
+                          ? "cursor-pointer"
+                          : "cursor-not-allowed text-[#999999]"
+                      }`}
+                    >
+                      <span>
+                        Free shipping
+                        {!qualifiesFreeShipping && " ($75+)"}
+                      </span>
                       <input
                         type="radio"
                         name="shipping"
+                        disabled={!qualifiesFreeShipping}
                         checked={shippingMethod === "free"}
                         onChange={() => setShippingMethod("free")}
                         className="accent-black"
                       />
                     </label>
-                    <label className="flex cursor-pointer items-center justify-end gap-2">
+                    <label
+                      className={`flex items-center justify-end gap-2 ${
+                        !qualifiesFreeShipping
+                          ? "cursor-pointer"
+                          : "cursor-not-allowed text-[#999999]"
+                      }`}
+                    >
                       <span>Flat rate: $15.00</span>
                       <input
                         type="radio"
                         name="shipping"
+                        disabled={qualifiesFreeShipping}
                         checked={shippingMethod === "flat"}
                         onChange={() => setShippingMethod("flat")}
                         className="accent-black"
@@ -408,6 +506,7 @@ export default function CartClient() {
                     <p className="pt-1 text-[12px] text-[#666666]">
                       Shipping to{" "}
                       <strong className="font-medium text-black">
+                        {shippingCity ? `${shippingCity}, ` : ""}
                         {shippingState}, {shippingCountry}
                       </strong>
                       .
@@ -439,23 +538,23 @@ export default function CartClient() {
                       onChange={(e) => setShippingCountry(e.target.value)}
                       className="h-9 w-full border border-[#e5e5e5] bg-white px-3 text-[12.5px] text-black outline-none focus:border-black"
                     >
+                      <option>Bangladesh</option>
                       <option>United States (US)</option>
                       <option>United Kingdom (UK)</option>
                       <option>Canada</option>
-                      <option>Bangladesh</option>
                     </select>
                     <input
                       type="text"
                       value={shippingState}
                       onChange={(e) => setShippingState(e.target.value)}
-                      placeholder="State / County"
+                      placeholder="Division / State"
                       className="h-9 w-full border border-[#e5e5e5] bg-white px-3 text-[12.5px] text-black outline-none focus:border-black"
                     />
                     <input
                       type="text"
                       value={shippingCity}
                       onChange={(e) => setShippingCity(e.target.value)}
-                      placeholder="Town / City"
+                      placeholder="District / City"
                       className="h-9 w-full border border-[#e5e5e5] bg-white px-3 text-[12.5px] text-black outline-none focus:border-black"
                     />
                     <input
@@ -486,7 +585,7 @@ export default function CartClient() {
               </div>
 
               <Link
-                href="/checkout"
+                href={`/checkout?shipping=${shippingMethod}`}
                 className="block w-full bg-black py-3.5 text-center text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#F03333]"
               >
                 Proceed to Checkout

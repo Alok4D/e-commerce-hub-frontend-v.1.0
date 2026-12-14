@@ -54,6 +54,8 @@ export function mapBackendProductToDealCard(p: BackendProduct): DigicDealProduct
 
   return {
     id: hashIdToNumber(p._id),
+    backendId: p._id,
+    slug: p.slug,
     title: p.title || "Untitled Product",
     category:
       typeof p.category === "string" || !p.category
@@ -62,11 +64,15 @@ export function mapBackendProductToDealCard(p: BackendProduct): DigicDealProduct
     rating: p.rating ?? 0,
     reviews: p.reviewsCount ?? 0,
     price: p.priceRangeText || `$${effective.toFixed(2)}`,
+    numericPrice: effective,
     originalPrice:
       p.salePrice && regular > effective ? `$${regular.toFixed(2)}` : undefined,
+    originalNumericPrice:
+      p.salePrice && regular > effective ? regular : undefined,
     discountBadge: p.discountBadge || undefined,
     isHot: Boolean(p.isHot),
     outOfStock: Boolean(p.outOfStock || (p.stock ?? 0) <= 0),
+    stock: p.stock ?? 0,
     frontImage: fallbackImg,
     backImage: p.backImage || fallbackImg,
     href: `/product/${p.slug}`,

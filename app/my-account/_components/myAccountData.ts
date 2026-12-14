@@ -23,10 +23,12 @@ export interface AccountUser {
 }
 
 export interface OrderProductInfo {
+  productId?: string;
   title: string;
   image: string;
   qty: number;
   price: string;
+  numericPrice?: number;
   href: string;
 }
 
@@ -34,6 +36,7 @@ export type OrderPaymentStatus = "Paid" | "Unpaid (COD)" | "Refunded";
 export type OrderDeliveryStatus =
   | "Pending"
   | "Processing"
+  | "Shipped"
   | "Completed"
   | "Cancelled";
 
@@ -61,6 +64,7 @@ export interface AccountShippingAddress {
 
 export interface AccountWishlistItem {
   id: number;
+  rawId?: string;
   title: string;
   category: string;
   price: string;

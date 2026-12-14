@@ -6,6 +6,7 @@ import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { ShopProduct } from "./shopData";
 import QuickViewModal from "@/app/(home)/_components/digic-deals/QuickViewModal";
 import { trackRecentlyViewed } from "@/app/(home)/_components/digic-deals/browsingHistory";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 
 interface ShopListCardProps {
   product: ShopProduct;
@@ -13,6 +14,15 @@ interface ShopListCardProps {
 
 export default function ShopListCard({ product }: ShopListCardProps) {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [added, setAdded] = useState(false);
+  const { addProductToCart } = useCartActions();
+
+  const handleAdd = async () => {
+    if (product.outOfStock) return;
+    await addProductToCart(product);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1600);
+  };
 
   return (
     <div className="group flex flex-col gap-6 border border-[#ebebeb] bg-white p-5 transition-shadow duration-300 hover:shadow-[0_4px_20px_rgba(0,0,0,0.08)] sm:flex-row">
@@ -131,12 +141,22 @@ export default function ShopListCard({ product }: ShopListCardProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href={product.href}
-            className="inline-flex h-9 items-center bg-black px-5 text-[12px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
-          >
-            {product.outOfStock ? "Read more" : "Add to cart"}
-          </Link>
+          {product.outOfStock ? (
+            <Link
+              href={product.href}
+              className="inline-flex h-9 items-center bg-black px-5 text-[12px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
+            >
+              Read more
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAdd}
+              className="inline-flex h-9 cursor-pointer items-center bg-black px-5 text-[12px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
+            >
+              {added ? "Added ✓" : "Add to cart"}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setQuickViewOpen(true)}

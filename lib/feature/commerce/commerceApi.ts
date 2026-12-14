@@ -23,6 +23,7 @@ export interface BackendCartItem {
 
 export interface BackendOrder {
   _id: string;
+  user?: string;
   orderNumber: string;
   customerName: string;
   customerEmail: string;
@@ -50,6 +51,7 @@ export interface BackendOrder {
   totalAmount: number;
   couponCode?: string;
   otpVerified: boolean;
+  orderNotes?: string;
   items: Array<{
     product: string;
     title: string;
@@ -229,7 +231,7 @@ export const commerceApi = baseApi.injectEndpoints({
     }),
     cancelMyOrder: builder.mutation<ApiResponse<BackendOrder>, string>({
       query: (id) => ({ url: `/orders/${id}/cancel`, method: "PATCH" }),
-      invalidatesTags: ["Orders", "Dashboard"],
+      invalidatesTags: ["Orders", "Dashboard", "Products"],
     }),
     trackOrder: builder.mutation<
       ApiResponse<BackendOrder>,
@@ -249,7 +251,7 @@ export const commerceApi = baseApi.injectEndpoints({
       { id: string; orderStatus?: string; paymentStatus?: string }
     >({
       query: ({ id, ...body }) => ({ url: `/orders/${id}/status`, method: "PATCH", body }),
-      invalidatesTags: ["Orders", "Dashboard"],
+      invalidatesTags: ["Orders", "Dashboard", "Products"],
     }),
     getAdminOverview: builder.query<
       ApiResponse<{
@@ -275,6 +277,13 @@ export const commerceApi = baseApi.injectEndpoints({
     getProductReviews: builder.query<ApiResponse<BackendReview[]>, string>({
       query: (productId) => `/reviews/product/${productId}`,
       providesTags: ["Reviews"],
+    }),
+    checkReviewEligibility: builder.query<
+      ApiResponse<{ canReview: boolean; hasReviewed: boolean; reason: string }>,
+      string
+    >({
+      query: (productId) => `/reviews/eligibility/${productId}`,
+      providesTags: ["Reviews", "Orders"],
     }),
     getMyReviews: builder.query<ApiResponse<BackendReview[]>, void>({
       query: () => "/reviews/my",
@@ -358,6 +367,7 @@ export const {
   useUpdateOrderStatusAdminMutation,
   useGetAdminOverviewQuery,
   useGetProductReviewsQuery,
+  useCheckReviewEligibilityQuery,
   useGetMyReviewsQuery,
   useCreateReviewMutation,
   useGetAllReviewsAdminQuery,

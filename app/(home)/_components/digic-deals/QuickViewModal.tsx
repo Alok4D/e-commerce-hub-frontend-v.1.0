@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { DigicDealProduct } from "./digicDealsData";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 
 interface QuickViewModalProps {
   product: DigicDealProduct | null;
@@ -16,8 +17,11 @@ export default function QuickViewModal({
   onClose,
 }: QuickViewModalProps) {
   const [activeImgIndex, setActiveImgIndex] = useState(0);
-  const [quantity, setQuantity] = useState(1);
+  const minQty = Math.max(1, product?.moq ?? 1);
+  const [quantity, setQuantity] = useState(minQty);
+  const [added, setAdded] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const { addProductToCart } = useCartActions();
 
   useEffect(() => {
     setMounted(true);
@@ -25,7 +29,8 @@ export default function QuickViewModal({
 
   useEffect(() => {
     setActiveImgIndex(0);
-    setQuantity(1);
+    setQuantity(Math.max(1, product?.moq ?? 1));
+    setAdded(false);
   }, [product]);
 
   useEffect(() => {
@@ -181,7 +186,7 @@ export default function QuickViewModal({
             <div className="flex h-[42px] items-center border border-[#dcdcdc]">
               <button
                 type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                onClick={() => setQuantity((q) => Math.max(minQty, q - 1))}
                 aria-label="Decrease quantity"
                 className="flex h-full w-9 cursor-pointer items-center justify-center text-[16px] text-[#333333] hover:bg-[#f5f5f5]"
               >
@@ -192,7 +197,13 @@ export default function QuickViewModal({
               </span>
               <button
                 type="button"
-                onClick={() => setQuantity((q) => q + 1)}
+                onClick={() =>
+                  setQuantity((q) =>
+                    product.stock && product.stock > 0
+                      ? Math.min(product.stock, q + 1)
+                      : q + 1
+                  )
+                }
                 aria-label="Increase quantity"
                 className="flex h-full w-9 cursor-pointer items-center justify-center text-[16px] text-[#333333] hover:bg-[#f5f5f5]"
               >
@@ -200,13 +211,27 @@ export default function QuickViewModal({
               </button>
             </div>
 
-            <Link
-              href={product.href}
-              onClick={onClose}
-              className="flex h-[42px] flex-1 items-center justify-center bg-black px-6 text-[12px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
-            >
-              {product.outOfStock ? "Read more" : "Add to cart"}
-            </Link>
+            {product.outOfStock ? (
+              <Link
+                href={product.href}
+                onClick={onClose}
+                className="flex h-[42px] flex-1 items-center justify-center bg-black px-6 text-[12px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
+              >
+                Read more
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={async () => {
+                  await addProductToCart(product, { quantity });
+                  setAdded(true);
+                  setTimeout(() => setAdded(false), 1600);
+                }}
+                className="flex h-[42px] flex-1 cursor-pointer items-center justify-center bg-black px-6 text-[12px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#F03333]"
+              >
+                {added ? "Added to cart ✓" : "Add to cart"}
+              </button>
+            )}
           </div>
 
           {/* Meta */}

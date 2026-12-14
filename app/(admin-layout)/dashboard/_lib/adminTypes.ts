@@ -94,6 +94,9 @@ export interface AdminOrder {
   discountAmount: number;
   totalAmount: number;
   couponCode?: string;
+  rawId?: string;
+  otpVerified?: boolean;
+  orderNotes?: string;
   items: AdminOrderItem[];
   createdAt: string;
 }

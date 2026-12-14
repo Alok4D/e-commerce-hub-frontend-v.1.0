@@ -3,23 +3,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { cartItems } from "./headerData";
-
-function parsePrice(price: string): number {
-  const num = parseFloat(price.replace(/[^0-9.]/g, ""));
-  return Number.isNaN(num) ? 0 : num;
-}
-
-function formatMoney(amount: number): string {
-  return `$${amount.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
+import { formatMoney, getCartItemKey } from "@/lib/feature/commerce/cartSlice";
 
 export default function CartDropdown() {
   const [cartOpen, setCartOpen] = useState(false);
-  const [items, setItems] = useState(cartItems);
+  const { items, removeCartItem } = useCartActions();
   const cartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,13 +30,9 @@ export default function CartDropdown() {
     };
   }, []);
 
-  const handleRemove = (id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
+  const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce(
-    (sum, item) => sum + parsePrice(item.price) * item.qty,
+    (sum, item) => sum + item.price * item.quantity,
     0,
   );
   const formattedTotal = formatMoney(totalPrice);
@@ -99,39 +84,39 @@ export default function CartDropdown() {
             <ul className="max-h-[260px] divide-y divide-[#ebebeb] overflow-y-auto pr-1">
               {items.map((item) => (
                 <li
-                  key={item.id}
+                  key={getCartItemKey(item)}
                   className="flex items-start gap-3.5 py-4 first:pt-0 last:pb-4"
                 >
                   <Link
-                    href="/shop"
+                    href={item.href || "/shop"}
                     onClick={() => setCartOpen(false)}
                     className="h-16 w-16 shrink-0 border border-[#ebebeb] bg-white p-1"
                   >
                     <img
                       src={item.image}
-                      alt={item.name}
+                      alt={item.title}
                       className="h-full w-full object-contain"
                     />
                   </Link>
                   <div className="min-w-0 flex-1">
                     <Link
-                      href="/shop"
+                      href={item.href || "/shop"}
                       onClick={() => setCartOpen(false)}
                       className="block text-[13px] font-medium leading-[1.35] text-black transition-colors hover:text-[#F03333]"
                     >
-                      {item.name}
+                      {item.title}
                     </Link>
                     <p className="mt-1 text-[12px] text-[#666666]">
-                      Qty: {item.qty}
+                      Qty: {item.quantity}
                     </p>
                     <p className="mt-0.5 text-[14px] font-medium text-black">
-                      {item.price}
+                      {formatMoney(item.price)}
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleRemove(item.id)}
-                    aria-label={`Remove ${item.name}`}
+                    onClick={() => void removeCartItem(item)}
+                    aria-label={`Remove ${item.title}`}
                     className="mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#cccccc] text-[#666666] transition-colors hover:border-[#F03333] hover:text-[#F03333]"
                   >
                     <X className="h-3 w-3" strokeWidth={2} />

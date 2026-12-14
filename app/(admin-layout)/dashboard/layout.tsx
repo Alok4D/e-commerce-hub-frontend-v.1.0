@@ -25,7 +25,7 @@ import {
 } from "@/lib/feature/auth/authApi";
 import { logOut, updateUser } from "@/lib/feature/auth/authSlice";
 
-const STRICT_ADMIN_AUTH = process.env.NEXT_PUBLIC_STRICT_ADMIN_AUTH === "true";
+const STRICT_ADMIN_AUTH = process.env.NEXT_PUBLIC_STRICT_ADMIN_AUTH !== "false";
 
 const ADMIN_ROUTES = [
   { href: "/dashboard", label: "Overview", icon: Home },

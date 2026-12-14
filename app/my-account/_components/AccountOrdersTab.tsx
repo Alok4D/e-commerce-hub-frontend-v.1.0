@@ -7,19 +7,24 @@ import { AccountOrder, OrderDeliveryStatus } from "./myAccountData";
 
 interface AccountOrdersTabProps {
   orders: AccountOrder[];
+  customerEmail?: string;
   onCancelOrder: (orderId: string) => void;
+  onReorder?: (order: AccountOrder) => void;
 }
 
 const STATUS_BADGE_MAP: Record<OrderDeliveryStatus, string> = {
   Pending: "border-[#e4e4e4] bg-[#fafafa] text-black",
   Processing: "border-black bg-black text-white",
+  Shipped: "border-[#0062bd] bg-blue-50 text-[#0062bd]",
   Completed: "border-[#e4e4e4] bg-[#f4f4f4] text-black",
   Cancelled: "border-[#F03333] bg-[#F03333] text-white",
 };
 
 export default function AccountOrdersTab({
   orders,
+  customerEmail,
   onCancelOrder,
+  onReorder,
 }: AccountOrdersTabProps) {
   const [selectedOrder, setSelectedOrder] = useState<AccountOrder | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
@@ -122,7 +127,7 @@ export default function AccountOrdersTab({
                     <td className="px-4 py-4 text-right">
                       <div className="inline-flex items-center justify-end gap-2">
                         <Link
-                          href="/track-order"
+                          href={`/track-order?orderId=${encodeURIComponent(order.id.replace(/^#/, ""))}&email=${encodeURIComponent(customerEmail || "")}`}
                           className="inline-flex items-center gap-1 bg-black px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#F03333]"
                         >
                           <Truck className="h-3 w-3" />
@@ -237,12 +242,23 @@ export default function AccountOrdersTab({
                 {selectedOrder.shippingMethod}
               </strong>
             </span>
-            <Link
-              href="/track-order"
-              className="font-medium text-[#F03333] underline underline-offset-2 hover:text-black"
-            >
-              Track Shipment
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              {onReorder && (
+                <button
+                  type="button"
+                  onClick={() => onReorder(selectedOrder)}
+                  className="cursor-pointer font-medium text-black underline underline-offset-2 hover:text-[#F03333]"
+                >
+                  Re-order Items
+                </button>
+              )}
+              <Link
+                href={`/track-order?orderId=${encodeURIComponent(selectedOrder.id.replace(/^#/, ""))}&email=${encodeURIComponent(customerEmail || "")}`}
+                className="font-medium text-[#F03333] underline underline-offset-2 hover:text-black"
+              >
+                Track Shipment
+              </Link>
+            </div>
           </div>
         </div>
       )}

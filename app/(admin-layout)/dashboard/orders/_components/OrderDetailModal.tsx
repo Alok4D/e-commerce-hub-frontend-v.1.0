@@ -44,6 +44,11 @@ export default function OrderDetailModal({
             </h2>
             <StatusBadge label={order.orderStatus} />
             <StatusBadge label={order.paymentStatus} />
+            {order.otpVerified && (
+              <span className="inline-flex items-center gap-1 rounded-[4px] bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                OTP Verified
+              </span>
+            )}
           </div>
           <button
             type="button"
@@ -112,6 +117,12 @@ export default function OrderDetailModal({
                   {order.shippingAddress.district},{" "}
                   {order.shippingAddress.division}
                 </p>
+                {order.orderNotes && (
+                  <p className="mt-2 rounded border border-[#ebebeb] bg-[#fafafa] p-2 text-[12px] text-[#444444]">
+                    <strong className="text-black">Order Note:</strong>{" "}
+                    {order.orderNotes}
+                  </p>
+                )}
               </div>
             </div>
 

@@ -5,6 +5,9 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Heart, X } from "lucide-react";
 import { DigicDealProduct } from "./digicDealsData";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
+import { useAppDispatch } from "@/lib/hooks/redux";
+import { removeWishlistLocal } from "@/lib/feature/commerce/cartSlice";
 
 interface WishlistModalProps {
   open: boolean;
@@ -18,22 +21,36 @@ export default function WishlistModal({
   onClose,
 }: WishlistModalProps) {
   const [mounted, setMounted] = useState(false);
-  const [items, setItems] = useState<DigicDealProduct[]>([initialProduct]);
   const [addedId, setAddedId] = useState<number | null>(null);
+  const dispatch = useAppDispatch();
+  const { wishlist, addProductToCart, toggleProductWishlist } = useCartActions();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (open) {
-      setItems((prev) =>
-        prev.some((p) => p.id === initialProduct.id)
-          ? prev
-          : [initialProduct, ...prev]
-      );
-    }
-  }, [open, initialProduct]);
+  const items: DigicDealProduct[] =
+    wishlist.length > 0
+      ? wishlist.map((w) => ({
+          id: w.id,
+          backendId: w.backendProductId,
+          slug: w.slug,
+          title: w.title,
+          category: w.category,
+          rating: w.rating ?? 0,
+          reviews: w.reviews ?? 0,
+          price: w.price,
+          numericPrice: w.numericPrice,
+          originalPrice: w.originalPrice,
+          discountBadge: w.discountBadge,
+          outOfStock: w.outOfStock,
+          stock: w.stock,
+          frontImage: w.frontImage,
+          backImage: w.backImage,
+          href: w.href,
+          moq: w.moq,
+        }))
+      : [initialProduct];
 
   useEffect(() => {
     if (!open) return;
@@ -52,8 +69,12 @@ export default function WishlistModal({
     year: "numeric",
   });
 
-  const handleRemove = (id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const handleRemove = (item: DigicDealProduct) => {
+    if (item.backendId) {
+      void toggleProductWishlist(item);
+    } else {
+      dispatch(removeWishlistLocal(item.slug || String(item.id)));
+    }
   };
 
   return createPortal(
@@ -104,7 +125,7 @@ export default function WishlistModal({
                   <div className="flex min-w-0 items-center gap-3.5">
                     <button
                       type="button"
-                      onClick={() => handleRemove(item.id)}
+                      onClick={() => handleRemove(item)}
                       aria-label={`Remove ${item.title}`}
                       className="cursor-pointer p-1 text-[#636363] transition-colors hover:text-[#F03333]"
                     >
@@ -142,7 +163,11 @@ export default function WishlistModal({
 
                   <button
                     type="button"
-                    onClick={() => setAddedId(item.id)}
+                    onClick={async () => {
+                      await addProductToCart(item);
+                      setAddedId(item.id);
+                      setTimeout(() => setAddedId(null), 1600);
+                    }}
                     className="shrink-0 cursor-pointer rounded-[2px] bg-[#F03333] px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-black"
                   >
                     {addedId === item.id ? "Added ✓" : "Add to cart"}

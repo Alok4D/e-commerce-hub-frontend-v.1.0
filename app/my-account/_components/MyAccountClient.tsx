@@ -31,10 +31,13 @@ import {
   useToggleWishlistMutation,
 } from "@/lib/feature/commerce/commerceApi";
 import { logOut, updateUser } from "@/lib/feature/auth/authSlice";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
+import { parseMoney } from "@/lib/feature/commerce/cartSlice";
 
 export default function MyAccountClient() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { addProductToCart } = useCartActions();
   const { user: authUser, isAuthenticated } = useAppSelector(
     (state) => state.auth
   );
@@ -112,13 +115,15 @@ export default function MyAccountClient() {
       }),
       totalAmount: `$${o.totalAmount.toFixed(2)}`,
       paymentStatus: o.paymentStatus,
-      orderStatus: o.orderStatus === "Shipped" ? "Processing" : o.orderStatus,
+      orderStatus: o.orderStatus,
       shippingMethod: o.shippingMethod,
       products: o.items.map((it) => ({
+        productId: it.product,
         title: it.title,
         image: it.image,
         qty: it.qty,
         price: `$${it.price.toFixed(2)}`,
+        numericPrice: it.price,
         href: "/shop",
       })),
     })) as AccountOrder[];
@@ -273,6 +278,23 @@ export default function MyAccountClient() {
                 }
               : undefined
           }
+          onReorderExternalOrder={async (order) => {
+            for (const item of order.products) {
+              await addProductToCart(
+                {
+                  id: item.title.length,
+                  backendId: item.productId,
+                  title: item.title,
+                  price: item.price,
+                  numericPrice: item.numericPrice ?? parseMoney(item.price),
+                  frontImage: item.image,
+                  href: item.href,
+                },
+                { quantity: item.qty }
+              );
+            }
+            router.push("/cart");
+          }}
           onSyncAddresses={
             isAuthenticated
               ? async (nextList, added, removedId) => {

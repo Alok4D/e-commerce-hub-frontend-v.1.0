@@ -4,11 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Heart, ShieldCheck, Shuffle } from "lucide-react";
-import { useAppSelector } from "@/lib/hooks/redux";
-import {
-  useToggleWishlistMutation,
-  useUpsertCartItemMutation,
-} from "@/lib/feature/commerce/commerceApi";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import { ProductDetailData } from "./productLookup";
 import WishlistModal from "@/app/(home)/_components/digic-deals/WishlistModal";
 import { useCompare } from "@/app/compare/_components/CompareContext";
@@ -25,9 +21,9 @@ export default function ProductSummary({
   dealEndsAt,
 }: ProductSummaryProps) {
   const router = useRouter();
-  const { isAuthenticated } = useAppSelector((s) => s.auth);
-  const [upsertCartItem, { isLoading: isAddingCart }] = useUpsertCartItemMutation();
-  const [toggleWishlist] = useToggleWishlistMutation();
+  const { addProductToCart, toggleProductWishlist, isWishlisted } =
+    useCartActions();
+  const [isAddingCart, setIsAddingCart] = useState(false);
 
   const minOrderQty = Math.max(1, product.moq || 1);
   const [quantity, setQuantity] = useState(minOrderQty);
@@ -35,6 +31,7 @@ export default function ProductSummary({
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const { addToCompare, isInCompare } = useCompare();
   const compared = isInCompare(product.id);
+  const wishlisted = isWishlisted(product);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   const initialSeconds = useMemo(() => {
@@ -58,37 +55,39 @@ export default function ProductSummary({
   const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const secs = String(secondsLeft % 60).padStart(2, "0");
 
+  const productPayload = useMemo(
+    () => ({
+      ...product,
+      backendId: product.backendId || backendProductId,
+    }),
+    [product, backendProductId]
+  );
+
   const handleAddToCart = async () => {
-    if (isAuthenticated && backendProductId) {
-      try {
-        await upsertCartItem({ productId: backendProductId, quantity }).unwrap();
-      } catch {
-        // Fallback visual confirmation if offline
-      }
+    if (product.outOfStock) return;
+    setIsAddingCart(true);
+    try {
+      await addProductToCart(productPayload, { quantity });
+      setAddedToCart(true);
+      setTimeout(() => setAddedToCart(false), 2000);
+    } finally {
+      setIsAddingCart(false);
     }
-    setAddedToCart(true);
-    setTimeout(() => setAddedToCart(false), 2000);
   };
 
   const handleBuyNow = async () => {
-    if (isAuthenticated && backendProductId) {
-      try {
-        await upsertCartItem({ productId: backendProductId, quantity }).unwrap();
-      } catch {
-        // proceed to checkout
-      }
+    if (product.outOfStock) return;
+    setIsAddingCart(true);
+    try {
+      await addProductToCart(productPayload, { quantity });
+    } finally {
+      setIsAddingCart(false);
     }
     router.push("/checkout");
   };
 
   const handleWishlistClick = async () => {
-    if (isAuthenticated && backendProductId) {
-      try {
-        await toggleWishlist(backendProductId).unwrap();
-      } catch {
-        // ignore if offline
-      }
-    }
+    await toggleProductWishlist(productPayload);
     setWishlistOpen(true);
   };
 
@@ -234,7 +233,13 @@ export default function ProductSummary({
           </span>
           <button
             type="button"
-            onClick={() => setQuantity((q) => q + 1)}
+            onClick={() =>
+              setQuantity((q) =>
+                product.stock && product.stock > 0
+                  ? Math.min(product.stock, q + 1)
+                  : q + 1
+              )
+            }
             aria-label="Increase quantity"
             className="flex h-full w-10 cursor-pointer items-center justify-center text-[16px] text-black hover:bg-[#f5f5f5]"
           >
@@ -245,22 +250,23 @@ export default function ProductSummary({
         <button
           type="button"
           onClick={handleAddToCart}
-          disabled={isAddingCart}
-          className="flex h-[46px] flex-1 cursor-pointer items-center justify-center bg-black px-6 text-[13px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
+          disabled={isAddingCart || product.outOfStock}
+          className="flex h-[46px] flex-1 cursor-pointer items-center justify-center bg-black px-6 text-[13px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isAddingCart
             ? "Adding..."
             : addedToCart
               ? "Added to cart ✓"
               : product.outOfStock
-                ? "Read more"
+                ? "Out of stock"
                 : "Add to cart"}
         </button>
 
         <button
           type="button"
           onClick={handleBuyNow}
-          className="flex h-[46px] cursor-pointer items-center justify-center bg-[#F03333] px-7 text-[13px] font-medium uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+          disabled={isAddingCart || product.outOfStock}
+          className="flex h-[46px] cursor-pointer items-center justify-center bg-[#F03333] px-7 text-[13px] font-medium uppercase tracking-wider text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Buy Now
         </button>
@@ -271,10 +277,12 @@ export default function ProductSummary({
         <button
           type="button"
           onClick={handleWishlistClick}
-          className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-black transition-colors hover:text-[#F03333]"
+          className={`inline-flex cursor-pointer items-center gap-2 text-[13px] transition-colors hover:text-[#F03333] ${
+            wishlisted ? "font-medium text-[#F03333]" : "text-black"
+          }`}
         >
-          <Heart className="h-4 w-4" />
-          <span>Browse wishlist</span>
+          <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} />
+          <span>{wishlisted ? "Browse wishlist (Saved)" : "Browse wishlist"}</span>
         </button>
 
         <button

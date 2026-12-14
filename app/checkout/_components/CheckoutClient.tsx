@@ -1,195 +1,266 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useState } from "react";
-import { CheckCircle2, Info, ShieldCheck } from "lucide-react";
-import { cartItems } from "@/app/(home)/_components/header/headerData";
-import { useGetProductsQuery } from "@/lib/feature/catalog/catalogApi";
+import { useSearchParams } from "next/navigation";
 import {
-  useValidateCouponMutation,
-  useSendCheckoutOtpMutation,
-  useVerifyCheckoutOtpMutation,
+  Info,
+  CheckCircle2,
+  ShieldCheck,
+  Mail,
+  X,
+  ShoppingBag,
+} from "lucide-react";
+import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
+import { setUser } from "@/lib/feature/auth/authSlice";
+import { useGetMeQuery, useLoginMutation } from "@/lib/feature/auth/authApi";
+import {
+  computeShippingCost,
+  formatMoney,
+  FREE_SHIPPING_THRESHOLD,
+  getCartItemKey,
+  setAppliedCoupon,
+} from "@/lib/feature/commerce/cartSlice";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
+import {
   useCreateOrderMutation,
+  useGetMyAddressesQuery,
+  useSendCheckoutOtpMutation,
+  useValidateCouponMutation,
+  useVerifyCheckoutOtpMutation,
 } from "@/lib/feature/commerce/commerceApi";
-import { getErrorMessage } from "@/lib/utils/getErrorMessage";
-import CheckoutOtpModal from "./CheckoutOtpModal";
-
-function parsePrice(price: string): number {
-  const num = parseFloat(price.replace(/[^0-9.]/g, ""));
-  return Number.isNaN(num) ? 0 : num;
-}
-
-function formatMoney(amount: number): string {
-  return `$${amount.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
 
 const PAYMENT_OPTIONS = [
   {
-    id: "bacs",
-    label: "Direct bank transfer",
-    description:
-      "Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account.",
-  },
-  {
-    id: "cheque",
-    label: "Check payments",
-    description:
-      "Please send a check to Store Name, Store Street, Store Town, Store State / County, Store Postcode.",
-  },
-  {
     id: "cod",
     label: "Cash on delivery",
-    description: "Pay with cash upon delivery.",
-  },
-  {
-    id: "paypal",
-    label: "PayPal",
     description:
-      "Pay via PayPal; you can pay with your credit card if you don't have a PayPal account.",
-    hasPaypalLogo: true,
+      "Pay with cash upon delivery. Available across all eligible delivery locations after email OTP verification.",
   },
 ] as const;
 
-function PayPalLogo() {
-  return (
-    <svg
-      width="84"
-      height="21"
-      viewBox="0 0 100 26"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-label="PayPal acceptance mark"
-      className="mx-[10px] inline-block h-[20px] w-[84px] shrink-0 align-middle"
-    >
-      {/* Back P */}
-      <path
-        d="M9.6 3.5H16.3C19.8 3.5 21.8 5.2 21.2 8.7C20.5 12.8 17.8 14.8 14.1 14.8H11.5L10.3 21.5H6.2L9.6 3.5Z"
-        fill="#003087"
-      />
-      {/* Front overlapping P */}
-      <path
-        d="M12.9 7.2H18.4C21.3 7.2 23 8.6 22.5 11.6C21.9 15 19.6 16.7 16.6 16.7H14.5L13.5 22.2H10.1L12.9 7.2Z"
-        fill="#009CDE"
-        fillOpacity="0.9"
-      />
-      {/* PayPal Wordmark */}
-      <text
-        x="29"
-        y="19"
-        fontFamily="Poppins, Arial, sans-serif"
-        fontWeight="700"
-        fontStyle="italic"
-        fontSize="16"
-        letterSpacing="-0.4"
-      >
-        <tspan fill="#003087">Pay</tspan>
-        <tspan fill="#009CDE">Pal</tspan>
-      </text>
-    </svg>
-  );
+function splitName(fullName?: string): { first: string; last: string } {
+  const parts = (fullName || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return { first: "", last: "" };
+  if (parts.length === 1) return { first: parts[0], last: "" };
+  return { first: parts[0], last: parts.slice(1).join(" ") };
 }
 
-type PaymentId = (typeof PAYMENT_OPTIONS)[number]["id"];
+function getErrMessage(err: unknown, fallback: string): string {
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "data" in err &&
+    typeof (err as { data?: { message?: string } }).data?.message === "string"
+  ) {
+    return (err as { data: { message: string } }).data.message;
+  }
+  return fallback;
+}
 
 export default function CheckoutClient() {
-  const [validateCouponApi] = useValidateCouponMutation();
-  const [sendCheckoutOtpApi] = useSendCheckoutOtpMutation();
-  const [verifyCheckoutOtpApi] = useVerifyCheckoutOtpMutation();
-  const [createOrderApi] = useCreateOrderMutation();
-  const { data: liveProductsRes } = useGetProductsQuery({ limit: 20 });
+  const dispatch = useAppDispatch();
+  const searchParams = useSearchParams();
+  const { isAuthenticated, user } = useAppSelector((s) => s.auth);
+  const { items, appliedCoupon, clearCart } = useCartActions();
+
+  const [loginMutation, { isLoading: isLoggingIn }] = useLoginMutation();
+  const { data: meRes } = useGetMeQuery(undefined, { skip: !isAuthenticated });
+  const { data: addressesRes } = useGetMyAddressesQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
+  const [validateCouponApi, { isLoading: isValidatingCoupon }] =
+    useValidateCouponMutation();
+  const [sendCheckoutOtpApi, { isLoading: isSendingOtp }] =
+    useSendCheckoutOtpMutation();
+  const [verifyCheckoutOtpApi, { isLoading: isVerifyingOtp }] =
+    useVerifyCheckoutOtpMutation();
+  const [createOrderApi, { isLoading: isPlacingOrder }] =
+    useCreateOrderMutation();
 
   const [showLogin, setShowLogin] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState<string | null>(null);
+
   const [showCoupon, setShowCoupon] = useState(false);
   const [couponInput, setCouponInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-  const [couponDiscountAmount, setCouponDiscountAmount] = useState<number | null>(null);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
 
-  const [shipDifferent, setShipDifferent] = useState(false);
+  const initialShippingParam = searchParams.get("shipping");
   const [shippingMethod, setShippingMethod] = useState<
     "free" | "flat" | "pickup"
-  >("free");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentId>("cod");
-  const [otpModalOpen, setOtpModalOpen] = useState(false);
-  const [isLiveOtp, setIsLiveOtp] = useState(false);
-  const [demoOtp, setDemoOtp] = useState("482910");
-  const [otpVerified, setOtpVerified] = useState(false);
-  const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
+  >(
+    initialShippingParam === "pickup"
+      ? "pickup"
+      : initialShippingParam === "flat"
+        ? "flat"
+        : "free"
+  );
+  const [shipDifferent, setShipDifferent] = useState(false);
+  const [paymentMethod] = useState<"cod">("cod");
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(
+    null
+  );
+  const [placedTotal, setPlacedTotal] = useState(0);
+  const [placedEmail, setPlacedEmail] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+
+  const [otpModalOpen, setOtpModalOpen] = useState(false);
+  const [otpInput, setOtpInput] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpVerified, setOtpVerified] = useState(false);
 
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
     company: "",
-    country: "United States (US)",
+    country: "Bangladesh",
     street1: "",
     street2: "",
     city: "",
-    state: "California",
+    state: "",
     postcode: "",
     phone: "",
     email: "",
-    orderNotes: "",
+    notes: "",
   });
 
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + parsePrice(item.price) * item.qty,
-    0,
+  const [altShipping, setAltShipping] = useState({
+    firstName: "",
+    lastName: "",
+    street1: "",
+    city: "",
+    state: "",
+    postcode: "",
+    phone: "",
+  });
+
+  // Prefill billing fields from logged-in user profile and default saved address
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const activeUser = meRes?.data || user;
+    const defaultAddress =
+      addressesRes?.data?.find((a) => a.isDefault) || addressesRes?.data?.[0];
+
+    setForm((prev) => {
+      const nameSource = defaultAddress?.fullName || activeUser?.name || "";
+      const { first, last } = splitName(nameSource);
+      return {
+        ...prev,
+        firstName: prev.firstName || first,
+        lastName: prev.lastName || last,
+        email: prev.email || activeUser?.email || "",
+        phone: prev.phone || defaultAddress?.phone || activeUser?.phone || "",
+        street1: prev.street1 || defaultAddress?.streetAddress || "",
+        city:
+          prev.city ||
+          defaultAddress?.upazila ||
+          defaultAddress?.district ||
+          "",
+        state: prev.state || defaultAddress?.division || "",
+      };
+    });
+  }, [isAuthenticated, meRes, user, addressesRes]);
+
+  const subtotal = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
   );
-  const discount =
-    couponDiscountAmount !== null
-      ? couponDiscountAmount
-      : appliedCoupon
-        ? subtotal * 0.1
-        : 0;
-  const shippingCost = shippingMethod === "flat" ? 15 : 0;
-  const total = Math.max(0, subtotal - discount + shippingCost);
+
+  // Enforce $75+ Free Shipping rule automatically unless Local Pickup is selected
+  useEffect(() => {
+    if (shippingMethod === "pickup") return;
+    if (subtotal >= FREE_SHIPPING_THRESHOLD && shippingMethod !== "free") {
+      setShippingMethod("free");
+    } else if (subtotal < FREE_SHIPPING_THRESHOLD && shippingMethod === "free") {
+      setShippingMethod("flat");
+    }
+  }, [subtotal, shippingMethod]);
+
+  const couponDiscountAmount = appliedCoupon
+    ? appliedCoupon.discountType === "percentage"
+      ? (subtotal * appliedCoupon.discountValue) / 100
+      : Math.min(subtotal, appliedCoupon.discountValue)
+    : 0;
+  const shippingCost = computeShippingCost(subtotal, shippingMethod);
+  const total = Math.max(0, subtotal - couponDiscountAmount + shippingCost);
+  const qualifiesFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
+
+  const handleInlineLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    if (!loginEmail.trim() || !loginPassword.trim()) {
+      setLoginError("Please enter your email and password.");
+      return;
+    }
+    try {
+      const res = await loginMutation({
+        email: loginEmail.trim(),
+        password: loginPassword,
+      }).unwrap();
+      if (res.success && res.data?.accessToken && res.data?.user) {
+        dispatch(
+          setUser({ user: res.data.user, token: res.data.accessToken })
+        );
+        setShowLogin(false);
+        setLoginPassword("");
+      }
+    } catch (err) {
+      setLoginError(getErrMessage(err, "Invalid email or password."));
+    }
+  };
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     const code = couponInput.trim().toUpperCase();
-    if (!code) return;
+    if (!code) {
+      setCouponMsg("Please enter a coupon code.");
+      return;
+    }
 
     try {
       const res = await validateCouponApi({ code, subtotal }).unwrap();
       if (res.success && res.data) {
-        setAppliedCoupon(res.data.code);
-        setCouponDiscountAmount(res.data.discountAmount);
-        setCouponMsg(res.message || `Coupon "${res.data.code}" applied!`);
-        return;
+        dispatch(
+          setAppliedCoupon({
+            code: res.data.code,
+            discountType: res.data.discountType,
+            discountValue: res.data.discountValue,
+          })
+        );
+        setCouponMsg(
+          res.message ||
+            `Coupon "${res.data.code}" applied (-${formatMoney(res.data.discountAmount)}).`
+        );
       }
-    } catch {
-      // Fallback to static preview codes if backend unreachable
-    }
-
-    if (code === "DIGIC10" || code === "SAVE10") {
-      setAppliedCoupon(code);
-      setCouponDiscountAmount(subtotal * 0.1);
-      setCouponMsg(`Coupon "${code}" applied (10% off).`);
-    } else {
-      setCouponMsg(`Coupon "${code || "..."}" is invalid. Try DIGIC10.`);
+    } catch (err) {
+      setCouponMsg(
+        getErrMessage(err, `Coupon "${code}" is invalid or expired.`)
+      );
     }
   };
 
-  const generateDemoOtp = () =>
-    String(Math.floor(100000 + Math.random() * 900000));
-
   const triggerOtpChallenge = async () => {
+    setOtpError("");
+    setOtpInput("");
     try {
       await sendCheckoutOtpApi({
         email: form.email.trim(),
         customerName: `${form.firstName} ${form.lastName}`.trim(),
       }).unwrap();
-      setIsLiveOtp(true);
-    } catch {
-      setIsLiveOtp(false);
-      setDemoOtp(generateDemoOtp());
+      setOtpModalOpen(true);
+    } catch (err) {
+      setFormError(
+        getErrMessage(
+          err,
+          "Could not send OTP to your email address. Please verify the email and try again."
+        )
+      );
     }
-    setOtpModalOpen(true);
   };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -199,6 +270,7 @@ export default function CheckoutClient() {
       !form.lastName.trim() ||
       !form.street1.trim() ||
       !form.city.trim() ||
+      !form.state.trim() ||
       !form.postcode.trim() ||
       !form.phone.trim() ||
       !form.email.trim()
@@ -206,8 +278,110 @@ export default function CheckoutClient() {
       setFormError("Please fill in all required billing fields marked with *.");
       return;
     }
+    if (
+      shipDifferent &&
+      (!altShipping.street1.trim() || !altShipping.city.trim())
+    ) {
+      setFormError(
+        "Please fill in the alternate shipping street address and city."
+      );
+      return;
+    }
+    if (!agreeTerms) {
+      setFormError(
+        "Please accept the website terms and conditions to place your order."
+      );
+      return;
+    }
+    if (items.some((it) => !it.backendProductId)) {
+      setFormError(
+        "One or more items in your cart could not be verified with the catalog. Please re-add from the Shop page."
+      );
+      return;
+    }
     setFormError(null);
     await triggerOtpChallenge();
+  };
+
+  const handleVerifyOtpAndComplete = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedOtp = otpInput.trim();
+    if (cleanedOtp.length < 6) {
+      setOtpError("Please enter the 6-digit verification code sent to your email.");
+      return;
+    }
+
+    try {
+      const verifyRes = await verifyCheckoutOtpApi({
+        email: form.email.trim(),
+        otp: cleanedOtp,
+      }).unwrap();
+
+      if (!verifyRes.success || !verifyRes.data?.otpVerificationToken) {
+        setOtpError("Verification failed. Please check the 6-digit code.");
+        return;
+      }
+
+      const recipientName = shipDifferent
+        ? `${altShipping.firstName || form.firstName} ${altShipping.lastName || form.lastName}`.trim()
+        : `${form.firstName} ${form.lastName}`.trim();
+
+      const shippingLabel =
+        shippingMethod === "pickup"
+          ? "Store Pickup"
+          : subtotal >= FREE_SHIPPING_THRESHOLD
+            ? "Free Shipping"
+            : "Standard Delivery ($15)";
+
+      const streetAddress = shipDifferent
+        ? altShipping.street1.trim()
+        : [form.street1.trim(), form.street2.trim()].filter(Boolean).join(", ");
+      const cityVal = shipDifferent ? altShipping.city.trim() : form.city.trim();
+      const stateVal = shipDifferent
+        ? altShipping.state.trim() || form.state.trim()
+        : form.state.trim();
+      const postcodeVal = shipDifferent
+        ? altShipping.postcode.trim() || form.postcode.trim()
+        : form.postcode.trim();
+
+      const orderRes = await createOrderApi({
+        customerName: recipientName,
+        customerEmail: form.email.trim(),
+        customerPhone:
+          (shipDifferent && altShipping.phone.trim()) || form.phone.trim(),
+        shippingAddress: {
+          country: form.country,
+          division: stateVal,
+          district: cityVal,
+          upazila: cityVal,
+          streetAddress,
+          postcode: postcodeVal,
+        },
+        shippingMethod: shippingLabel,
+        paymentMethod: "Cash on delivery",
+        couponCode: appliedCoupon?.code || undefined,
+        otpVerificationToken: verifyRes.data.otpVerificationToken,
+        orderNotes: form.notes.trim(),
+        items: items.map((item) => ({
+          productId: item.backendProductId,
+          qty: item.quantity,
+          selectedColor: item.selectedColor,
+          selectedStorage: item.selectedStorage,
+        })),
+      }).unwrap();
+
+      setPlacedTotal(orderRes.data?.totalAmount ?? total);
+      setPlacedOrderNumber(orderRes.data?.orderNumber || null);
+      setPlacedEmail(form.email.trim());
+      setOtpVerified(true);
+      setOtpModalOpen(false);
+      setOrderPlaced(true);
+      await clearCart();
+    } catch (err) {
+      setOtpError(
+        getErrMessage(err, "Invalid or expired OTP code. Please try again.")
+      );
+    }
   };
 
   if (orderPlaced) {
@@ -234,7 +408,10 @@ export default function CheckoutClient() {
           )}
           <p className="mt-2 text-[13px] text-[#636363]">
             Order confirmation has been sent to{" "}
-            <strong className="font-medium text-black">{form.email}</strong>.
+            <strong className="font-medium text-black">
+              {placedEmail || form.email}
+            </strong>
+            .
           </p>
           <div className="mt-6 inline-flex flex-wrap justify-center gap-6 border border-[#ebebeb] bg-white px-6 py-4 text-left text-[13px]">
             <div>
@@ -242,7 +419,7 @@ export default function CheckoutClient() {
                 Order Total
               </span>
               <strong className="font-semibold text-black">
-                {formatMoney(total)}
+                {formatMoney(placedTotal)}
               </strong>
             </div>
             <div>
@@ -250,17 +427,22 @@ export default function CheckoutClient() {
                 Payment Method
               </span>
               <strong className="font-semibold text-black">
-                {
-                  PAYMENT_OPTIONS.find((opt) => opt.id === paymentMethod)
-                    ?.label
-                }
+                Cash on delivery
               </strong>
             </div>
           </div>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {placedOrderNumber && (
+              <Link
+                href={`/track-order?orderId=${encodeURIComponent(placedOrderNumber)}&email=${encodeURIComponent(placedEmail || form.email)}`}
+                className="inline-block bg-[#F03333] px-7 py-3 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-black"
+              >
+                Track This Order
+              </Link>
+            )}
             <Link
               href="/shop"
-              className="inline-block bg-black px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+              className="inline-block bg-black px-8 py-3 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#F03333]"
             >
               Continue Shopping
             </Link>
@@ -270,62 +452,104 @@ export default function CheckoutClient() {
     );
   }
 
-  return (
-    <main className="checkout mx-auto max-w-[1440px] px-4 pb-20 font-poppins text-[13px] text-[#636363] sm:px-6 lg:px-8">
-      {/* Top Notices: Returning Customer & Coupon (Optimized 2-Column Layout) */}
-      <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:items-start">
-        {/* Returning Customer */}
-        <div>
-          <div className="flex items-center gap-2.5 border border-[#ebebeb] border-l-2 border-l-black bg-[#fafafa] px-5 py-3.5 text-[13px] text-[#636363]">
-            <Info className="h-4 w-4 shrink-0 text-black" />
-            <span>
-              Returning customer?{" "}
-              <button
-                type="button"
-                onClick={() => setShowLogin((prev) => !prev)}
-                className="cursor-pointer font-medium text-black underline underline-offset-2 transition-colors hover:text-[#F03333]"
-              >
-                Click here to login
-              </button>
-            </span>
+  if (items.length === 0) {
+    return (
+      <main className="mx-auto max-w-[1440px] px-4 pb-20 font-poppins text-[13px] text-[#636363] sm:px-6 lg:px-8">
+        <h1 className="mb-6 text-[26px] font-medium text-black">Checkout</h1>
+        <div className="border border-[#ebebeb] bg-[#fafafa] px-6 py-16 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#ebebeb] bg-white text-[#999999]">
+            <ShoppingBag className="h-7 w-7" strokeWidth={1.6} />
           </div>
-
-          {showLogin && (
-            <div className="mt-2 border border-[#ebebeb] bg-white p-5">
-              <p className="mb-4 text-[12.5px] leading-[1.6] text-[#636363]">
-                If you have shopped with us before, please enter your details
-                below.
-              </p>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-[12.5px] font-medium text-black">
-                    Username or email <span className="text-[#F03333]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    className="h-[38px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-                  />
-                </div>
-                <div>
-                  <label className="mb-2 block text-[12.5px] font-medium text-black">
-                    Password <span className="text-[#F03333]">*</span>
-                  </label>
-                  <input
-                    type="password"
-                    className="h-[38px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-                  />
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowLogin(false)}
-                className="mt-4 cursor-pointer bg-black px-6 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
-              >
-                Login
-              </button>
-            </div>
-          )}
+          <p className="text-[16px] font-medium text-black">
+            Your cart is currently empty.
+          </p>
+          <p className="mt-1.5 text-[13px] text-[#666666]">
+            Add products to your cart before proceeding to checkout.
+          </p>
+          <Link
+            href="/shop"
+            className="mt-6 inline-block bg-black px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#F03333]"
+          >
+            Return to Shop
+          </Link>
         </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto max-w-[1440px] px-4 pb-20 font-poppins text-[13px] text-[#636363] sm:px-6 lg:px-8">
+      <h1 className="mb-7 text-[26px] font-medium text-black">Checkout</h1>
+
+      {/* Top Returning Customer & Coupon Accordions */}
+      <div className="mb-9 space-y-3">
+        {!isAuthenticated && (
+          <div>
+            <div className="flex items-center gap-2.5 border border-[#ebebeb] border-l-2 border-l-[#F03333] bg-[#fafafa] px-5 py-3.5 text-[13px] text-[#636363]">
+              <Info className="h-4 w-4 shrink-0 text-[#F03333]" />
+              <span>
+                Returning customer?{" "}
+                <button
+                  type="button"
+                  onClick={() => setShowLogin((prev) => !prev)}
+                  className="cursor-pointer font-medium text-black underline underline-offset-2 transition-colors hover:text-[#F03333]"
+                >
+                  Click here to login
+                </button>
+              </span>
+            </div>
+
+            {showLogin && (
+              <form
+                onSubmit={handleInlineLogin}
+                className="mt-2 border border-[#ebebeb] bg-white p-5"
+              >
+                <p className="mb-4 text-[12.5px] text-[#636363]">
+                  Sign in to pre-fill your billing details and save this order to
+                  your account.
+                </p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block text-[12.5px] font-medium text-black">
+                      Email <span className="text-[#F03333]">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      className="h-[38px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-[12.5px] font-medium text-black">
+                      Password <span className="text-[#F03333]">*</span>
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      className="h-[38px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
+                    />
+                  </div>
+                </div>
+                {loginError && (
+                  <p className="mt-3 text-[12px] font-medium text-[#F03333]">
+                    {loginError}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={isLoggingIn}
+                  className="mt-4 cursor-pointer bg-black px-6 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
+                >
+                  {isLoggingIn ? "Signing in..." : "Login"}
+                </button>
+              </form>
+            )}
+          </div>
+        )}
 
         {/* Have a Coupon */}
         <div>
@@ -349,8 +573,7 @@ export default function CheckoutClient() {
               className="mt-2 border border-[#ebebeb] bg-white p-5"
             >
               <p className="mb-3 text-[12.5px] text-[#636363]">
-                Enter your coupon code below (try{" "}
-                <strong className="text-black">DIGIC10</strong>).
+                Enter your coupon code below to apply an instant discount.
               </p>
               <div className="flex flex-wrap items-end gap-3">
                 <input
@@ -362,9 +585,10 @@ export default function CheckoutClient() {
                 />
                 <button
                   type="submit"
-                  className="h-[38px] cursor-pointer bg-black px-5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+                  disabled={isValidatingCoupon}
+                  className="h-[38px] cursor-pointer bg-black px-5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
                 >
-                  Apply coupon
+                  {isValidatingCoupon ? "Checking..." : "Apply coupon"}
                 </button>
               </div>
               {couponMsg && (
@@ -439,11 +663,11 @@ export default function CheckoutClient() {
               onChange={(e) => setForm({ ...form, country: e.target.value })}
               className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
             >
+              <option>Bangladesh</option>
               <option>United States (US)</option>
               <option>United Kingdom (UK)</option>
               <option>Canada</option>
               <option>Australia</option>
-              <option>Bangladesh</option>
             </select>
           </div>
 
@@ -483,7 +707,7 @@ export default function CheckoutClient() {
 
           <div className="mb-[30px]">
             <label className="mb-[10px] block text-[13px] font-medium text-black">
-              State / County <span className="text-[#F03333]">*</span>
+              Division / State <span className="text-[#F03333]">*</span>
             </label>
             <input
               type="text"
@@ -555,15 +779,73 @@ export default function CheckoutClient() {
                   </label>
                   <input
                     type="text"
+                    value={altShipping.firstName}
+                    onChange={(e) =>
+                      setAltShipping({
+                        ...altShipping,
+                        firstName: e.target.value,
+                      })
+                    }
                     className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
                   />
                 </div>
                 <div className="mb-[24px]">
                   <label className="mb-[10px] block text-[13px] font-medium text-black">
-                    Recipient Street address
+                    Recipient Last name
                   </label>
                   <input
                     type="text"
+                    value={altShipping.lastName}
+                    onChange={(e) =>
+                      setAltShipping({
+                        ...altShipping,
+                        lastName: e.target.value,
+                      })
+                    }
+                    className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
+                  />
+                </div>
+                <div className="mb-[24px] sm:col-span-2">
+                  <label className="mb-[10px] block text-[13px] font-medium text-black">
+                    Recipient Street address{" "}
+                    <span className="text-[#F03333]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={altShipping.street1}
+                    onChange={(e) =>
+                      setAltShipping({
+                        ...altShipping,
+                        street1: e.target.value,
+                      })
+                    }
+                    placeholder="House number and street name"
+                    className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
+                  />
+                </div>
+                <div className="mb-[24px]">
+                  <label className="mb-[10px] block text-[13px] font-medium text-black">
+                    Town / City <span className="text-[#F03333]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={altShipping.city}
+                    onChange={(e) =>
+                      setAltShipping({ ...altShipping, city: e.target.value })
+                    }
+                    className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
+                  />
+                </div>
+                <div className="mb-[24px]">
+                  <label className="mb-[10px] block text-[13px] font-medium text-black">
+                    Recipient Phone
+                  </label>
+                  <input
+                    type="tel"
+                    value={altShipping.phone}
+                    onChange={(e) =>
+                      setAltShipping({ ...altShipping, phone: e.target.value })
+                    }
                     className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
                   />
                 </div>
@@ -571,250 +853,309 @@ export default function CheckoutClient() {
             )}
           </div>
 
-          {/* Order notes */}
-          <div className="mb-[30px]">
+          <div className="mb-[20px]">
             <label className="mb-[10px] block text-[13px] font-medium text-black">
               Order notes (optional)
             </label>
             <textarea
-              rows={3}
-              value={form.orderNotes}
-              onChange={(e) => setForm({ ...form, orderNotes: e.target.value })}
+              rows={4}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Notes about your order, e.g. special notes for delivery."
-              className="w-full resize-y border-b-2 border-[#e9e9e9] bg-transparent py-2 text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
+              className="w-full border border-[#e5e5e5] bg-transparent p-3 text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
             />
           </div>
         </div>
 
-        {/* Right: Unified Order Review + Payment Methods + Place Order Card (exact Digic wrapper) */}
+        {/* Right: Your Order Summary */}
         <div className="lg:col-span-5">
-          <div className="rounded-[4px] border border-black bg-white px-6 py-[30px] sm:px-[40px]">
-            {/* PRODUCT Header */}
-            <div className="pb-4 text-[15px] font-semibold uppercase tracking-[0.03em] text-black">
-              Product
-            </div>
+          <div className="border-2 border-[#ebebeb] bg-[#f9f9f9] p-6 sm:p-8">
+            <h2 className="mb-5 text-[22px] font-medium text-black">
+              Your order
+            </h2>
 
-            {/* Product Rows with Thumbnail + QTY */}
-            <div className="divide-y divide-[#ebebeb] border-b border-[#ebebeb]">
-              {cartItems.map((item) => {
-                const lineTotal = parsePrice(item.price) * item.qty;
-                return (
-                  <div
-                    key={item.id}
-                    className="flex items-start justify-between gap-4 py-4 text-[13px]"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="h-[58px] w-[58px] shrink-0 border border-[#ebebeb] bg-white p-1">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[12px] uppercase leading-[1.45] text-[#636363]">
-                          {item.name}
-                        </p>
-                        <p className="mt-1 text-[12px] font-semibold uppercase text-black">
-                          QTY : {item.qty}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 text-[13px] font-medium text-[#636363]">
-                      {formatMoney(lineTotal)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Subtotal */}
-            <div className="flex items-center justify-between border-b border-[#ebebeb] py-5 text-[13px]">
-              <span className="font-medium text-black">Subtotal</span>
-              <span className="font-medium text-[#636363]">
-                {formatMoney(subtotal)}
-              </span>
-            </div>
-
-            {appliedCoupon && (
-              <div className="flex items-center justify-between border-b border-[#ebebeb] py-4 text-[13px]">
-                <span className="text-[#16a34a]">Coupon ({appliedCoupon})</span>
-                <span className="font-medium text-[#16a34a]">
-                  -{formatMoney(discount)}
-                </span>
+            {/* Products Table */}
+            <div className="border-b border-[#ebebeb]">
+              <div className="flex items-center justify-between border-b border-[#ebebeb] pb-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-black">
+                <span>Product</span>
+                <span>Subtotal</span>
               </div>
-            )}
 
-            {/* Shipping */}
-            <div className="flex items-center justify-between gap-4 border-b border-[#ebebeb] py-6 text-[13px]">
-              <span className="font-medium text-black">Shipping</span>
-              <div className="space-y-2.5 text-right">
-                {(
-                  [
-                    { id: "free", label: "Free shipping" },
-                    { id: "flat", label: "Flat rate" },
-                  ] as const
-                ).map((opt) => {
-                  const selected = shippingMethod === opt.id;
+              <div className="divide-y divide-[#ebebeb]">
+                {items.map((item) => {
+                  const rowTotal = item.price * item.quantity;
                   return (
-                    <label
-                      key={opt.id}
-                      onClick={() => setShippingMethod(opt.id)}
-                      className="flex cursor-pointer items-center justify-end gap-2 text-[#636363]"
+                    <div
+                      key={getCartItemKey(item)}
+                      className="flex items-center justify-between gap-4 py-3.5 text-[13px]"
                     >
-                      <span
-                        className={`inline-block h-3 w-3 rounded-full border ${
-                          selected
-                            ? "border-black bg-black"
-                            : "border-[#636363] bg-transparent"
-                        }`}
-                      />
-                      <span className={selected ? "text-black" : ""}>
-                        {opt.label}
+                      <span className="text-[#333333]">
+                        {item.title}{" "}
+                        <strong className="font-semibold text-black">
+                          × {item.quantity}
+                        </strong>
                       </span>
-                    </label>
+                      <span className="shrink-0 font-medium text-black">
+                        {formatMoney(rowTotal)}
+                      </span>
+                    </div>
                   );
                 })}
               </div>
             </div>
 
+            {/* Subtotal */}
+            <div className="flex items-center justify-between border-b border-[#ebebeb] py-4">
+              <span className="text-[14px] font-medium text-black">
+                Subtotal
+              </span>
+              <span className="text-[14px] font-medium text-black">
+                {formatMoney(subtotal)}
+              </span>
+            </div>
+
+            {appliedCoupon && (
+              <div className="flex items-center justify-between border-b border-[#ebebeb] py-3.5 text-[13px]">
+                <span className="text-[#16a34a]">
+                  Coupon ({appliedCoupon.code})
+                </span>
+                <span className="font-medium text-[#16a34a]">
+                  -{formatMoney(couponDiscountAmount)}
+                </span>
+              </div>
+            )}
+
+            {/* Shipping */}
+            <div className="flex items-start justify-between gap-4 border-b border-[#ebebeb] py-4">
+              <span className="text-[14px] font-medium text-black">
+                Shipping
+              </span>
+              <div className="space-y-2 text-right text-[13px]">
+                <label
+                  className={`flex items-center justify-end gap-2 ${
+                    qualifiesFreeShipping
+                      ? "cursor-pointer"
+                      : "cursor-not-allowed text-[#999999]"
+                  }`}
+                >
+                  <span>
+                    Free shipping
+                    {!qualifiesFreeShipping && " ($75+)"}
+                  </span>
+                  <input
+                    type="radio"
+                    name="checkoutShipping"
+                    disabled={!qualifiesFreeShipping}
+                    checked={shippingMethod === "free"}
+                    onChange={() => setShippingMethod("free")}
+                    className="accent-black"
+                  />
+                </label>
+                <label
+                  className={`flex items-center justify-end gap-2 ${
+                    !qualifiesFreeShipping
+                      ? "cursor-pointer"
+                      : "cursor-not-allowed text-[#999999]"
+                  }`}
+                >
+                  <span>Flat rate: $15.00</span>
+                  <input
+                    type="radio"
+                    name="checkoutShipping"
+                    disabled={qualifiesFreeShipping}
+                    checked={shippingMethod === "flat"}
+                    onChange={() => setShippingMethod("flat")}
+                    className="accent-black"
+                  />
+                </label>
+                <label className="flex cursor-pointer items-center justify-end gap-2">
+                  <span>Local pickup</span>
+                  <input
+                    type="radio"
+                    name="checkoutShipping"
+                    checked={shippingMethod === "pickup"}
+                    onChange={() => setShippingMethod("pickup")}
+                    className="accent-black"
+                  />
+                </label>
+              </div>
+            </div>
+
             {/* Total */}
-            <div className="flex items-center justify-between py-6">
-              <span className="text-[14px] font-medium text-black">Total</span>
-              <span className="text-[22px] font-bold text-black">
+            <div className="flex items-center justify-between border-b border-[#ebebeb] py-5">
+              <span className="text-[16px] font-semibold text-black">
+                Total
+              </span>
+              <span className="text-[22px] font-semibold text-black">
                 {formatMoney(total)}
               </span>
             </div>
 
-            {/* Payment Methods (exact Digic .payment_methods box with PayPal logo) */}
-            <ul className="mb-[30px] list-none border border-[#d9d9d9] p-5">
-              {PAYMENT_OPTIONS.map((opt, idx) => {
-                const selected = paymentMethod === opt.id;
-                return (
-                  <li
-                    key={opt.id}
-                    className={idx === 0 ? "pt-0" : "pt-[17px]"}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod(opt.id)}
-                      className="mb-3 flex w-full cursor-pointer flex-wrap items-center gap-3 text-left text-[13px] font-normal text-black"
-                    >
-                      <span
-                        className={`inline-block h-3 w-3 shrink-0 rounded-full border ${
-                          selected
-                            ? "border-black bg-black"
-                            : "border-[#636363] bg-transparent"
-                        }`}
-                      />
-                      <span>{opt.label}</span>
-                      {"hasPaypalLogo" in opt && opt.hasPaypalLogo && (
-                        <PayPalLogo />
-                      )}
-                    </button>
+            {/* Payment Method (Cash on Delivery) */}
+            <div className="mt-5 space-y-3 border-b border-[#ebebeb] pb-5">
+              {PAYMENT_OPTIONS.map((option) => (
+                <div key={option.id}>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] font-medium text-black">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === option.id}
+                      readOnly
+                      className="h-3.5 w-3.5 accent-black"
+                    />
+                    <span>{option.label}</span>
+                  </label>
+                  <div className="mt-2.5 border border-[#ebebeb] bg-white p-3.5 text-[12px] leading-[1.6] text-[#666666]">
+                    {option.description}
+                  </div>
+                </div>
+              ))}
+            </div>
 
-                    {selected && (
-                      <div className="pb-[14px] text-[13px] leading-[1.55] text-[#636363]">
-                        <p>{opt.description}</p>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <p className="mt-4 text-[12px] leading-[1.6] text-[#666666]">
+              Your personal data will be used to process your order, support
+              your experience throughout this website, and for other purposes
+              described in our{" "}
+              <Link
+                href="/terms"
+                className="font-medium text-black underline hover:text-[#F03333]"
+              >
+                privacy policy
+              </Link>
+              .
+            </p>
+
+            {/* Terms & Conditions */}
+            <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-[12.5px] text-[#333333]">
+              <input
+                type="checkbox"
+                checked={agreeTerms}
+                onChange={(e) => setAgreeTerms(e.target.checked)}
+                className="mt-0.5 h-3.5 w-3.5 accent-black"
+              />
+              <span>
+                I have read and agree to the website{" "}
+                <Link
+                  href="/terms"
+                  className="font-medium text-black underline hover:text-[#F03333]"
+                >
+                  terms and conditions
+                </Link>{" "}
+                <span className="text-[#F03333]">*</span>
+              </span>
+            </label>
 
             {formError && (
-              <p className="mb-4 text-[12.5px] font-medium text-[#F03333]">
+              <p className="mt-3 text-[12.5px] font-medium text-[#F03333]">
                 {formError}
               </p>
             )}
 
             <button
               type="submit"
-              className="flex min-h-[64px] w-full cursor-pointer items-center justify-center rounded-[3px] border-0 bg-black px-8 py-5 text-[14px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+              disabled={isSendingOtp}
+              className="mt-6 h-[50px] w-full cursor-pointer bg-black text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
             >
-              Place order
+              {isSendingOtp
+                ? "Sending OTP..."
+                : "Verify OTP & Place Order"}
             </button>
           </div>
         </div>
       </form>
 
-      <CheckoutOtpModal
-        open={otpModalOpen}
-        email={form.email}
-        phone={form.phone}
-        isLiveOtp={isLiveOtp}
-        demoOtp={demoOtp}
-        onClose={() => setOtpModalOpen(false)}
-        onResendOtp={async () => {
-          await triggerOtpChallenge();
-        }}
-        onSubmitOtp={async (otpCode) => {
-          if (isLiveOtp) {
-            let otpToken = "";
-            try {
-              const verifyRes = await verifyCheckoutOtpApi({
-                email: form.email.trim(),
-                otp: otpCode,
-              }).unwrap();
-              otpToken = verifyRes.data?.otpVerificationToken || "";
-            } catch (err) {
-              throw new Error(getErrorMessage(err, "Invalid or expired OTP."));
-            }
+      {/* Order Authenticity Email OTP Verification Modal */}
+      {otpModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Order Authenticity OTP Verification"
+        >
+          <div className="w-full max-w-[440px] border border-[#ebebeb] bg-white p-6 shadow-2xl sm:p-7">
+            <div className="flex items-start justify-between gap-3 border-b border-[#ebebeb] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-50 text-[#F03333]">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-[17px] font-semibold text-black">
+                    Verify Order Authenticity
+                  </h3>
+                  <p className="text-[11.5px] text-[#666666]">
+                    6-Digit OTP Security Check
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOtpModalOpen(false)}
+                aria-label="Close OTP dialog"
+                className="cursor-pointer text-[#888888] hover:text-black"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-            const dbProds = liveProductsRes?.data || [];
-            const orderItemsPayload = cartItems
-              .map((ci, idx) => {
-                const matched = dbProds[idx % Math.max(1, dbProds.length)];
-                if (!matched) return null;
-                return { productId: matched._id, qty: Math.max(matched.moq || 1, ci.qty) };
-              })
-              .filter(Boolean);
+            <form onSubmit={handleVerifyOtpAndComplete} className="mt-5">
+              <div className="flex items-start gap-2.5 border border-[#ebebeb] bg-[#fafafa] p-3.5 text-[12.5px] leading-[1.6] text-[#555555]">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#F03333]" />
+                <div>
+                  We&apos;ve sent a 6-digit verification code to{" "}
+                  <strong className="text-black">
+                    {form.email || "your email"}
+                  </strong>
+                  . Please enter it below to confirm your order.
+                </div>
+              </div>
 
-            if (orderItemsPayload.length > 0 && otpToken) {
-              try {
-                const created = await createOrderApi({
-                  otpVerificationToken: otpToken,
-                  customerName: `${form.firstName} ${form.lastName}`.trim(),
-                  customerEmail: form.email.trim(),
-                  customerPhone: form.phone.trim(),
-                  shippingAddress: {
-                    country: form.country,
-                    division: form.state || "Dhaka",
-                    district: form.city || "Dhaka",
-                    upazila: form.city || "Central",
-                    streetAddress: form.street1,
-                    postcode: form.postcode,
-                  },
-                  shippingMethod:
-                    shippingMethod === "flat"
-                      ? "Flat rate ($15)"
-                      : shippingMethod === "pickup"
-                        ? "Local pickup"
-                        : "Free shipping",
-                  paymentMethod:
-                    PAYMENT_OPTIONS.find((p) => p.id === paymentMethod)?.label ||
-                    "Cash on delivery",
-                  couponCode: appliedCoupon || "",
-                  orderNotes: form.orderNotes || "",
-                  items: orderItemsPayload,
-                }).unwrap();
-                if (created.data?.orderNumber) {
-                  setPlacedOrderNumber(created.data.orderNumber);
-                }
-              } catch (err) {
-                throw new Error(getErrorMessage(err, "Order creation failed."));
-              }
-            }
-          } else if (otpCode !== demoOtp) {
-            throw new Error("Invalid OTP code. Please check your verification code.");
-          }
+              <div className="mt-5">
+                <label className="mb-1.5 block text-[12.5px] font-medium text-black">
+                  Enter 6-Digit OTP Code{" "}
+                  <span className="text-[#F03333]">*</span>
+                </label>
+                <input
+                  type="text"
+                  maxLength={6}
+                  autoFocus
+                  value={otpInput}
+                  onChange={(e) => {
+                    setOtpInput(e.target.value.replace(/\D/g, ""));
+                    setOtpError("");
+                  }}
+                  placeholder="Enter 6-digit OTP"
+                  className="h-[44px] w-full border border-[#dcdcdc] px-3.5 text-center text-[18px] font-semibold tracking-[0.25em] text-black outline-none focus:border-black"
+                />
+                {otpError && (
+                  <p className="mt-2 text-[12px] font-medium text-[#F03333]">
+                    {otpError}
+                  </p>
+                )}
+              </div>
 
-          setOtpVerified(true);
-          setOtpModalOpen(false);
-          setOrderPlaced(true);
-        }}
-      />
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={isSendingOtp}
+                  onClick={() => void triggerOtpChallenge()}
+                  className="cursor-pointer text-[12px] font-medium text-[#636363] underline hover:text-black disabled:opacity-60"
+                >
+                  {isSendingOtp ? "Sending..." : "Resend Code"}
+                </button>
+                <button
+                  type="submit"
+                  disabled={isVerifyingOtp || isPlacingOrder}
+                  className="cursor-pointer bg-black px-6 py-2.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
+                >
+                  {isVerifyingOtp || isPlacingOrder
+                    ? "Verifying..."
+                    : "Confirm & Place Order"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

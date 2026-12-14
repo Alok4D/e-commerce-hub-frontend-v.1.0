@@ -5,15 +5,20 @@ export type WarrantyOption =
 
 export interface DigicDealProduct {
   id: number;
+  backendId?: string;
+  slug?: string;
   title: string;
   category: string;
   rating: number;
   reviews: number;
   price: string;
+  numericPrice?: number;
   originalPrice?: string;
+  originalNumericPrice?: number;
   discountBadge?: string;
   isHot?: boolean;
   outOfStock?: boolean;
+  stock?: number;
   frontImage: string;
   backImage: string;
   href: string;

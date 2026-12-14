@@ -6,6 +6,7 @@ import { BadgeCheck } from "lucide-react";
 import { DigicDealProduct } from "./digicDealsData";
 import QuickViewModal from "./QuickViewModal";
 import { useCompare } from "@/app/compare/_components/CompareContext";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import { trackRecentlyViewed } from "./browsingHistory";
 
 interface DigicDealCardProps {
@@ -18,9 +19,20 @@ export default function DigicDealCard({
   variant = "deals",
 }: DigicDealCardProps) {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [addedToCart, setAddedToCart] = useState(false);
   const { addToCompare, isInCompare } = useCompare();
+  const { addProductToCart, toggleProductWishlist, isWishlisted } =
+    useCartActions();
   const compared = isInCompare(product.id);
+  const wishlisted = isWishlisted(product);
   const isShowcase = variant === "showcase";
+
+  const handleAddToCart = async () => {
+    if (product.outOfStock) return;
+    await addProductToCart(product);
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 1600);
+  };
 
   return (
     <div
@@ -72,34 +84,61 @@ export default function DigicDealCard({
         {/* Exact .product-button Slide-Up White Bar with Black Tooltips */}
         <div className="invisible absolute bottom-0 left-0 z-20 flex w-full translate-y-4 justify-center gap-2.5 bg-white px-[15px] py-[6px] opacity-0 transition-all duration-300 ease-in-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
           <div className="group/btn relative">
-            <Link
-              href={product.href}
-              aria-label="Add to cart"
-              className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="4" y="6" width="16" height="15" rx="1.5" />
-                <path d="M9 10a3 3 0 0 0 6 0" />
-              </svg>
-            </Link>
+            {product.outOfStock ? (
+              <Link
+                href={product.href}
+                aria-label="Read more"
+                className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="4" y="6" width="16" height="15" rx="1.5" />
+                  <path d="M9 10a3 3 0 0 0 6 0" />
+                </svg>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                aria-label="Add to cart"
+                className={`flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full transition-colors duration-150 ${
+                  addedToCart
+                    ? "bg-[#F03333] text-white"
+                    : "bg-white text-black hover:bg-[#F03333] hover:text-white"
+                }`}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="4" y="6" width="16" height="15" rx="1.5" />
+                  <path d="M9 10a3 3 0 0 0 6 0" />
+                </svg>
+              </button>
+            )}
             <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
-              Add to cart
+              {product.outOfStock
+                ? "Out of stock"
+                : addedToCart
+                  ? "Added to cart ✓"
+                  : "Add to cart"}
               <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-black" />
             </span>
           </div>
 
           <div className="group/btn relative">
-            <Link
-              href="/wishlist"
+            <button
+              type="button"
+              onClick={() => void toggleProductWishlist(product)}
               aria-label="Wishlist"
-              className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-white text-black transition-colors duration-150 hover:bg-[#F03333] hover:text-white"
+              className={`flex h-[35px] w-[35px] cursor-pointer items-center justify-center rounded-full transition-colors duration-150 ${
+                wishlisted
+                  ? "bg-[#F03333] text-white"
+                  : "bg-white text-black hover:bg-[#F03333] hover:text-white"
+              }`}
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill={wishlisted ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
               </svg>
-            </Link>
+            </button>
             <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-black px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-all duration-150 group-hover/btn:visible group-hover/btn:opacity-100">
-              Wishlist
+              {wishlisted ? "In Wishlist" : "Wishlist"}
               <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-black" />
             </span>
           </div>

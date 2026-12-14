@@ -3,24 +3,50 @@
 import { useState } from "react";
 import Link from "next/link";
 import { X, Copy, Check } from "lucide-react";
-import {
-  digicDealsProducts,
-  DigicDealProduct,
-} from "@/app/(home)/_components/digic-deals/digicDealsData";
+import { DigicDealProduct } from "@/app/(home)/_components/digic-deals/digicDealsData";
+import { useCartActions } from "@/lib/feature/commerce/useCartActions";
+import { useAppDispatch } from "@/lib/hooks/redux";
+import { removeWishlistLocal } from "@/lib/feature/commerce/cartSlice";
 
 export default function WishlistClient() {
+  const dispatch = useAppDispatch();
+  const { wishlist, addProductToCart, toggleProductWishlist } = useCartActions();
 
-  const [items, setItems] = useState<DigicDealProduct[]>(
-    digicDealsProducts.slice(0, 3)
-  );
-  
+  const items: DigicDealProduct[] = wishlist.map((w) => ({
+    id: w.id,
+    backendId: w.backendProductId,
+    slug: w.slug,
+    title: w.title,
+    category: w.category,
+    rating: w.rating ?? 0,
+    reviews: w.reviews ?? 0,
+    price: w.price,
+    numericPrice: w.numericPrice,
+    originalPrice: w.originalPrice,
+    discountBadge: w.discountBadge,
+    outOfStock: w.outOfStock,
+    stock: w.stock,
+    frontImage: w.frontImage,
+    backImage: w.backImage,
+    href: w.href,
+    moq: w.moq,
+  }));
+
   const [addedId, setAddedId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const dateAdded = "December 7, 2026";
+  const dateAdded = new Date().toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
 
-  const handleRemove = (id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const handleRemove = (item: DigicDealProduct) => {
+    if (item.backendId) {
+      void toggleProductWishlist(item);
+    } else {
+      dispatch(removeWishlistLocal(item.slug || String(item.id)));
+    }
   };
 
   const handleCopyLink = () => {
@@ -70,7 +96,7 @@ export default function WishlistClient() {
                     <td className="px-4 py-4 text-center">
                       <button
                         type="button"
-                        onClick={() => handleRemove(item.id)}
+                        onClick={() => handleRemove(item)}
                         aria-label={`Remove ${item.title}`}
                         className="cursor-pointer p-1 text-[#888888] transition-colors hover:text-[#F03333]"
                       >
@@ -138,17 +164,26 @@ export default function WishlistClient() {
                     </td>
 
                     <td className="px-4 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setAddedId(item.id)}
-                        className="cursor-pointer bg-[#F03333] px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-black"
-                      >
-                        {addedId === item.id
-                          ? "Added ✓"
-                          : item.outOfStock
-                            ? "Read more"
-                            : "Add to cart"}
-                      </button>
+                      {item.outOfStock ? (
+                        <Link
+                          href={item.href}
+                          className="inline-block bg-[#F03333] px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-black"
+                        >
+                          Read more
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await addProductToCart(item);
+                            setAddedId(item.id);
+                            setTimeout(() => setAddedId(null), 1600);
+                          }}
+                          className="cursor-pointer bg-[#F03333] px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-black"
+                        >
+                          {addedId === item.id ? "Added ✓" : "Add to cart"}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

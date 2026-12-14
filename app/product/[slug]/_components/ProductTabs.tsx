@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import { useAppSelector } from "@/lib/hooks/redux";
 import {
+  useCheckReviewEligibilityQuery,
   useCreateReviewMutation,
   useGetProductReviewsQuery,
 } from "@/lib/feature/commerce/commerceApi";
@@ -34,6 +35,12 @@ export default function ProductTabs({
     useGetProductReviewsQuery(backendProductId || "", {
       skip: !backendProductId,
     });
+  const {
+    data: eligibilityRes,
+    isLoading: eligibilityLoading,
+  } = useCheckReviewEligibilityQuery(backendProductId || "", {
+    skip: !backendProductId || !isAuthenticated,
+  });
   const [createReview, { isLoading: submittingReview }] =
     useCreateReviewMutation();
 
@@ -65,10 +72,17 @@ export default function ProductTabs({
         type: "ok",
         text: "Thank you! Your review has been published.",
       });
-    } catch {
+    } catch (err: unknown) {
+      const msg =
+        typeof err === "object" &&
+        err !== null &&
+        "data" in err &&
+        typeof (err as { data?: { message?: string } }).data?.message === "string"
+          ? (err as { data: { message: string } }).data.message
+          : "Could not submit review right now. Please try again.";
       setReviewMsg({
         type: "err",
-        text: "Could not submit review right now. Please try again.",
+        text: msg,
       });
     }
   };
@@ -215,61 +229,72 @@ export default function ProductTabs({
                   Write a Review
                 </h3>
                 {isAuthenticated ? (
-                  <form onSubmit={handleSubmitReview} className="mt-3 space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[12px] text-[#636363]">
-                        Your Rating:
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            onClick={() => setRating(star)}
-                            aria-label={`Rate ${star} star`}
-                            className="cursor-pointer p-0.5"
-                          >
-                            <Star
-                              className={`h-4 w-4 ${
-                                star <= rating
-                                  ? "fill-[#ffb800] text-[#ffb800]"
-                                  : "fill-[#e0e0e0] text-[#e0e0e0]"
-                              }`}
-                            />
-                          </button>
-                        ))}
+                  eligibilityLoading ? (
+                    <p className="mt-2 text-[13px] text-[#636363]">
+                      Checking verified purchase eligibility...
+                    </p>
+                  ) : eligibilityRes?.data?.canReview ? (
+                    <form onSubmit={handleSubmitReview} className="mt-3 space-y-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[12px] text-[#636363]">
+                          Your Rating:
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setRating(star)}
+                              aria-label={`Rate ${star} star`}
+                              className="cursor-pointer p-0.5"
+                            >
+                              <Star
+                                className={`h-4 w-4 ${
+                                  star <= rating
+                                    ? "fill-[#ffb800] text-[#ffb800]"
+                                    : "fill-[#e0e0e0] text-[#e0e0e0]"
+                                }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    <textarea
-                      required
-                      rows={3}
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                      placeholder="Share your feedback about this product..."
-                      className="w-full border border-[#dcdcdc] bg-white px-3 py-2 text-[13px] text-black focus:border-black focus:outline-none"
-                    />
+                      <textarea
+                        required
+                        rows={3}
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                        placeholder="Share your feedback about this product..."
+                        className="w-full border border-[#dcdcdc] bg-white px-3 py-2 text-[13px] text-black focus:border-black focus:outline-none"
+                      />
 
-                    {reviewMsg && (
-                      <p
-                        className={`text-[12px] ${
-                          reviewMsg.type === "ok"
-                            ? "text-emerald-700"
-                            : "text-[#F03333]"
-                        }`}
+                      {reviewMsg && (
+                        <p
+                          className={`text-[12px] ${
+                            reviewMsg.type === "ok"
+                              ? "text-emerald-700"
+                              : "text-[#F03333]"
+                          }`}
+                        >
+                          {reviewMsg.text}
+                        </p>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={submittingReview}
+                        className="cursor-pointer bg-black px-5 py-2.5 text-[12px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
                       >
-                        {reviewMsg.text}
-                      </p>
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={submittingReview}
-                      className="cursor-pointer bg-black px-5 py-2.5 text-[12px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
-                    >
-                      {submittingReview ? "Submitting..." : "Submit Review"}
-                    </button>
-                  </form>
+                        {submittingReview ? "Submitting..." : "Submit Review"}
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="mt-2 text-[13px] text-[#636363]">
+                      {eligibilityRes?.data?.reason ||
+                        "Only customers who have purchased and received this product (Completed order) can submit a review."}
+                    </p>
+                  )
                 ) : (
                   <p className="mt-2 text-[13px] text-[#636363]">
                     Please{" "}

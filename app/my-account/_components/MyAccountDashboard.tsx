@@ -42,6 +42,7 @@ interface MyAccountDashboardProps {
   externalReviews?: AccountReviewItem[];
   externalWishlist?: AccountWishlistItem[];
   onCancelExternalOrder?: (rawId: string) => void | Promise<void>;
+  onReorderExternalOrder?: (order: AccountOrder) => void | Promise<void>;
   onSyncAddresses?: (
     nextList: AccountShippingAddress[],
     added?: AccountShippingAddress,
@@ -76,6 +77,7 @@ export default function MyAccountDashboard({
   externalReviews,
   externalWishlist,
   onCancelExternalOrder,
+  onReorderExternalOrder,
   onSyncAddresses,
   onToggleExternalWishlist,
   onUpdateUser,
@@ -112,6 +114,10 @@ export default function MyAccountDashboard({
   };
 
   const handleReorder = (order: AccountOrder) => {
+    if (onReorderExternalOrder) {
+      void onReorderExternalOrder(order);
+      return;
+    }
     const newId = `#ELC-${Math.floor(5000 + Math.random() * 4999)}`;
     const today = new Date().toLocaleDateString("en-US", {
       month: "long",
@@ -144,7 +150,7 @@ export default function MyAccountDashboard({
     if (key === "orders") return orders.length;
     if (key === "addresses") return addresses.length;
     if (key === "wishlist") return wishlist.length;
-    if (key === "reviews") return INITIAL_REVIEWS.length;
+    if (key === "reviews") return reviews.length;
     if (key === "recently-viewed") return INITIAL_RECENTLY_VIEWED.length;
     return null;
   };
@@ -230,7 +236,9 @@ export default function MyAccountDashboard({
         {activeTab === "orders" && (
           <AccountOrdersTab
             orders={orders}
+            customerEmail={user.email}
             onCancelOrder={handleCancelOrder}
+            onReorder={handleReorder}
           />
         )}
 
