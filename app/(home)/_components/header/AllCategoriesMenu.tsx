@@ -226,20 +226,31 @@ const ALL_CATEGORIES_ITEMS: CategoryMenuItem[] = [
 
 export default function AllCategoriesMenu() {
   const [open, setOpen] = useState(false);
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setOpen(false);
+        setHoveredLabel(null);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const activeFlyoutItem =
+    ALL_CATEGORIES_ITEMS.find(
+      (item) => item.label === hoveredLabel && Boolean(item.flyout)
+    ) ?? null;
+
   return (
-    <div className="group/dept relative z-30 shrink-0 font-poppins" ref={menuRef}>
+    <div
+      className="group/dept relative z-30 shrink-0 font-poppins"
+      ref={menuRef}
+      onMouseLeave={() => setHoveredLabel(null)}
+    >
       {/* Trigger Button with Exact Digic 22px/13px/29px Red 3-Bar Icon */}
       <button
         type="button"
@@ -266,124 +277,160 @@ export default function AllCategoriesMenu() {
         />
       </button>
 
-      {/* Main Vertical Dropdown (exact Techno Store 0.3s ease-in-out -40px -> 0 slide-down) */}
-      <ul
-        className={`absolute left-0 top-full z-10 w-[265px] rounded-b-[8px] border border-[#dcdcdc] border-t-2 border-t-[#F03333] bg-white text-black shadow-2xl transition-all duration-300 ease-in-out ${
+      {/* Main Vertical Dropdown */}
+      <div
+        className={`absolute left-0 top-full z-10 w-[265px] transition-all duration-200 ease-out ${
           open
             ? "visible translate-y-0 opacity-100"
-            : "invisible -translate-y-[38px] opacity-0 group-hover/dept:visible group-hover/dept:translate-y-0 group-hover/dept:opacity-100"
+            : "invisible -translate-y-2 opacity-0 group-hover/dept:visible group-hover/dept:translate-y-0 group-hover/dept:opacity-100"
         }`}
       >
-        {ALL_CATEGORIES_ITEMS.map((item, idx) => {
-          const isLast = idx === ALL_CATEGORIES_ITEMS.length - 1;
-          return (
-            <li key={item.label} className="group/item">
-              <Link
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={`flex h-[50px] items-center justify-between px-[24px] text-[13.5px] transition-colors duration-200 ${
-                  !isLast ? "border-b border-[#e5e5e5]" : ""
-                }`}
+        <ul className="w-[265px] rounded-b-[8px] border border-[#dcdcdc] border-t-2 border-t-[#F03333] bg-white text-black shadow-2xl">
+          {ALL_CATEGORIES_ITEMS.map((item, idx) => {
+            const isLast = idx === ALL_CATEGORIES_ITEMS.length - 1;
+            const isActiveRow = hoveredLabel === item.label;
+            return (
+              <li
+                key={item.label}
+                onMouseEnter={() =>
+                  setHoveredLabel(item.flyout ? item.label : null)
+                }
               >
-                <span className="inline-flex items-center">
-                  <span className="mr-[18px] inline-flex min-w-[30px] items-center justify-center">
-                    <img
-                      src={item.icon}
-                      alt=""
-                      className="max-h-[24px] w-auto object-contain opacity-80 transition-all duration-200 group-hover/item:scale-105 group-hover/item:opacity-100"
+                <Link
+                  href={item.href}
+                  onClick={() => {
+                    setOpen(false);
+                    setHoveredLabel(null);
+                  }}
+                  className={`flex h-[50px] items-center justify-between px-[24px] text-[13.5px] transition-colors duration-150 ${
+                    !isLast ? "border-b border-[#e5e5e5]" : ""
+                  } ${isActiveRow ? "bg-[#fafafa]" : "bg-white hover:bg-[#fafafa]"}`}
+                >
+                  <span className="inline-flex items-center">
+                    <span className="mr-[18px] inline-flex min-w-[30px] items-center justify-center">
+                      <img
+                        src={item.icon}
+                        alt=""
+                        className={`max-h-[24px] w-auto object-contain transition-transform duration-150 ${
+                          isActiveRow
+                            ? "scale-105 opacity-100"
+                            : "opacity-80"
+                        }`}
+                      />
+                    </span>
+                    <span
+                      className={`transition-colors duration-150 ${
+                        isActiveRow
+                          ? "font-medium text-[#F03333]"
+                          : "text-[#484848]"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </span>
+
+                  {item.flyout && (
+                    <ChevronRight
+                      className={`h-3.5 w-3.5 transition-all duration-150 ${
+                        isActiveRow
+                          ? "translate-x-0.5 text-[#F03333]"
+                          : "text-[#484848]"
+                      }`}
                     />
-                  </span>
-                  <span className="text-[#484848] transition-colors duration-200 group-hover/item:text-[#F03333]">
-                    {item.label}
-                  </span>
-                </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
-                {item.flyout && (
-                  <ChevronRight className="h-3.5 w-3.5 text-[#484848] transition-all duration-200 group-hover/item:translate-x-0.5 group-hover/item:text-[#F03333]" />
-                )}
-              </Link>
+        {/* Single Opaque Flyout Panel (prevents overlapping transitions & hero bleed-through) */}
+        {activeFlyoutItem?.flyout && (
+          <div className="absolute left-[calc(100%+6px)] top-0 z-40 hidden min-h-[502px] w-[820px] rounded-[10px] border border-[#ebebeb] border-t-2 border-t-[#F03333] bg-white py-[27px] pr-[18px] shadow-2xl before:absolute before:-left-3 before:inset-y-0 before:w-3 lg:block xl:w-[875px]">
+            <div className="grid h-full grid-cols-3">
+              {/* Columns 1 & 2: Sub-category Lists + Animated "Shop All" */}
+              {activeFlyoutItem.flyout.map((col, colIdx) => (
+                <div
+                  key={col.title}
+                  className={
+                    colIdx === 0
+                      ? "pl-[38px] pr-[15px]"
+                      : "pl-[24px] pr-[15px]"
+                  }
+                >
+                  <h4 className="mb-[20px] text-[16px] font-semibold text-[#F03333]">
+                    {col.title}
+                  </h4>
 
-              {/* Flyout .drop-menu (exact Techno Store -10% -> 0% translateX, 0.3s ease-in-out, anchored to top of ul) */}
-              {item.flyout && (
-                <div className="invisible absolute left-[calc(100%+12px)] top-[-2px] z-40 hidden min-h-[502px] w-[820px] -translate-x-[10%] rounded-[10px] border border-[#ebebeb] border-t-2 border-t-[#F03333] bg-white py-[27px] pr-[18px] opacity-0 shadow-2xl transition-all duration-300 ease-in-out before:absolute before:-left-4 before:inset-y-0 before:w-4 group-hover/item:visible group-hover/item:translate-x-0 group-hover/item:opacity-100 lg:block xl:w-[875px]">
-                  <div className="grid h-full grid-cols-3">
-                    {/* Columns 1 & 2: Sub-category Lists + Animated "Shop All" */}
-                    {item.flyout.map((col, colIdx) => (
-                      <div
-                        key={col.title}
-                        className={
-                          colIdx === 0
-                            ? "pl-[38px] pr-[15px]"
-                            : "pl-[24px] pr-[15px]"
-                        }
-                      >
-                        <h4 className="mb-[20px] text-[16px] font-semibold text-[#F03333]">
-                          {col.title}
-                        </h4>
-
-                        <ul className="space-y-[8px]">
-                          {col.links.map((sub) => (
-                            <li key={sub.label}>
-                              <Link
-                                href={sub.href}
-                                onClick={() => setOpen(false)}
-                                className="block text-[13px] text-[#484848] transition-colors duration-200 hover:text-[#F03333]"
-                              >
-                                {sub.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="mt-5">
-                          <Link
-                            href={col.shopAllHref}
-                            onClick={() => setOpen(false)}
-                            className="relative inline-block text-[13px] font-semibold text-[#F03333] after:absolute after:-bottom-1 after:right-0 after:h-[2px] after:w-0 after:bg-[#F03333] after:transition-[width] after:duration-200 after:ease-[cubic-bezier(0.29,0.18,0.26,0.83)] hover:after:left-0 hover:after:w-full"
-                          >
-                            Shop All
-                          </Link>
-                        </div>
-                      </div>
+                  <ul className="space-y-[8px]">
+                    {col.links.map((sub) => (
+                      <li key={sub.label}>
+                        <Link
+                          href={sub.href}
+                          onClick={() => {
+                            setOpen(false);
+                            setHoveredLabel(null);
+                          }}
+                          className="block text-[13px] text-[#484848] transition-colors duration-150 hover:text-[#F03333]"
+                        >
+                          {sub.label}
+                        </Link>
+                      </li>
                     ))}
+                  </ul>
 
-                    {/* Column 3: 3 Stacked Promo Banner Cards */}
-                    <div className="pl-[12px] pr-[8px]">
-                      <ul className="space-y-[18px]">
-                        {FLYOUT_BANNERS.map((banner) => (
-                          <li key={banner.title}>
-                            <Link
-                              href={banner.href}
-                              onClick={() => setOpen(false)}
-                              className="group/card flex h-[110px] items-center justify-between rounded-[5px] border-2 border-[#e5e5e5] bg-[#ebebeb] px-[18px] transition-all duration-300 ease-in-out hover:border-[#F03333]/40 hover:bg-white"
-                            >
-                              <div>
-                                <div className="text-[17px] font-bold text-[#F03333]">
-                                  {banner.title}
-                                </div>
-                                <span className="mt-1.5 inline-flex items-center gap-2 text-[12.5px] font-medium text-[#484848] transition-colors group-hover/card:text-black">
-                                  <span>Shop Now</span>
-                                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/card:translate-x-1" />
-                                </span>
-                              </div>
-
-                              <img
-                                src={banner.image}
-                                alt={banner.title}
-                                className="max-h-[76px] w-auto object-contain transition-transform duration-300 group-hover/card:scale-105"
-                              />
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                  <div className="mt-5">
+                    <Link
+                      href={col.shopAllHref}
+                      onClick={() => {
+                        setOpen(false);
+                        setHoveredLabel(null);
+                      }}
+                      className="relative inline-block text-[13px] font-semibold text-[#F03333] after:absolute after:-bottom-1 after:right-0 after:h-[2px] after:w-0 after:bg-[#F03333] after:transition-[width] after:duration-200 after:ease-[cubic-bezier(0.29,0.18,0.26,0.83)] hover:after:left-0 hover:after:w-full"
+                    >
+                      Shop All
+                    </Link>
                   </div>
                 </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+              ))}
+
+              {/* Column 3: 3 Stacked Promo Banner Cards */}
+              <div className="pl-[12px] pr-[8px]">
+                <ul className="space-y-[18px]">
+                  {FLYOUT_BANNERS.map((banner) => (
+                    <li key={banner.title}>
+                      <Link
+                        href={banner.href}
+                        onClick={() => {
+                          setOpen(false);
+                          setHoveredLabel(null);
+                        }}
+                        className="group/card flex h-[110px] items-center justify-between rounded-[5px] border-2 border-[#e5e5e5] bg-[#ebebeb] px-[18px] transition-all duration-200 ease-in-out hover:border-[#F03333]/40 hover:bg-white"
+                      >
+                        <div>
+                          <div className="text-[17px] font-bold text-[#F03333]">
+                            {banner.title}
+                          </div>
+                          <span className="mt-1.5 inline-flex items-center gap-2 text-[12.5px] font-medium text-[#484848] transition-colors group-hover/card:text-black">
+                            <span>Shop Now</span>
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/card:translate-x-1" />
+                          </span>
+                        </div>
+
+                        <img
+                          src={banner.image}
+                          alt={banner.title}
+                          className="max-h-[76px] w-auto object-contain transition-transform duration-200 group-hover/card:scale-105"
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
