@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { shopProducts, type ShopCategoryGroup, type ShopProduct } from "./shopData";
 import {
@@ -14,9 +14,9 @@ import {
   isBrandMatch,
   mapBackendProductToDealCard,
 } from "@/app/(home)/_lib/storefrontMappers";
-import ShopTopBanner from "./ShopTopBanner";
+// import ShopTopBanner from "./ShopTopBanner";
 import ShopSidebar from "./ShopSidebar";
-import ShopCarouselRow from "./ShopCarouselRow";
+// import ShopCarouselRow from "./ShopCarouselRow";
 import ShopToolbar, { ViewMode, SortOption } from "./ShopToolbar";
 import ShopListCard from "./ShopListCard";
 import {
@@ -24,12 +24,13 @@ import {
   ShopSkeletonBody,
 } from "./ShopSkeleton";
 import DigicDealCard from "@/app/(home)/_components/digic-deals/DigicDealCard";
-import {
-  laptopProducts,
-  mobileProducts,
-} from "@/app/(home)/_components/digic-deals/digicDealsData";
+// import {
+//   laptopProducts,
+//   mobileProducts,
+// } from "@/app/(home)/_components/digic-deals/digicDealsData";
 
 export default function ShopClient() {
+  
   const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -96,31 +97,31 @@ export default function ShopClient() {
     return shopProducts;
   }, [apiProductsRes]);
 
-  const bestSellerCarouselProducts = useMemo(() => {
-    if (apiProductsRes?.data && apiProductsRes.data.length > 0) {
-      const tagged = apiProductsRes.data.filter(
-        (p) =>
-          p.homeSections?.includes("best-selling") ||
-          p.homeSections?.includes("deals")
-      );
-      const source = tagged.length >= 4 ? tagged : apiProductsRes.data;
-      return source.slice(0, 8).map(mapBackendProductToDealCard);
-    }
-    return laptopProducts;
-  }, [apiProductsRes]);
+  // const bestSellerCarouselProducts = useMemo(() => {
+  //   if (apiProductsRes?.data && apiProductsRes.data.length > 0) {
+  //     const tagged = apiProductsRes.data.filter(
+  //       (p) =>
+  //         p.homeSections?.includes("best-selling") ||
+  //         p.homeSections?.includes("deals")
+  //     );
+  //     const source = tagged.length >= 4 ? tagged : apiProductsRes.data;
+  //     return source.slice(0, 8).map(mapBackendProductToDealCard);
+  //   }
+  //   return laptopProducts;
+  // }, [apiProductsRes]);
 
-  const featuredCarouselProducts = useMemo(() => {
-    if (apiProductsRes?.data && apiProductsRes.data.length > 0) {
-      const tagged = apiProductsRes.data.filter(
-        (p) =>
-          p.homeSections?.includes("latest") ||
-          p.homeSections?.includes("top-rating")
-      );
-      const source = tagged.length >= 4 ? tagged : apiProductsRes.data;
-      return source.slice(0, 8).map(mapBackendProductToDealCard);
-    }
-    return mobileProducts;
-  }, [apiProductsRes]);
+  // const featuredCarouselProducts = useMemo(() => {
+  //   if (apiProductsRes?.data && apiProductsRes.data.length > 0) {
+  //     const tagged = apiProductsRes.data.filter(
+  //       (p) =>
+  //         p.homeSections?.includes("latest") ||
+  //         p.homeSections?.includes("top-rating")
+  //     );
+  //     const source = tagged.length >= 4 ? tagged : apiProductsRes.data;
+  //     return source.slice(0, 8).map(mapBackendProductToDealCard);
+  //   }
+  //   return mobileProducts;
+  // }, [apiProductsRes]);
 
   const sidebarCategories: ShopCategoryGroup[] | undefined = useMemo(() => {
     if (!apiCatsRes?.data || apiCatsRes.data.length === 0) return undefined;
@@ -250,14 +251,14 @@ export default function ShopClient() {
 
   return (
     <>
-      <ShopTopBanner
+      {/* <ShopTopBanner
         onSelectCategory={(cat) => {
           setSelectedCategory(cat);
           setCurrentPage(1);
         }}
-      />
+      /> */}
 
-      <div className="mx-auto max-w-[1440px] px-4 pb-16 font-poppins sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 font-poppins sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row">
           {/* Desktop Sidebar */}
           <div className="hidden lg:block">
@@ -375,14 +376,14 @@ export default function ShopClient() {
 
           {/* Main Product Area */}
           <div className="min-w-0 flex-1">
-            <ShopCarouselRow
+            {/* <ShopCarouselRow
               title="Best Seller Items"
               products={bestSellerCarouselProducts}
             />
             <ShopCarouselRow
               title="Featured Items"
               products={featuredCarouselProducts}
-            />
+            /> */}
 
             <ShopToolbar
               totalResults={filteredProducts.length}

@@ -53,7 +53,7 @@ export function ShopProductGridSkeleton({
 export function ShopSkeletonBody() {
   return (
     <div className="animate-pulse font-poppins">
-      {/* Top Banner + Category Strip Skeleton */}
+      {/* Top Banner + Category Strip Skeleton (commented out to match ShopClient)
       <div className="mx-auto max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-8">
         <div className="mb-8 h-[180px] w-full bg-[#f2f4f7] sm:h-[260px]" />
         <div className="mb-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -71,9 +71,10 @@ export function ShopSkeletonBody() {
           ))}
         </div>
       </div>
+      */}
 
       {/* Main Sidebar + Product Catalog Skeleton */}
-      <div className="mx-auto max-w-[1440px] px-4 pb-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row">
           {/* Sidebar Skeleton */}
           <div className="hidden w-[328px] shrink-0 space-y-8 lg:block">
@@ -106,15 +107,15 @@ export function ShopSkeletonBody() {
           </div>
 
           {/* Right Column Skeleton */}
-          <div className="min-w-0 flex-1 space-y-10">
-            <div>
+          <div className="min-w-0 flex-1 space-y-6">
+            {/* <div>
               <div className="mb-5 h-8 w-44 rounded bg-[#e5e8ed]" />
               <ShopProductGridSkeleton count={4} />
             </div>
             <div>
               <div className="mb-5 h-8 w-40 rounded bg-[#e5e8ed]" />
               <ShopProductGridSkeleton count={4} />
-            </div>
+            </div> */}
             <div className="h-[52px] w-full border border-[#ebebeb] bg-[#f7f7f7]" />
             <ShopProductGridSkeleton count={8} />
           </div>
