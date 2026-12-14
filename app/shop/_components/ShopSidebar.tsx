@@ -35,6 +35,7 @@ interface ShopSidebarProps {
   brands?: Array<{ name: string; count: number }>;
   ratingCounts?: Array<{ stars: number; count: number }>;
   featuredProducts?: ShopProduct[];
+  showFeaturedProducts?: boolean;
 }
 
 export default function ShopSidebar({
@@ -57,6 +58,7 @@ export default function ShopSidebar({
   brands: propBrands,
   ratingCounts: propRatings,
   featuredProducts: propFeatured,
+  showFeaturedProducts = true,
 }: ShopSidebarProps) {
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
 
@@ -393,38 +395,40 @@ export default function ShopSidebar({
       </div>
 
       {/* Feature Products */}
-      <div className="rounded-[4px] border border-[#ebebeb] bg-white">
-        <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
-          Feature Product
-        </h3>
-        <ul className="space-y-4 p-[20px]">
-          {featuredProducts.map((p) => (
-            <li key={p.id}>
-              <Link href={p.href} className="group flex items-center gap-3">
-                <img
-                  src={p.frontImage}
-                  alt={p.title}
-                  className="h-16 w-16 shrink-0 border border-[#ebebeb] object-contain p-1"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-[#0066cc] transition-colors group-hover:text-[#F03333]">
-                    {p.title}
-                  </p>
-                  <div className="mt-0.5 text-[13px]">
-                    {p.originalPrice ? (
-                      <span className="font-medium text-[#FF0404]">
-                        {p.price}
-                      </span>
-                    ) : (
-                      <span className="font-medium text-black">{p.price}</span>
-                    )}
+      {showFeaturedProducts && (
+        <div className="rounded-[4px] border border-[#ebebeb] bg-white">
+          <h3 className="border-b border-[#ebebeb] bg-[#f7f7f7] px-[20px] py-[10px] text-[14px] font-medium uppercase text-black">
+            Feature Product
+          </h3>
+          <ul className="space-y-4 p-[20px]">
+            {featuredProducts.map((p) => (
+              <li key={p.id}>
+                <Link href={p.href} className="group flex items-center gap-3">
+                  <img
+                    src={p.frontImage}
+                    alt={p.title}
+                    className="h-16 w-16 shrink-0 border border-[#ebebeb] object-contain p-1"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-medium text-[#0066cc] transition-colors group-hover:text-[#F03333]">
+                      {p.title}
+                    </p>
+                    <div className="mt-0.5 text-[13px]">
+                      {p.originalPrice ? (
+                        <span className="font-medium text-[#FF0404]">
+                          {p.price}
+                        </span>
+                      ) : (
+                        <span className="font-medium text-black">{p.price}</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </aside>
   );
 }

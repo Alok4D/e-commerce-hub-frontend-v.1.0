@@ -303,6 +303,7 @@ export default function ShopClient() {
               brands={sidebarBrands}
               ratingCounts={sidebarRatings}
               featuredProducts={catalogProducts}
+              showFeaturedProducts={false}
             />
           </div>
 
@@ -369,6 +370,7 @@ export default function ShopClient() {
                   brands={sidebarBrands}
                   ratingCounts={sidebarRatings}
                   featuredProducts={catalogProducts}
+                  showFeaturedProducts={false}
                 />
               </div>
             </div>
