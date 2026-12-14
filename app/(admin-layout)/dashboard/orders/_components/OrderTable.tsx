@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Search, Eye } from "lucide-react";
 import type { AdminOrder, AdminOrderStatus } from "../../_lib/adminTypes";
 import StatusBadge from "../../_components/StatusBadge";
@@ -110,11 +109,34 @@ export default function OrderTable({
                     </div>
                   </td>
                   <td className="px-4 py-3.5">
-                    <div className="font-medium text-black">
-                      {order.items.reduce((sum, i) => sum + i.qty, 0)} item(s)
-                    </div>
-                    <div className="max-w-[200px] truncate text-[11px] text-[#767676]">
-                      {order.items.map((i) => i.title).join(", ")}
+                    <div className="flex items-center gap-3">
+                      <div className="relative flex shrink-0 items-center">
+                        <img
+                          src={
+                            order.items[0]?.image ||
+                            "/images/shop/cat-accessories.jpg"
+                          }
+                          alt={order.items[0]?.title || "Ordered product"}
+                          onError={(e) => {
+                            e.currentTarget.src =
+                              "/images/shop/cat-accessories.jpg";
+                          }}
+                          className="h-10 w-10 rounded-[4px] border border-[#ebebeb] bg-[#fafafa] object-contain p-0.5"
+                        />
+                        {order.items.length > 1 && (
+                          <span className=" -bottom-1 -right-1 absolute flex h-4 min-w-[16px] items-center justify-center rounded-full bg-black px-1 text-[9.5px] font-semibold text-white">
+                            +{order.items.length - 1}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-medium text-black">
+                          {order.items.reduce((sum, i) => sum + i.qty, 0)} item(s)
+                        </div>
+                        <div className="max-w-[180px] truncate text-[11px] text-[#767676]">
+                          {order.items.map((i) => i.title).join(", ")}
+                        </div>
+                      </div>
                     </div>
                   </td>
                   <td className="px-4 py-3.5">

@@ -52,7 +52,7 @@ export default function OrdersPage() {
         items: o.items.map((it) => ({
           productId: it.product,
           title: it.title,
-          image: it.image,
+          image: it.image || "/images/shop/cat-accessories.jpg",
           qty: it.qty,
           price: it.price,
           categoriesLabel: it.categoriesLabel,
