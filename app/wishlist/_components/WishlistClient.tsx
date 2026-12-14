@@ -7,10 +7,12 @@ import { DigicDealProduct } from "@/app/(home)/_components/digic-deals/digicDeal
 import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import { useAppDispatch } from "@/lib/hooks/redux";
 import { removeWishlistLocal } from "@/lib/feature/commerce/cartSlice";
+import { WishlistSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 export default function WishlistClient() {
   const dispatch = useAppDispatch();
-  const { wishlist, addProductToCart, toggleProductWishlist } = useCartActions();
+  const { wishlist, isHydrated, addProductToCart, toggleProductWishlist } =
+    useCartActions();
 
   const items: DigicDealProduct[] = wishlist.map((w) => ({
     id: w.id,
@@ -56,6 +58,10 @@ export default function WishlistClient() {
       setTimeout(() => setCopied(false), 2000);
     }
   };
+
+  if (!isHydrated) {
+    return <WishlistSkeleton />;
+  }
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 pb-16 font-poppins text-[13px] text-[#636363] sm:px-6 lg:px-8">

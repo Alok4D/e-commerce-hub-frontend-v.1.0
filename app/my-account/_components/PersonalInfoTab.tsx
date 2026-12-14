@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, Trash2, CheckCircle2, Pencil } from "lucide-react";
 import { AccountUser, GenderOption } from "./myAccountData";
 import { getErrorMessage } from "@/lib/utils/getErrorMessage";

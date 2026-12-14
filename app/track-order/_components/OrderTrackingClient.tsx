@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Package, CheckCircle2, Clock, Truck } from "lucide-react";
 import { useTrackOrderMutation } from "@/lib/feature/commerce/commerceApi";
+import { OrderTrackingResultSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 interface TrackingStep {
   label: string;
@@ -154,8 +155,11 @@ export default function OrderTrackingClient() {
           </div>
         </form>
 
+        {/* Tracking Result Skeleton */}
+        {isLoading && <OrderTrackingResultSkeleton />}
+
         {/* Tracking Result */}
-        {result && (
+        {!isLoading && result && (
           <div className="mt-8 border-t border-[#ebebeb] pt-7">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border border-[#ebebeb] bg-[#fafafa] p-4">
               <div>

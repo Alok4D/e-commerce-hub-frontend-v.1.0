@@ -4,6 +4,7 @@ import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
 import Footer from "@/app/(home)/_components/Footer";
 import OrderTrackingClient from "./_components/OrderTrackingClient";
+import { OrderTrackingSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 export default function TrackOrderPage() {
   return (
@@ -27,13 +28,7 @@ export default function TrackOrderPage() {
         </div>
       </div>
 
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-[1440px] px-4 py-16 text-center text-[13px] text-[#636363]">
-            Loading order tracking...
-          </div>
-        }
-      >
+      <Suspense fallback={<OrderTrackingSkeleton />}>
         <OrderTrackingClient />
       </Suspense>
       <Footer />

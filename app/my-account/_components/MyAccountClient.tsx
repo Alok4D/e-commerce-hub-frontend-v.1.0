@@ -33,19 +33,23 @@ import {
 import { logOut, updateUser } from "@/lib/feature/auth/authSlice";
 import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import { parseMoney } from "@/lib/feature/commerce/cartSlice";
+import { MyAccountSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 export default function MyAccountClient() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { addProductToCart } = useCartActions();
-  const { user: authUser, isAuthenticated } = useAppSelector(
-    (state) => state.auth
-  );
+  const {
+    user: authUser,
+    isAuthenticated,
+    isHydrated: authHydrated,
+  } = useAppSelector((state) => state.auth);
 
   const { data: meData } = useGetMeQuery(undefined, { skip: !isAuthenticated });
-  const { data: myOrdersRes } = useGetMyOrdersQuery(undefined, {
-    skip: !isAuthenticated,
-  });
+  const { data: myOrdersRes, isLoading: loadingOrders } = useGetMyOrdersQuery(
+    undefined,
+    { skip: !isAuthenticated }
+  );
   const { data: myAddressesRes } = useGetMyAddressesQuery(undefined, {
     skip: !isAuthenticated,
   });
@@ -261,6 +265,10 @@ export default function MyAccountClient() {
       router.push("/");
     }
   };
+
+  if (!authHydrated || (isAuthenticated && loadingOrders && !myOrdersRes)) {
+    return <MyAccountSkeleton />;
+  }
 
   return (
     <section className="pb-20 font-poppins text-[13px] text-[#636363]">

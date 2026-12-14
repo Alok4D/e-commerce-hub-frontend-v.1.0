@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   useGetAllOrdersAdminQuery,
   useUpdateOrderStatusAdminMutation,
@@ -15,6 +15,7 @@ import type {
 import AdminPageHeader from "../_components/AdminPageHeader";
 import OrderTable from "./_components/OrderTable";
 import OrderDetailModal from "./_components/OrderDetailModal";
+import { AdminTableSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 export default function OrdersPage() {
 
@@ -22,7 +23,8 @@ export default function OrdersPage() {
   const isAdminAuth = isAuthenticated && user?.role === "admin";
 
   const { data: localData, hydrated, updateStore, resetDemoData } = useAdminStore();
-  const { data: apiOrders } = useGetAllOrdersAdminQuery(undefined, { skip: !isAdminAuth });
+  const { data: apiOrders, isLoading: loadingOrders } =
+    useGetAllOrdersAdminQuery(undefined, { skip: !isAdminAuth });
   const [updateOrderStatus] = useUpdateOrderStatusAdminMutation();
 
   const [search, setSearch] = useState("");
@@ -121,8 +123,8 @@ export default function OrdersPage() {
         onResetDemo={!isAdminAuth ? resetDemoData : undefined}
       />
 
-      {!hydrated ? (
-        <div className="h-64 animate-pulse rounded-[6px] border border-[#ebebeb] bg-white" />
+      {!hydrated || (isAdminAuth && loadingOrders && !apiOrders) ? (
+        <AdminTableSkeleton />
       ) : (
         <OrderTable
           orders={filteredOrders}

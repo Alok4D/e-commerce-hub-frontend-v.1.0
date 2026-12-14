@@ -14,15 +14,20 @@ import {
 import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import {
   useGetMyAddressesQuery,
+  useGetMyCartQuery,
   useValidateCouponMutation,
 } from "@/lib/feature/commerce/commerceApi";
+import { CartSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 export default function CartClient() {
   const dispatch = useAppDispatch();
-  const { isAuthenticated } = useAppSelector((s) => s.auth);
+  const { isAuthenticated, isHydrated: authHydrated } = useAppSelector(
+    (s) => s.auth
+  );
   const {
     items,
     appliedCoupon,
+    isHydrated: cartHydrated,
     updateCartItemQuantity,
     removeCartItem,
     clearCart,
@@ -30,6 +35,10 @@ export default function CartClient() {
 
   const [validateCoupon, { isLoading: isValidatingCoupon }] =
     useValidateCouponMutation();
+  const { data: apiCartRes, isLoading: loadingCart } = useGetMyCartQuery(
+    undefined,
+    { skip: !isAuthenticated }
+  );
   const { data: addrRes } = useGetMyAddressesQuery(undefined, {
     skip: !isAuthenticated,
   });
@@ -163,6 +172,14 @@ export default function CartClient() {
     FREE_SHIPPING_THRESHOLD - subtotal
   );
   const qualifiesFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
+
+  if (
+    !cartHydrated ||
+    !authHydrated ||
+    (isAuthenticated && loadingCart && !apiCartRes && items.length === 0)
+  ) {
+    return <CartSkeleton />;
+  }
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 pb-16 font-poppins text-[13px] text-[#636363] sm:px-6 lg:px-8">

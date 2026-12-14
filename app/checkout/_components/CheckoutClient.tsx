@@ -25,10 +25,12 @@ import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import {
   useCreateOrderMutation,
   useGetMyAddressesQuery,
+  useGetMyCartQuery,
   useSendCheckoutOtpMutation,
   useValidateCouponMutation,
   useVerifyCheckoutOtpMutation,
 } from "@/lib/feature/commerce/commerceApi";
+import { CheckoutSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 const PAYMENT_OPTIONS = [
   {
@@ -38,6 +40,9 @@ const PAYMENT_OPTIONS = [
       "Pay with cash upon delivery. Available across all eligible delivery locations after email OTP verification.",
   },
 ] as const;
+
+const FIELD_INPUT_CLASS =
+  "h-[46px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black";
 
 function splitName(fullName?: string): { first: string; last: string } {
   const parts = (fullName || "").trim().split(/\s+/).filter(Boolean);
@@ -61,11 +66,22 @@ function getErrMessage(err: unknown, fallback: string): string {
 export default function CheckoutClient() {
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
-  const { isAuthenticated, user } = useAppSelector((s) => s.auth);
-  const { items, appliedCoupon, clearCart } = useCartActions();
+  const { isAuthenticated, user, isHydrated: authHydrated } = useAppSelector(
+    (s) => s.auth
+  );
+  const {
+    items,
+    appliedCoupon,
+    isHydrated: cartHydrated,
+    clearCart,
+  } = useCartActions();
 
   const [loginMutation, { isLoading: isLoggingIn }] = useLoginMutation();
   const { data: meRes } = useGetMeQuery(undefined, { skip: !isAuthenticated });
+  const { data: apiCartRes, isLoading: loadingCart } = useGetMyCartQuery(
+    undefined,
+    { skip: !isAuthenticated }
+  );
   const { data: addressesRes } = useGetMyAddressesQuery(undefined, {
     skip: !isAuthenticated,
   });
@@ -452,6 +468,14 @@ export default function CheckoutClient() {
     );
   }
 
+  if (
+    !cartHydrated ||
+    !authHydrated ||
+    (isAuthenticated && loadingCart && !apiCartRes && items.length === 0)
+  ) {
+    return <CheckoutSkeleton />;
+  }
+
   if (items.length === 0) {
     return (
       <main className="mx-auto max-w-[1440px] px-4 pb-20 font-poppins text-[13px] text-[#636363] sm:px-6 lg:px-8">
@@ -510,7 +534,7 @@ export default function CheckoutClient() {
                 </p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-[12.5px] font-medium text-black">
+                    <label className="mb-2 block text-[13px] font-medium text-black">
                       Email <span className="text-[#F03333]">*</span>
                     </label>
                     <input
@@ -518,11 +542,12 @@ export default function CheckoutClient() {
                       required
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      className="h-[38px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
+                      placeholder="Enter your email"
+                      className={FIELD_INPUT_CLASS}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-[12.5px] font-medium text-black">
+                    <label className="mb-2 block text-[13px] font-medium text-black">
                       Password <span className="text-[#F03333]">*</span>
                     </label>
                     <input
@@ -530,7 +555,8 @@ export default function CheckoutClient() {
                       required
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
-                      className="h-[38px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
+                      placeholder="Enter your password"
+                      className={FIELD_INPUT_CLASS}
                     />
                   </div>
                 </div>
@@ -575,18 +601,18 @@ export default function CheckoutClient() {
               <p className="mb-3 text-[12.5px] text-[#636363]">
                 Enter your coupon code below to apply an instant discount.
               </p>
-              <div className="flex flex-wrap items-end gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <input
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
-                  placeholder="Coupon code"
-                  className="h-[38px] min-w-[180px] flex-1 border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
+                  placeholder="Enter coupon code"
+                  className={`${FIELD_INPUT_CLASS} min-w-[200px] flex-1`}
                 />
                 <button
                   type="submit"
                   disabled={isValidatingCoupon}
-                  className="h-[38px] cursor-pointer bg-black px-5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
+                  className="h-[46px] cursor-pointer bg-black px-6 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
                 >
                   {isValidatingCoupon ? "Checking..." : "Apply coupon"}
                 </button>
@@ -607,263 +633,298 @@ export default function CheckoutClient() {
         className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start"
       >
         {/* Left: Billing Details */}
-        <div className="lg:col-span-7">
-          <h2 className="mb-7 border-b border-[#ebebeb] pb-3 text-[22px] font-medium text-black">
+        <div className="border border-[#ebebeb] bg-white p-6 sm:p-8 lg:col-span-7">
+          <h2 className="mb-6 border-b border-[#ebebeb] pb-3.5 text-[22px] font-medium text-black">
             Billing details
           </h2>
 
-          <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-            <div className="mb-[30px]">
-              <label className="mb-[10px] block text-[13px] font-medium text-black">
-                First name <span className="text-[#F03333]">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={form.firstName}
-                onChange={(e) =>
-                  setForm({ ...form, firstName: e.target.value })
-                }
-                className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-              />
-            </div>
-
-            <div className="mb-[30px]">
-              <label className="mb-[10px] block text-[13px] font-medium text-black">
-                Last name <span className="text-[#F03333]">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={form.lastName}
-                onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-              />
-            </div>
-          </div>
-
-          <div className="mb-[30px]">
-            <label className="mb-[10px] block text-[13px] font-medium text-black">
-              Company name (optional)
-            </label>
-            <input
-              type="text"
-              value={form.company}
-              onChange={(e) => setForm({ ...form, company: e.target.value })}
-              className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-            />
-          </div>
-
-          <div className="mb-[30px]">
-            <label className="mb-[10px] block text-[13px] font-medium text-black">
-              Country / Region <span className="text-[#F03333]">*</span>
-            </label>
-            <select
-              value={form.country}
-              onChange={(e) => setForm({ ...form, country: e.target.value })}
-              className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-            >
-              <option>Bangladesh</option>
-              <option>United States (US)</option>
-              <option>United Kingdom (UK)</option>
-              <option>Canada</option>
-              <option>Australia</option>
-            </select>
-          </div>
-
-          <div className="mb-[30px]">
-            <label className="mb-[10px] block text-[13px] font-medium text-black">
-              Street address <span className="text-[#F03333]">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={form.street1}
-              onChange={(e) => setForm({ ...form, street1: e.target.value })}
-              placeholder="House number and street name"
-              className="mb-3 h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
-            />
-            <input
-              type="text"
-              value={form.street2}
-              onChange={(e) => setForm({ ...form, street2: e.target.value })}
-              placeholder="Apartment, suite, unit, etc. (optional)"
-              className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
-            />
-          </div>
-
-          <div className="mb-[30px]">
-            <label className="mb-[10px] block text-[13px] font-medium text-black">
-              Town / City <span className="text-[#F03333]">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={form.city}
-              onChange={(e) => setForm({ ...form, city: e.target.value })}
-              className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-            />
-          </div>
-
-          <div className="mb-[30px]">
-            <label className="mb-[10px] block text-[13px] font-medium text-black">
-              Division / State <span className="text-[#F03333]">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={form.state}
-              onChange={(e) => setForm({ ...form, state: e.target.value })}
-              className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-            />
-          </div>
-
-          <div className="mb-[30px]">
-            <label className="mb-[10px] block text-[13px] font-medium text-black">
-              Postcode / ZIP <span className="text-[#F03333]">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={form.postcode}
-              onChange={(e) => setForm({ ...form, postcode: e.target.value })}
-              className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-            <div className="mb-[30px]">
-              <label className="mb-[10px] block text-[13px] font-medium text-black">
-                Phone <span className="text-[#F03333]">*</span>
-              </label>
-              <input
-                type="tel"
-                required
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-              />
-            </div>
-
-            <div className="mb-[30px]">
-              <label className="mb-[10px] block text-[13px] font-medium text-black">
-                Email address <span className="text-[#F03333]">*</span>
-              </label>
-              <input
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none transition-colors focus:border-black"
-              />
-            </div>
-          </div>
-
-          {/* Ship to a different address */}
-          <div className="mb-[24px]">
-            <label className="inline-flex cursor-pointer items-center gap-2.5 text-[15px] font-medium text-black">
-              <input
-                type="checkbox"
-                checked={shipDifferent}
-                onChange={(e) => setShipDifferent(e.target.checked)}
-                className="h-4 w-4 accent-black"
-              />
-              <span>Ship to a different address?</span>
-            </label>
-
-            {shipDifferent && (
-              <div className="mt-5 grid grid-cols-1 gap-x-6 border-l-2 border-[#ebebeb] pl-5 sm:grid-cols-2">
-                <div className="mb-[24px]">
-                  <label className="mb-[10px] block text-[13px] font-medium text-black">
-                    Recipient First name
-                  </label>
-                  <input
-                    type="text"
-                    value={altShipping.firstName}
-                    onChange={(e) =>
-                      setAltShipping({
-                        ...altShipping,
-                        firstName: e.target.value,
-                      })
-                    }
-                    className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
-                  />
-                </div>
-                <div className="mb-[24px]">
-                  <label className="mb-[10px] block text-[13px] font-medium text-black">
-                    Recipient Last name
-                  </label>
-                  <input
-                    type="text"
-                    value={altShipping.lastName}
-                    onChange={(e) =>
-                      setAltShipping({
-                        ...altShipping,
-                        lastName: e.target.value,
-                      })
-                    }
-                    className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
-                  />
-                </div>
-                <div className="mb-[24px] sm:col-span-2">
-                  <label className="mb-[10px] block text-[13px] font-medium text-black">
-                    Recipient Street address{" "}
-                    <span className="text-[#F03333]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={altShipping.street1}
-                    onChange={(e) =>
-                      setAltShipping({
-                        ...altShipping,
-                        street1: e.target.value,
-                      })
-                    }
-                    placeholder="House number and street name"
-                    className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
-                  />
-                </div>
-                <div className="mb-[24px]">
-                  <label className="mb-[10px] block text-[13px] font-medium text-black">
-                    Town / City <span className="text-[#F03333]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={altShipping.city}
-                    onChange={(e) =>
-                      setAltShipping({ ...altShipping, city: e.target.value })
-                    }
-                    className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
-                  />
-                </div>
-                <div className="mb-[24px]">
-                  <label className="mb-[10px] block text-[13px] font-medium text-black">
-                    Recipient Phone
-                  </label>
-                  <input
-                    type="tel"
-                    value={altShipping.phone}
-                    onChange={(e) =>
-                      setAltShipping({ ...altShipping, phone: e.target.value })
-                    }
-                    className="h-[40px] w-full border-b-2 border-[#e9e9e9] bg-transparent text-[13px] text-black outline-none focus:border-black"
-                  />
-                </div>
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  First name <span className="text-[#F03333]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.firstName}
+                  onChange={(e) =>
+                    setForm({ ...form, firstName: e.target.value })
+                  }
+                  placeholder="Enter first name"
+                  className={FIELD_INPUT_CLASS}
+                />
               </div>
-            )}
-          </div>
 
-          <div className="mb-[20px]">
-            <label className="mb-[10px] block text-[13px] font-medium text-black">
-              Order notes (optional)
-            </label>
-            <textarea
-              rows={4}
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="Notes about your order, e.g. special notes for delivery."
-              className="w-full border border-[#e5e5e5] bg-transparent p-3 text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
-            />
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  Last name <span className="text-[#F03333]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.lastName}
+                  onChange={(e) =>
+                    setForm({ ...form, lastName: e.target.value })
+                  }
+                  placeholder="Enter last name"
+                  className={FIELD_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  Company name (optional)
+                </label>
+                <input
+                  type="text"
+                  value={form.company}
+                  onChange={(e) =>
+                    setForm({ ...form, company: e.target.value })
+                  }
+                  placeholder="Company or store name"
+                  className={FIELD_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  Country / Region <span className="text-[#F03333]">*</span>
+                </label>
+                <select
+                  value={form.country}
+                  onChange={(e) =>
+                    setForm({ ...form, country: e.target.value })
+                  }
+                  className={FIELD_INPUT_CLASS}
+                >
+                  <option>Bangladesh</option>
+                  <option>United States (US)</option>
+                  <option>United Kingdom (UK)</option>
+                  <option>Canada</option>
+                  <option>Australia</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-[13px] font-medium text-black">
+                Street address <span className="text-[#F03333]">*</span>
+              </label>
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  required
+                  value={form.street1}
+                  onChange={(e) =>
+                    setForm({ ...form, street1: e.target.value })
+                  }
+                  placeholder="House number and street name"
+                  className={FIELD_INPUT_CLASS}
+                />
+                <input
+                  type="text"
+                  value={form.street2}
+                  onChange={(e) =>
+                    setForm({ ...form, street2: e.target.value })
+                  }
+                  placeholder="Apartment, suite, unit, etc. (optional)"
+                  className={FIELD_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  Town / City <span className="text-[#F03333]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  placeholder="e.g. Dhaka"
+                  className={FIELD_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  Division / State <span className="text-[#F03333]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.state}
+                  onChange={(e) => setForm({ ...form, state: e.target.value })}
+                  placeholder="e.g. Dhaka"
+                  className={FIELD_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  Postcode / ZIP <span className="text-[#F03333]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.postcode}
+                  onChange={(e) =>
+                    setForm({ ...form, postcode: e.target.value })
+                  }
+                  placeholder="e.g. 1205"
+                  className={FIELD_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  Phone <span className="text-[#F03333]">*</span>
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  placeholder="e.g. +880 17..."
+                  className={FIELD_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-[13px] font-medium text-black">
+                  Email address <span className="text-[#F03333]">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="you@example.com"
+                  className={FIELD_INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            {/* Ship to a different address */}
+            <div className="border-t border-[#ebebeb] pt-5">
+              <label className="inline-flex cursor-pointer items-center gap-2.5 text-[14.5px] font-medium text-black">
+                <input
+                  type="checkbox"
+                  checked={shipDifferent}
+                  onChange={(e) => setShipDifferent(e.target.checked)}
+                  className="h-4 w-4 accent-black"
+                />
+                <span>Ship to a different address?</span>
+              </label>
+
+              {shipDifferent && (
+                <div className="mt-4 grid grid-cols-1 gap-4 border border-[#ebebeb] bg-[#fafafa] p-5 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-[13px] font-medium text-black">
+                      Recipient First name
+                    </label>
+                    <input
+                      type="text"
+                      value={altShipping.firstName}
+                      onChange={(e) =>
+                        setAltShipping({
+                          ...altShipping,
+                          firstName: e.target.value,
+                        })
+                      }
+                      placeholder="First name"
+                      className={FIELD_INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-[13px] font-medium text-black">
+                      Recipient Last name
+                    </label>
+                    <input
+                      type="text"
+                      value={altShipping.lastName}
+                      onChange={(e) =>
+                        setAltShipping({
+                          ...altShipping,
+                          lastName: e.target.value,
+                        })
+                      }
+                      placeholder="Last name"
+                      className={FIELD_INPUT_CLASS}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-2 block text-[13px] font-medium text-black">
+                      Recipient Street address{" "}
+                      <span className="text-[#F03333]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={altShipping.street1}
+                      onChange={(e) =>
+                        setAltShipping({
+                          ...altShipping,
+                          street1: e.target.value,
+                        })
+                      }
+                      placeholder="House number and street name"
+                      className={FIELD_INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-[13px] font-medium text-black">
+                      Town / City <span className="text-[#F03333]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={altShipping.city}
+                      onChange={(e) =>
+                        setAltShipping({ ...altShipping, city: e.target.value })
+                      }
+                      placeholder="e.g. Chattogram"
+                      className={FIELD_INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-[13px] font-medium text-black">
+                      Recipient Phone
+                    </label>
+                    <input
+                      type="tel"
+                      value={altShipping.phone}
+                      onChange={(e) =>
+                        setAltShipping({
+                          ...altShipping,
+                          phone: e.target.value,
+                        })
+                      }
+                      placeholder="Phone number"
+                      className={FIELD_INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-2 block text-[13px] font-medium text-black">
+                Order notes (optional)
+              </label>
+              <textarea
+                rows={4}
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                placeholder="Notes about your order, e.g. special notes for delivery."
+                className="w-full border border-[#e4e4e4] bg-white p-4 text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black"
+              />
+            </div>
           </div>
         </div>
 

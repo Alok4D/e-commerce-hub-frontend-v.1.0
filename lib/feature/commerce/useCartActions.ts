@@ -24,7 +24,9 @@ import type { DigicDealProduct } from "@/app/(home)/_components/digic-deals/digi
 export function useCartActions() {
   const dispatch = useAppDispatch();
   const { isAuthenticated } = useAppSelector((s) => s.auth);
-  const { items, wishlist, appliedCoupon } = useAppSelector((s) => s.cart);
+  const { items, wishlist, appliedCoupon, isHydrated } = useAppSelector(
+    (s) => s.cart
+  );
 
   const [upsertCartApi] = useUpsertCartItemMutation();
   const [removeCartApi] = useRemoveCartItemMutation();
@@ -228,6 +230,7 @@ export function useCartActions() {
     items,
     wishlist,
     appliedCoupon,
+    isHydrated,
     addProductToCart,
     updateCartItemQuantity,
     removeCartItem,

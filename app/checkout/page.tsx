@@ -4,6 +4,7 @@ import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
 import Footer from "@/app/(home)/_components/Footer";
 import CheckoutClient from "./_components/CheckoutClient";
+import { CheckoutSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 export default function CheckoutPage() {
   return (
@@ -34,13 +35,7 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-[1440px] px-4 py-16 text-center text-[13px] text-[#636363]">
-            Loading checkout...
-          </div>
-        }
-      >
+      <Suspense fallback={<CheckoutSkeleton />}>
         <CheckoutClient />
       </Suspense>
       <Footer />
