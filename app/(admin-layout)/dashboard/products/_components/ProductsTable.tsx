@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Search, Eye, Pencil, Trash2, Flame } from "lucide-react";
+import { Search, Eye, Pencil, Trash2, Flame, Share2 } from "lucide-react";
 import type {
   AdminBrand,
   AdminCategory,
@@ -24,6 +24,7 @@ interface ProductsTableProps {
     val: "all" | "in-stock" | "out-of-stock"
   ) => void;
   onPreview: (product: AdminProduct) => void;
+  onPostFacebook: (product: AdminProduct) => void;
   onDelete: (id: string) => void;
 }
 
@@ -40,6 +41,7 @@ export default function ProductsTable({
   stockFilter,
   onStockFilterChange,
   onPreview,
+  onPostFacebook,
   onDelete,
 }: ProductsTableProps) {
   return (
@@ -226,6 +228,23 @@ export default function ProductsTable({
                           aria-label={`Preview ${product.title}`}
                         >
                           <Eye className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onPostFacebook(product)}
+                          title={
+                            product.fbPostId
+                              ? "Posted on Facebook — Click to share again"
+                              : "Post to Facebook Page with AI"
+                          }
+                          className={`relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border transition-colors ${
+                            product.fbPostId
+                              ? "border-[#1877F2]/40 bg-blue-50 text-[#1877F2] hover:bg-[#1877F2] hover:text-white"
+                              : "border-[#e4e4e4] text-[#636363] hover:border-[#1877F2] hover:text-[#1877F2]"
+                          }`}
+                          aria-label={`Post ${product.title} to Facebook`}
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
                         </button>
                         <Link
                           href={`/dashboard/products/${product.id}/edit`}

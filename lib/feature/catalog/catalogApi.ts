@@ -56,6 +56,10 @@ export interface BackendProduct {
   popularity: number;
   status: "published" | "draft";
   isHot: boolean;
+  fbPostId?: string;
+  fbPostUrl?: string;
+  fbPostedAt?: string;
+  fbLastCaption?: string;
   createdAt?: string;
 }
 
@@ -340,6 +344,69 @@ export const catalogApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Products", "Storefront", "Dashboard"],
     }),
+
+    getFacebookStatus: builder.query<
+      ApiResponse<{
+        connected: boolean;
+        pageId?: string;
+        pageName?: string;
+        message: string;
+      }>,
+      void
+    >({
+      query: () => ({
+        url: "/products/facebook/status",
+        method: "GET",
+      }),
+    }),
+
+    generateAiFbCaption: builder.mutation<
+      ApiResponse<{
+        caption: string;
+        language: "banglish" | "bn" | "en";
+        provider: "gemini" | "template";
+      }>,
+      {
+        title: string;
+        regularPrice: number;
+        salePrice?: number | null;
+        categoryName?: string;
+        brandName?: string;
+        warranty?: string;
+        moq?: number;
+        description?: string;
+        specs?: string[];
+        tags?: string[];
+        slug?: string;
+        language?: "banglish" | "bn" | "en";
+      }
+    >({
+      query: (body) => ({
+        url: "/products/ai-fb-caption",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    publishProductToFacebook: builder.mutation<
+      ApiResponse<{
+        product: BackendProduct;
+        fbPostId: string;
+        fbPostUrl: string;
+        fbPostedAt: string;
+        caption: string;
+        pageName: string;
+        usedPhotoPost: boolean;
+      }>,
+      { id: string; caption?: string; language?: "banglish" | "bn" | "en" }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/products/${id}/facebook-post`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Products", "Dashboard"],
+    }),
   }),
 });
 
@@ -365,4 +432,7 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
+  useGetFacebookStatusQuery,
+  useGenerateAiFbCaptionMutation,
+  usePublishProductToFacebookMutation,
 } = catalogApi;

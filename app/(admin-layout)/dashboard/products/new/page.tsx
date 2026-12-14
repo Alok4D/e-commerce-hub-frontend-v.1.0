@@ -8,8 +8,10 @@ import {
   useGetCategoriesQuery,
   useGetBrandsQuery,
   useCreateProductMutation,
+  usePublishProductToFacebookMutation,
 } from "@/lib/feature/catalog/catalogApi";
 import { useAppSelector } from "@/lib/hooks/redux";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 import { useAdminStore } from "../../_lib/useAdminStore";
 import { mapAdminProductToPayload } from "../../_lib/adminMappers";
 import AdminPageHeader from "../../_components/AdminPageHeader";
@@ -24,6 +26,7 @@ export default function AddProductPage() {
   const { data: apiCats } = useGetCategoriesQuery(undefined, { skip: !isAdminAuth });
   const { data: apiBrands } = useGetBrandsQuery(undefined, { skip: !isAdminAuth });
   const [createProduct] = useCreateProductMutation();
+  const [publishToFacebook] = usePublishProductToFacebookMutation();
 
   const categories =
     isAdminAuth && apiCats?.data
@@ -72,9 +75,30 @@ export default function AddProductPage() {
           initialProduct={null}
           categories={categories}
           brands={brands}
-          onSave={async (product) => {
+          onSave={async (product, _isEdit, fbOptions) => {
             if (isAdminAuth) {
-              await createProduct(mapAdminProductToPayload(product)).unwrap();
+              const createdRes = await createProduct(
+                mapAdminProductToPayload(product)
+              ).unwrap();
+              const savedId = createdRes.data?._id;
+              if (fbOptions?.publishToFacebook && savedId) {
+                try {
+                  await publishToFacebook({
+                    id: savedId,
+                    caption: fbOptions.caption.trim() || undefined,
+                    language: fbOptions.language,
+                  }).unwrap();
+                } catch (fbErr) {
+                  const fbMsg = getErrorMessage(
+                    fbErr,
+                    "Product was saved, but Facebook auto-post failed."
+                  );
+                  router.push(
+                    `/dashboard/products/${savedId}/edit?fbError=${encodeURIComponent(fbMsg)}`
+                  );
+                  return;
+                }
+              }
               router.push("/dashboard/products");
               return;
             }

@@ -47,6 +47,10 @@ export function mapBackendProductToAdmin(p: BackendProduct): AdminProduct {
     rating: p.rating ?? 5,
     reviewsCount: p.reviewsCount ?? 0,
     status: p.status || "published",
+    fbPostId: p.fbPostId || undefined,
+    fbPostUrl: p.fbPostUrl || undefined,
+    fbPostedAt: p.fbPostedAt || undefined,
+    fbLastCaption: p.fbLastCaption || undefined,
     createdAt: p.createdAt?.slice(0, 10) || "",
   };
 }

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Flame, Plus, X, Save } from "lucide-react";
+import { Flame, Plus, X, Save, Share2 } from "lucide-react";
 import type {
   AdminBrand,
   AdminCategory,
@@ -15,12 +15,25 @@ import {
 } from "../../_lib/adminSeedData";
 import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 import ImageUploadField from "../../_components/ImageUploadField";
+import FacebookPostComposer, {
+  type FbLanguageOption,
+} from "./FacebookPostComposer";
+
+export interface ProductFbPublishOptions {
+  publishToFacebook: boolean;
+  caption: string;
+  language: FbLanguageOption;
+}
 
 interface ProductEditorFormProps {
   initialProduct: AdminProduct | null;
   categories: AdminCategory[];
   brands: AdminBrand[];
-  onSave: (product: AdminProduct, isEdit: boolean) => void | Promise<void>;
+  onSave: (
+    product: AdminProduct,
+    isEdit: boolean,
+    fbOptions?: ProductFbPublishOptions
+  ) => void | Promise<void>;
 }
 
 const slugify = (val: string) =>
@@ -103,6 +116,11 @@ export default function ProductEditorForm({
   );
   const [homeSections, setHomeSections] = useState<HomePlacementKey[]>(
     initialProduct?.homeSections ?? ["latest"]
+  );
+  const [publishToFacebook, setPublishToFacebook] = useState(false);
+  const [fbLanguage, setFbLanguage] = useState<FbLanguageOption>("banglish");
+  const [fbCaption, setFbCaption] = useState(
+    initialProduct?.fbLastCaption ?? ""
   );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -214,7 +232,11 @@ export default function ProductEditorForm({
     setError("");
     setSaving(true);
     try {
-      await onSave(payload, isEdit);
+      await onSave(payload, isEdit, {
+        publishToFacebook,
+        caption: fbCaption,
+        language: fbLanguage,
+      });
     } catch (err) {
       setError(getErrorMessage(err, "Failed to save product."));
     } finally {
@@ -627,6 +649,71 @@ export default function ProductEditorForm({
               <Flame className="h-3.5 w-3.5" />
               <span>{isHot ? "Hot Badge On" : "Mark as Hot Product"}</span>
             </button>
+          </div>
+
+          {/* Facebook Page & Gemini AI Post Card */}
+          <div className="rounded-[6px] border border-[#ebebeb] bg-white p-6">
+            <div className="flex items-center justify-between border-b border-[#f0f0f0] pb-3">
+              <div className="flex items-center gap-2">
+                <Share2 className="h-4 w-4 text-[#1877F2]" />
+                <h2 className="text-[15px] font-semibold text-black">
+                  Facebook &amp; Gemini AI Post
+                </h2>
+              </div>
+              {initialProduct?.fbPostId && (
+                <span className="rounded bg-blue-50 px-2 py-0.5 text-[10.5px] font-semibold text-[#1877F2]">
+                  FB Posted
+                </span>
+              )}
+            </div>
+
+            <div className="mt-4 space-y-4">
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-[4px] border border-[#e4e4e4] bg-[#fafafa] px-3 py-2.5 text-[12.5px] font-medium text-black">
+                <input
+                  type="checkbox"
+                  checked={publishToFacebook}
+                  onChange={(e) => setPublishToFacebook(e.target.checked)}
+                  className="h-4 w-4 accent-[#1877F2]"
+                />
+                <span>
+                  {isEdit
+                    ? "Post / Re-post to Facebook Page after saving"
+                    : "Auto-publish to Facebook Page after saving"}
+                </span>
+              </label>
+
+              <FacebookPostComposer
+                compact
+                productInput={{
+                  title,
+                  regularPrice: parsedRegular,
+                  salePrice: parsedSale > 0 ? parsedSale : undefined,
+                  categoryName:
+                    categories.find((c) => c.id === categoryId)?.name ||
+                    "Electronics",
+                  brandName:
+                    brands.find((b) => b.id === brandId)?.name || "Electro",
+                  warranty,
+                  moq: Math.max(1, Number(moq) || 1),
+                  description,
+                  specs: specsText
+                    .split("\n")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                  tags: tagsText
+                    .split(",")
+                    .map((t) => t.trim())
+                    .filter(Boolean),
+                  slug: slug.trim() || slugify(title),
+                  frontImage,
+                  fbPostUrl: initialProduct?.fbPostUrl,
+                }}
+                language={fbLanguage}
+                onChangeLanguage={setFbLanguage}
+                caption={fbCaption}
+                onChangeCaption={setFbCaption}
+              />
+            </div>
           </div>
 
           {/* Storefront Placements Card */}

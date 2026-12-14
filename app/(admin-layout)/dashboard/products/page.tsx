@@ -17,6 +17,7 @@ import AdminPageHeader from "../_components/AdminPageHeader";
 import ProductStatsStrip from "./_components/ProductStatsStrip";
 import ProductsTable from "./_components/ProductsTable";
 import ProductPreviewModal from "./_components/ProductPreviewModal";
+import FacebookPostModal from "./_components/FacebookPostModal";
 
 export default function ProductsPage() {
   const { isAuthenticated, user } = useAppSelector((s) => s.auth);
@@ -36,6 +37,7 @@ export default function ProductsPage() {
   const [brandFilter, setBrandFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState<"all" | "in-stock" | "out-of-stock">("all");
   const [previewProduct, setPreviewProduct] = useState<AdminProduct | null>(null);
+  const [fbPostProduct, setFbPostProduct] = useState<AdminProduct | null>(null);
 
   const products: AdminProduct[] = useMemo(() => {
     if (isAdminAuth && apiProds?.data) {
@@ -130,6 +132,7 @@ export default function ProductsPage() {
             stockFilter={stockFilter}
             onStockFilterChange={setStockFilter}
             onPreview={(product) => setPreviewProduct(product)}
+            onPostFacebook={(product) => setFbPostProduct(product)}
             onDelete={async (id) => {
               if (isAdminAuth) {
                 await deleteProduct(id);
@@ -150,6 +153,15 @@ export default function ProductsPage() {
           categories={categories}
           brands={brands}
           onClose={() => setPreviewProduct(null)}
+        />
+      )}
+
+      {fbPostProduct && (
+        <FacebookPostModal
+          product={fbPostProduct}
+          categories={categories}
+          brands={brands}
+          onClose={() => setFbPostProduct(null)}
         />
       )}
     </div>

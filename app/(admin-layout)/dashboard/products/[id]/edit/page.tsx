@@ -1,16 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, AlertCircle } from "lucide-react";
 import {
   useGetCategoriesQuery,
   useGetBrandsQuery,
   useGetProductBySlugQuery,
   useUpdateProductMutation,
+  usePublishProductToFacebookMutation,
 } from "@/lib/feature/catalog/catalogApi";
 import { useAppSelector } from "@/lib/hooks/redux";
+import { getErrorMessage } from "@/lib/utils/getErrorMessage";
 import { useAdminStore } from "../../../_lib/useAdminStore";
 import {
   mapAdminProductToPayload,
@@ -22,8 +24,15 @@ import ProductEditorForm from "../../_components/ProductEditorForm";
 export default function EditProductPage() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
   const { isAuthenticated, user } = useAppSelector((s) => s.auth);
   const isAdminAuth = isAuthenticated && user?.role === "admin";
+  const [fbWarning, setFbWarning] = useState("");
+
+  useEffect(() => {
+    const errParam = searchParams.get("fbError");
+    if (errParam) setFbWarning(errParam);
+  }, [searchParams]);
 
   const { data: localData, hydrated, updateStore } = useAdminStore();
   const { data: apiProductRes, isLoading: loadingProduct } =
@@ -31,6 +40,7 @@ export default function EditProductPage() {
   const { data: apiCats } = useGetCategoriesQuery(undefined, { skip: !isAdminAuth });
   const { data: apiBrands } = useGetBrandsQuery(undefined, { skip: !isAdminAuth });
   const [updateProduct] = useUpdateProductMutation();
+  const [publishToFacebook] = usePublishProductToFacebookMutation();
 
   const categories =
     isAdminAuth && apiCats?.data
@@ -77,6 +87,13 @@ export default function EditProductPage() {
         }
       />
 
+      {fbWarning && (
+        <div className="flex items-start gap-2.5 rounded-[6px] border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{fbWarning}</span>
+        </div>
+      )}
+
       {!hydrated || (isAdminAuth && loadingProduct) ? (
         <div className="h-96 animate-pulse rounded-[6px] border border-[#ebebeb] bg-white" />
       ) : !product ? (
@@ -99,12 +116,29 @@ export default function EditProductPage() {
           initialProduct={product}
           categories={categories}
           brands={brands}
-          onSave={async (updated) => {
+          onSave={async (updated, _isEdit, fbOptions) => {
             if (isAdminAuth) {
               await updateProduct({
                 id: updated.id,
                 body: mapAdminProductToPayload(updated),
               }).unwrap();
+              if (fbOptions?.publishToFacebook) {
+                try {
+                  await publishToFacebook({
+                    id: updated.id,
+                    caption: fbOptions.caption.trim() || undefined,
+                    language: fbOptions.language,
+                  }).unwrap();
+                } catch (fbErr) {
+                  setFbWarning(
+                    getErrorMessage(
+                      fbErr,
+                      "Product updated, but Facebook post failed."
+                    )
+                  );
+                  return;
+                }
+              }
               router.push("/dashboard/products");
               return;
             }

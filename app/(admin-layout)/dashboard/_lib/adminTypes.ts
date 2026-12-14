@@ -53,6 +53,10 @@ export interface AdminProduct {
   rating: number;
   reviewsCount: number;
   status: "published" | "draft";
+  fbPostId?: string;
+  fbPostUrl?: string;
+  fbPostedAt?: string;
+  fbLastCaption?: string;
   createdAt: string;
 }
 
