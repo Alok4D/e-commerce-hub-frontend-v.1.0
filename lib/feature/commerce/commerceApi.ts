@@ -38,7 +38,7 @@ export interface BackendOrder {
   };
   shippingMethod: string;
   paymentMethod: string;
-  paymentStatus: "Paid" | "Unpaid (COD)" | "Refunded";
+  paymentStatus: "Paid" | "Unpaid (COD)" | "Pending" | "Failed" | "Refunded";
   orderStatus:
     | "Pending"
     | "Processing"
@@ -51,6 +51,7 @@ export interface BackendOrder {
   totalAmount: number;
   couponCode?: string;
   otpVerified: boolean;
+  transactionId?: string;
   orderNotes?: string;
   items: Array<{
     product: string | { _id: string; slug?: string };
@@ -253,6 +254,45 @@ export const commerceApi = baseApi.injectEndpoints({
       query: ({ id, ...body }) => ({ url: `/orders/${id}/status`, method: "PATCH", body }),
       invalidatesTags: ["Orders", "Dashboard", "Products"],
     }),
+
+    // Stripe Payments
+    createStripeSession: builder.mutation<
+      ApiResponse<{
+        checkoutUrl: string;
+        sessionId: string;
+        orderNumber: string;
+        orderId: string;
+      }>,
+      Record<string, unknown>
+    >({
+      query: (body) => ({
+        url: "/payment/stripe/create-checkout-session",
+        method: "POST",
+        body,
+      }),
+    }),
+    verifyStripeSession: builder.mutation<
+      ApiResponse<BackendOrder>,
+      { sessionId: string }
+    >({
+      query: (body) => ({
+        url: "/payment/stripe/verify-session",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Orders", "Cart", "Products", "Dashboard", "Auth"],
+    }),
+    cancelStripeSession: builder.mutation<
+      ApiResponse<BackendOrder | null>,
+      { sessionId: string }
+    >({
+      query: (body) => ({
+        url: "/payment/stripe/cancel-session",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Orders"],
+    }),
     getAdminOverview: builder.query<
       ApiResponse<{
         stats: {
@@ -365,6 +405,9 @@ export const {
   useTrackOrderMutation,
   useGetAllOrdersAdminQuery,
   useUpdateOrderStatusAdminMutation,
+  useCreateStripeSessionMutation,
+  useVerifyStripeSessionMutation,
+  useCancelStripeSessionMutation,
   useGetAdminOverviewQuery,
   useGetProductReviewsQuery,
   useCheckReviewEligibilityQuery,

@@ -105,43 +105,38 @@ function StoreHydrator({ children }: { children: React.ReactNode }) {
     }
   }, [isAuthenticated, cartRes, dispatch]);
 
-  // Merge guest local wishlist into MongoDB wishlist on login, then keep synced
+  // Merge guest local wishlist into MongoDB wishlist on login once per user session
   useEffect(() => {
     if (!authHydrated || !cartHydrated || !isAuthenticated || !user?._id) {
       return;
     }
     if (!wishlistRes?.success || !wishlistRes.data?.products) return;
-
     if (
-      mergedWishlistUserRef.current !== user._id &&
-      !isMergingWishlistRef.current
+      mergedWishlistUserRef.current === user._id ||
+      isMergingWishlistRef.current
     ) {
-      mergedWishlistUserRef.current = user._id;
-      const serverIds = new Set(wishlistRes.data.products.map((p) => p._id));
-      const missingIds = localWishlistItems
-        .map((w) => w.backendProductId)
-        .filter((id): id is string => Boolean(id))
-        .filter((id) => !serverIds.has(id));
-
-      if (missingIds.length > 0) {
-        isMergingWishlistRef.current = true;
-        Promise.all(
-          missingIds.map((id) =>
-            toggleWishlist(id)
-              .unwrap()
-              .catch(() => null)
-          )
-        ).finally(() => {
-          isMergingWishlistRef.current = false;
-          refetchWishlist();
-        });
-        return;
-      }
+      return;
     }
 
-    if (!isMergingWishlistRef.current) {
-      const mapped = mapBackendWishlistToLocal(wishlistRes.data.products);
-      dispatch(setWishlistFromBackend(mapped));
+    mergedWishlistUserRef.current = user._id;
+    const serverIds = new Set(wishlistRes.data.products.map((p) => p._id));
+    const missingIds = localWishlistItems
+      .map((w) => w.backendProductId)
+      .filter((id): id is string => Boolean(id))
+      .filter((id) => !serverIds.has(id));
+
+    if (missingIds.length > 0) {
+      isMergingWishlistRef.current = true;
+      Promise.all(
+        missingIds.map((id) =>
+          toggleWishlist(id)
+            .unwrap()
+            .catch(() => null)
+        )
+      ).finally(() => {
+        isMergingWishlistRef.current = false;
+        refetchWishlist();
+      });
     }
   }, [
     authHydrated,
@@ -152,8 +147,16 @@ function StoreHydrator({ children }: { children: React.ReactNode }) {
     localWishlistItems,
     toggleWishlist,
     refetchWishlist,
-    dispatch,
   ]);
+
+  // Keep Redux wishlist synced from backend wishlist when authenticated
+  useEffect(() => {
+    if (!isAuthenticated || isMergingWishlistRef.current) return;
+    if (wishlistRes?.success && wishlistRes.data?.products) {
+      const mapped = mapBackendWishlistToLocal(wishlistRes.data.products);
+      dispatch(setWishlistFromBackend(mapped));
+    }
+  }, [isAuthenticated, wishlistRes, dispatch]);
 
   return <>{children}</>;
 }

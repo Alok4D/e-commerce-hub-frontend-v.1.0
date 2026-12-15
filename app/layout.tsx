@@ -23,8 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="font-sans antialiased">
+    <html lang="en" suppressHydrationWarning>
+      <body suppressHydrationWarning className="font-sans antialiased">
         <StoreProvider>
           <CompareProvider>
             <div className="min-h-screen flex flex-col">

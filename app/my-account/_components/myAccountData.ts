@@ -32,7 +32,12 @@ export interface OrderProductInfo {
   href: string;
 }
 
-export type OrderPaymentStatus = "Paid" | "Unpaid (COD)" | "Refunded";
+export type OrderPaymentStatus =
+  | "Paid"
+  | "Unpaid (COD)"
+  | "Pending"
+  | "Failed"
+  | "Refunded";
 export type OrderDeliveryStatus =
   | "Pending"
   | "Processing"

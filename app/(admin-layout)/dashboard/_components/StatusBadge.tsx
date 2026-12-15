@@ -37,6 +37,7 @@ export function getToneForStatus(status: string): BadgeTone {
     case "admin":
       return "blue";
     case "cancelled":
+    case "failed":
     case "blocked":
     case "refunded":
     case "hidden":

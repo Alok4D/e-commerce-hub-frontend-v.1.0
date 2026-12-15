@@ -45,7 +45,7 @@ export default function OrderDetailModal({
             <StatusBadge label={order.orderStatus} />
             <StatusBadge label={order.paymentStatus} />
             {order.otpVerified && (
-              <span className="inline-flex items-center gap-1 rounded-[4px] bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                 OTP Verified
               </span>
             )}
@@ -53,7 +53,7 @@ export default function OrderDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-[4px] p-1.5 text-[#767676] hover:bg-[#fafafa] hover:text-black"
+            className="cursor-pointer rounded-lg p-1.5 text-[#767676] hover:bg-[#fafafa] hover:text-black"
           >
             <X className="h-5 w-5" />
           </button>
@@ -173,6 +173,8 @@ export default function OrderDetailModal({
                   >
                     <option value="Paid">Paid</option>
                     <option value="Unpaid (COD)">Unpaid (COD)</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Failed">Failed</option>
                     <option value="Refunded">Refunded</option>
                   </select>
                 </div>

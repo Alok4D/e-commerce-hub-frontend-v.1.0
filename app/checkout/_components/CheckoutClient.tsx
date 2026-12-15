@@ -25,6 +25,7 @@ import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import {
   useCreateAddressMutation,
   useCreateOrderMutation,
+  useCreateStripeSessionMutation,
   useGetMyAddressesQuery,
   useGetMyCartQuery,
   useSendCheckoutOtpMutation,
@@ -35,10 +36,16 @@ import { CheckoutSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
 const PAYMENT_OPTIONS = [
   {
+    id: "stripe",
+    label: "Stripe (Credit / Debit Card)",
+    description:
+      "Pay securely via Stripe Hosted Checkout using Visa, Mastercard, or American Express. Instant confirmation without waiting for an OTP.",
+  },
+  {
     id: "cod",
     label: "Cash on delivery",
     description:
-      "Pay with cash upon delivery. Available across all eligible delivery locations after email OTP verification.",
+      "Pay with cash upon delivery. Available across all eligible delivery locations after a quick 6-digit email OTP verification.",
   },
 ] as const;
 
@@ -95,6 +102,8 @@ export default function CheckoutClient() {
     useVerifyCheckoutOtpMutation();
   const [createOrderApi, { isLoading: isPlacingOrder }] =
     useCreateOrderMutation();
+  const [createStripeSessionApi, { isLoading: isCreatingStripe }] =
+    useCreateStripeSessionMutation();
   const [createAddressApi] = useCreateAddressMutation();
 
   const [showLogin, setShowLogin] = useState(false);
@@ -117,7 +126,7 @@ export default function CheckoutClient() {
         : "free"
   );
   const [shipDifferent, setShipDifferent] = useState(false);
-  const [paymentMethod] = useState<"cod">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "stripe">("stripe");
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(
@@ -323,6 +332,77 @@ export default function CheckoutClient() {
     }
   };
 
+  const buildOrderPayload = () => {
+    const recipientName = shipDifferent
+      ? `${altShipping.firstName || form.firstName} ${altShipping.lastName || form.lastName}`.trim()
+      : `${form.firstName} ${form.lastName}`.trim();
+
+    const shippingLabel =
+      shippingMethod === "pickup"
+        ? "Store Pickup"
+        : subtotal >= FREE_SHIPPING_THRESHOLD
+          ? "Free Shipping"
+          : "Standard Delivery ($15)";
+
+    const streetAddress = shipDifferent
+      ? altShipping.street1.trim()
+      : [form.street1.trim(), form.street2.trim()].filter(Boolean).join(", ");
+    const cityVal = shipDifferent ? altShipping.city.trim() : form.city.trim();
+    const stateVal = shipDifferent
+      ? altShipping.state.trim() || form.state.trim()
+      : form.state.trim();
+    const postcodeVal = shipDifferent
+      ? altShipping.postcode.trim() || form.postcode.trim()
+      : form.postcode.trim();
+
+    return {
+      customerName: recipientName,
+      customerEmail: form.email.trim(),
+      customerPhone:
+        (shipDifferent && altShipping.phone.trim()) || form.phone.trim(),
+      shippingAddress: {
+        country: form.country,
+        division: stateVal,
+        district: cityVal,
+        upazila: cityVal,
+        streetAddress,
+        postcode: postcodeVal,
+      },
+      shippingMethod: shippingLabel,
+      couponCode: appliedCoupon?.code || undefined,
+      orderNotes: form.notes.trim(),
+      items: items.map((item) => ({
+        productId: item.backendProductId,
+        qty: item.quantity,
+        selectedColor: item.selectedColor,
+        selectedStorage: item.selectedStorage,
+      })),
+    };
+  };
+
+  const persistCheckoutAddressIfRequested = async () => {
+    if (
+      isAuthenticated &&
+      saveNewAddress &&
+      ((addressesRes?.data?.length ?? 0) === 0 || selectedAddressId === "new")
+    ) {
+      await createAddressApi({
+        label: "Checkout",
+        fullName: `${form.firstName} ${form.lastName}`.trim(),
+        phone: form.phone.trim(),
+        division: form.state.trim(),
+        district: form.city.trim(),
+        upazila: form.city.trim(),
+        streetAddress: [form.street1.trim(), form.street2.trim()]
+          .filter(Boolean)
+          .join(", "),
+        isDefault: (addressesRes?.data?.length ?? 0) === 0,
+      })
+        .unwrap()
+        .catch(() => null);
+    }
+  };
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
@@ -360,6 +440,27 @@ export default function CheckoutClient() {
       return;
     }
     setFormError(null);
+
+    if (paymentMethod === "stripe") {
+      try {
+        await persistCheckoutAddressIfRequested();
+        const res = await createStripeSessionApi(buildOrderPayload()).unwrap();
+        if (res.success && res.data?.checkoutUrl) {
+          window.location.assign(res.data.checkoutUrl);
+          return;
+        }
+        setFormError("Could not initialize Stripe checkout session.");
+      } catch (err) {
+        setFormError(
+          getErrMessage(
+            err,
+            "Unable to start Stripe Checkout right now. Please try again."
+          )
+        );
+      }
+      return;
+    }
+
     await triggerOtpChallenge();
   };
 
@@ -382,70 +483,13 @@ export default function CheckoutClient() {
         return;
       }
 
-      const recipientName = shipDifferent
-        ? `${altShipping.firstName || form.firstName} ${altShipping.lastName || form.lastName}`.trim()
-        : `${form.firstName} ${form.lastName}`.trim();
-
-      const shippingLabel =
-        shippingMethod === "pickup"
-          ? "Store Pickup"
-          : subtotal >= FREE_SHIPPING_THRESHOLD
-            ? "Free Shipping"
-            : "Standard Delivery ($15)";
-
-      const streetAddress = shipDifferent
-        ? altShipping.street1.trim()
-        : [form.street1.trim(), form.street2.trim()].filter(Boolean).join(", ");
-      const cityVal = shipDifferent ? altShipping.city.trim() : form.city.trim();
-      const stateVal = shipDifferent
-        ? altShipping.state.trim() || form.state.trim()
-        : form.state.trim();
-      const postcodeVal = shipDifferent
-        ? altShipping.postcode.trim() || form.postcode.trim()
-        : form.postcode.trim();
-
       const orderRes = await createOrderApi({
-        customerName: recipientName,
-        customerEmail: form.email.trim(),
-        customerPhone:
-          (shipDifferent && altShipping.phone.trim()) || form.phone.trim(),
-        shippingAddress: {
-          country: form.country,
-          division: stateVal,
-          district: cityVal,
-          upazila: cityVal,
-          streetAddress,
-          postcode: postcodeVal,
-        },
-        shippingMethod: shippingLabel,
+        ...buildOrderPayload(),
         paymentMethod: "Cash on delivery",
-        couponCode: appliedCoupon?.code || undefined,
         otpVerificationToken: verifyRes.data.otpVerificationToken,
-        orderNotes: form.notes.trim(),
-        items: items.map((item) => ({
-          productId: item.backendProductId,
-          qty: item.quantity,
-          selectedColor: item.selectedColor,
-          selectedStorage: item.selectedStorage,
-        })),
       }).unwrap();
 
-      if (isAuthenticated && saveNewAddress && selectedAddressId === "new") {
-        await createAddressApi({
-          label: "Checkout",
-          fullName: `${form.firstName} ${form.lastName}`.trim(),
-          phone: form.phone.trim(),
-          division: form.state.trim(),
-          district: form.city.trim(),
-          upazila: form.city.trim(),
-          streetAddress: [form.street1.trim(), form.street2.trim()]
-            .filter(Boolean)
-            .join(", "),
-          isDefault: (addressesRes?.data?.length ?? 0) === 0,
-        })
-          .unwrap()
-          .catch(() => null);
-      }
+      await persistCheckoutAddressIfRequested();
 
       setPlacedTotal(orderRes.data?.totalAmount ?? total);
       setPlacedOrderNumber(orderRes.data?.orderNumber || null);
@@ -1180,25 +1224,35 @@ export default function CheckoutClient() {
               </span>
             </div>
 
-            {/* Payment Method (Cash on Delivery) */}
+            {/* Payment Method (Stripe & Cash on Delivery) */}
             <div className="mt-5 space-y-3 border-b border-[#ebebeb] pb-5">
-              {PAYMENT_OPTIONS.map((option) => (
-                <div key={option.id}>
-                  <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] font-medium text-black">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === option.id}
-                      readOnly
-                      className="h-3.5 w-3.5 accent-black"
-                    />
-                    <span>{option.label}</span>
-                  </label>
-                  <div className="mt-2.5 border border-[#ebebeb] bg-white p-3.5 text-[12px] leading-[1.6] text-[#666666]">
-                    {option.description}
+              {PAYMENT_OPTIONS.map((option) => {
+                const selected = paymentMethod === option.id;
+                return (
+                  <div key={option.id}>
+                    <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] font-medium text-black">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        checked={selected}
+                        onChange={() => setPaymentMethod(option.id)}
+                        className="h-3.5 w-3.5 accent-black"
+                      />
+                      <span>{option.label}</span>
+                      {option.id === "stripe" && (
+                        <span className="rounded bg-black px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                          Test Card
+                        </span>
+                      )}
+                    </label>
+                    {selected && (
+                      <div className="mt-2.5 border border-[#ebebeb] bg-white p-3.5 text-[12px] leading-[1.6] text-[#666666]">
+                        {option.description}
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <p className="mt-4 text-[12px] leading-[1.6] text-[#666666]">
@@ -1242,12 +1296,16 @@ export default function CheckoutClient() {
 
             <button
               type="submit"
-              disabled={isSendingOtp}
+              disabled={isSendingOtp || isCreatingStripe}
               className="mt-6 h-[50px] w-full cursor-pointer bg-black text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
             >
-              {isSendingOtp
-                ? "Sending OTP..."
-                : "Verify OTP & Place Order"}
+              {paymentMethod === "stripe"
+                ? isCreatingStripe
+                  ? "Redirecting to Stripe..."
+                  : "Pay with Stripe"
+                : isSendingOtp
+                  ? "Sending OTP..."
+                  : "Verify OTP & Place Order"}
             </button>
           </div>
         </div>

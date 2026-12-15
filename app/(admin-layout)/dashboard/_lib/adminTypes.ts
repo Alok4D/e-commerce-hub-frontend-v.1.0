@@ -67,7 +67,12 @@ export type AdminOrderStatus =
   | "Completed"
   | "Cancelled";
 
-export type AdminPaymentStatus = "Paid" | "Unpaid (COD)" | "Refunded";
+export type AdminPaymentStatus =
+  | "Paid"
+  | "Unpaid (COD)"
+  | "Pending"
+  | "Failed"
+  | "Refunded";
 
 export interface AdminOrderItem {
   productId: string;
@@ -89,7 +94,12 @@ export interface AdminOrder {
     upazila: string;
     streetAddress: string;
   };
-  paymentMethod: "PayPal" | "Direct bank transfer" | "Cash on delivery";
+  paymentMethod:
+    | "Stripe"
+    | "SSLCommerz"
+    | "PayPal"
+    | "Direct bank transfer"
+    | "Cash on delivery";
   paymentStatus: AdminPaymentStatus;
   orderStatus: AdminOrderStatus;
   shippingMethod: string;
