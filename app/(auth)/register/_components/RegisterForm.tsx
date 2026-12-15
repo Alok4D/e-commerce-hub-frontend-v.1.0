@@ -8,6 +8,7 @@ import { useRegisterMutation } from "@/lib/feature/auth/authApi";
 import { setUser } from "@/lib/feature/auth/authSlice";
 import { useAppDispatch } from "@/lib/hooks/redux";
 import { getErrorMessage } from "@/lib/utils/getErrorMessage";
+import { getPostLoginRedirect } from "@/lib/utils/getPostLoginRedirect";
 import GoogleAuthButton from "@/app/(auth)/_components/GoogleAuthButton";
 
 export default function RegisterForm() {
@@ -54,7 +55,7 @@ export default function RegisterForm() {
             token: res.data.accessToken,
           })
         );
-        router.push("/");
+        router.push(getPostLoginRedirect(res.data.user.role));
       }
     } catch (err) {
       setErrorMsg(

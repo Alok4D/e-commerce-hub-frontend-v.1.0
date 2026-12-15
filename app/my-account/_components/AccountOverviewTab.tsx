@@ -225,47 +225,60 @@ export default function AccountOverviewTab({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {recentlyViewed.slice(0, 2).map((item) => (
-                <div
-                  key={item.id}
-                  className="group border border-[#e9e9e9] bg-white p-4 transition-colors hover:border-black"
+            {recentlyViewed.length === 0 ? (
+              <div className="border border-[#f2f2f2] bg-[#fafafa] p-5 text-[13px] text-[#636363]">
+                Browse products in our{" "}
+                <Link
+                  href="/shop"
+                  className="font-medium text-black underline hover:text-[#F03333]"
                 >
-                  <Link
-                    href={item.href}
-                    className="mb-3.5 flex h-[145px] w-full items-center justify-center overflow-hidden bg-[#f4f4f4]"
+                  Shop
+                </Link>{" "}
+                to see your recently viewed items here.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {recentlyViewed.slice(0, 2).map((item) => (
+                  <div
+                    key={item.id}
+                    className="group border border-[#e9e9e9] bg-white p-4 transition-colors hover:border-black"
                   >
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </Link>
-                  <div className="flex items-end justify-between gap-2">
-                    <div className="min-w-0">
-                      <span className="block text-[11.5px] text-[#999999]">
-                        {item.viewedAt}
-                      </span>
-                      <Link
-                        href={item.href}
-                        className="mt-0.5 line-clamp-1 block text-[14px] font-semibold text-black transition-colors hover:text-[#F03333]"
-                      >
-                        {item.title}
-                      </Link>
-                      <div className="mt-1 text-[13.5px] font-semibold text-[#F03333]">
-                        {item.price}
-                      </div>
-                    </div>
                     <Link
                       href={item.href}
-                      className="shrink-0 bg-black px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333]"
+                      className="mb-3.5 flex h-[145px] w-full items-center justify-center overflow-hidden bg-[#f4f4f4]"
                     >
-                      Add
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      />
                     </Link>
+                    <div className="flex items-end justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="block text-[11.5px] text-[#999999]">
+                          {item.viewedAt}
+                        </span>
+                        <Link
+                          href={item.href}
+                          className="mt-0.5 line-clamp-1 block text-[14px] font-semibold text-black transition-colors hover:text-[#F03333]"
+                        >
+                          {item.title}
+                        </Link>
+                        <div className="mt-1 text-[13.5px] font-semibold text-[#F03333]">
+                          {item.price}
+                        </div>
+                      </div>
+                      <Link
+                        href={item.href}
+                        className="shrink-0 bg-black px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.05em] text-white transition-colors hover:bg-[#F03333]"
+                      >
+                        Add
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

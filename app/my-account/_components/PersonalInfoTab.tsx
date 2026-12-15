@@ -230,17 +230,19 @@ export default function PersonalInfoTab({
               htmlFor="pi-email"
               className="mb-2 block text-[13px] font-medium text-black"
             >
-              Email address <span className="text-[#F03333]">*</span>
+              Email address
             </label>
             <input
               id="pi-email"
               type="email"
-              required
-              disabled={!isEditing}
+              readOnly
+              disabled
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-[46px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none transition-colors focus:border-black disabled:cursor-default disabled:bg-[#fafafa] disabled:text-[#636363]"
+              className="h-[46px] w-full border border-[#e4e4e4] bg-[#fafafa] px-4 text-[13px] text-[#636363] outline-none disabled:cursor-not-allowed"
             />
+            <p className="mt-1 text-[11.5px] text-[#888888]">
+              Login email is verified and cannot be changed directly.
+            </p>
           </div>
 
           <div>

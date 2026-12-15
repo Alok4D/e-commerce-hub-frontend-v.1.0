@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { logOut } from "@/lib/feature/auth/authSlice";
 import type { BackendProduct } from "@/lib/feature/catalog/catalogApi";
 import type { BackendCartItem } from "@/lib/feature/commerce/commerceApi";
 
@@ -269,7 +270,7 @@ export const cartSlice = createSlice({
       if (existing) {
         const mergedStock = payload.stock ?? existing.stock;
         existing.quantity = clampQty(
-          existing.quantity + (payload.quantity ?? 1),
+          existing.quantity + (payload.quantity ?? minQty),
           existing.moq || minQty,
           mergedStock
         );
@@ -375,6 +376,16 @@ export const cartSlice = createSlice({
       state.appliedCoupon = action.payload;
       persistCoupon(action.payload);
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(logOut, (state) => {
+      state.items = [];
+      state.wishlist = [];
+      state.appliedCoupon = null;
+      persistCart([]);
+      persistWishlist([]);
+      persistCoupon(null);
+    });
   },
 });
 

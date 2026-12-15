@@ -8,6 +8,7 @@ import { useGoogleLoginMutation } from "@/lib/feature/auth/authApi";
 import { setUser } from "@/lib/feature/auth/authSlice";
 import { useAppDispatch } from "@/lib/hooks/redux";
 import { getErrorMessage } from "@/lib/utils/getErrorMessage";
+import { getPostLoginRedirect } from "@/lib/utils/getPostLoginRedirect";
 
 interface GoogleAuthButtonProps {
   onError?: (message: string) => void;
@@ -40,7 +41,7 @@ export default function GoogleAuthButton({ onError }: GoogleAuthButtonProps) {
             token: res.data.accessToken,
           })
         );
-        router.push(res.data.user.role === "admin" ? "/dashboard" : "/");
+        router.push(getPostLoginRedirect(res.data.user.role));
       }
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;

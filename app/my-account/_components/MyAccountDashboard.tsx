@@ -25,6 +25,7 @@ import {
   INITIAL_RECENTLY_VIEWED,
   INITIAL_REVIEWS,
   INITIAL_WISHLIST_ITEMS,
+  RecentlyViewedItem,
 } from "./myAccountData";
 import AccountOverviewTab from "./AccountOverviewTab";
 import PersonalInfoTab from "./PersonalInfoTab";
@@ -41,12 +42,15 @@ interface MyAccountDashboardProps {
   externalAddresses?: AccountShippingAddress[];
   externalReviews?: AccountReviewItem[];
   externalWishlist?: AccountWishlistItem[];
+  externalRecentlyViewed?: RecentlyViewedItem[];
   onCancelExternalOrder?: (rawId: string) => void | Promise<void>;
   onReorderExternalOrder?: (order: AccountOrder) => void | Promise<void>;
   onSyncAddresses?: (
     nextList: AccountShippingAddress[],
     added?: AccountShippingAddress,
-    removedId?: string
+    removedId?: string,
+    edited?: AccountShippingAddress,
+    defaultChangedId?: string
   ) => void | Promise<void>;
   onToggleExternalWishlist?: (rawProductId: string) => void | Promise<void>;
   onUpdateUser: (updated: AccountUser) => void | Promise<void>;
@@ -76,6 +80,7 @@ export default function MyAccountDashboard({
   externalAddresses,
   externalReviews,
   externalWishlist,
+  externalRecentlyViewed,
   onCancelExternalOrder,
   onReorderExternalOrder,
   onSyncAddresses,
@@ -97,6 +102,7 @@ export default function MyAccountDashboard({
   const addresses = externalAddresses ?? localAddresses;
   const reviews = externalReviews ?? INITIAL_REVIEWS;
   const wishlist = externalWishlist ?? localWishlist;
+  const recentlyViewed = externalRecentlyViewed ?? INITIAL_RECENTLY_VIEWED;
 
   const handleCancelOrder = async (orderId: string) => {
     const matched = orders.find((o) => o.id === orderId) as
@@ -151,7 +157,7 @@ export default function MyAccountDashboard({
     if (key === "addresses") return addresses.length;
     if (key === "wishlist") return wishlist.length;
     if (key === "reviews") return reviews.length;
-    if (key === "recently-viewed") return INITIAL_RECENTLY_VIEWED.length;
+    if (key === "recently-viewed") return recentlyViewed.length;
     return null;
   };
 
@@ -223,7 +229,7 @@ export default function MyAccountDashboard({
             orders={orders}
             wishlist={wishlist}
             reviews={reviews}
-            recentlyViewed={INITIAL_RECENTLY_VIEWED}
+            recentlyViewed={recentlyViewed}
             onNavigate={setActiveTab}
             onReorder={handleReorder}
           />
@@ -253,7 +259,30 @@ export default function MyAccountDashboard({
                 const removed = addresses.find(
                   (old) => !nextList.some((a) => a.id === old.id)
                 );
-                await onSyncAddresses(nextList, added, removed?.id);
+                const edited = nextList.find((next) => {
+                  const prev = addresses.find((old) => old.id === next.id);
+                  if (!prev) return false;
+                  return (
+                    prev.label !== next.label ||
+                    prev.fullName !== next.fullName ||
+                    prev.phone !== next.phone ||
+                    prev.division !== next.division ||
+                    prev.district !== next.district ||
+                    prev.upazila !== next.upazila ||
+                    prev.streetAddress !== next.streetAddress
+                  );
+                });
+                const defaultChanged = nextList.find((next) => {
+                  const prev = addresses.find((old) => old.id === next.id);
+                  return Boolean(prev && !prev.isDefault && next.isDefault);
+                });
+                await onSyncAddresses(
+                  nextList,
+                  added,
+                  removed?.id,
+                  edited,
+                  defaultChanged?.id
+                );
                 return;
               }
               setLocalAddresses(nextList);
@@ -273,7 +302,7 @@ export default function MyAccountDashboard({
         )}
 
         {activeTab === "recently-viewed" && (
-          <RecentlyViewedTab items={INITIAL_RECENTLY_VIEWED} />
+          <RecentlyViewedTab items={recentlyViewed} />
         )}
 
         {activeTab === "security" && (

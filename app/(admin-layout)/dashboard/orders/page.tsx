@@ -52,7 +52,10 @@ export default function OrdersPage() {
         otpVerified: Boolean(o.otpVerified),
         orderNotes: o.orderNotes || "",
         items: o.items.map((it) => ({
-          productId: it.product,
+          productId:
+            typeof it.product === "string"
+              ? it.product
+              : it.product?._id || "",
           title: it.title,
           image: it.image || "/images/shop/cat-accessories.jpg",
           qty: it.qty,

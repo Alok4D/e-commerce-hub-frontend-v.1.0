@@ -83,23 +83,37 @@ export default function AccountOrdersTab({
                     </td>
 
                     <td className="px-4 py-4">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={firstProduct.image}
-                          alt={firstProduct.title}
-                          className="h-12 w-12 shrink-0 bg-[#f4f4f4] object-contain"
-                        />
-                        <div className="min-w-0">
-                          <div className="line-clamp-1 font-medium text-black">
-                            {firstProduct.title}
-                          </div>
-                          <div className="text-[11.5px] text-[#999999]">
-                            {order.products.length > 1
-                              ? `+${order.products.length - 1} more item`
-                              : `Qty: ${firstProduct.qty}`}
+                      {firstProduct ? (
+                        <div className="flex items-center gap-3">
+                          <Link
+                            href={firstProduct.href || "/shop"}
+                            className="h-12 w-12 shrink-0 bg-[#f4f4f4]"
+                          >
+                            <img
+                              src={firstProduct.image}
+                              alt={firstProduct.title}
+                              className="h-full w-full object-contain"
+                            />
+                          </Link>
+                          <div className="min-w-0">
+                            <Link
+                              href={firstProduct.href || "/shop"}
+                              className="line-clamp-1 font-medium text-black transition-colors hover:text-[#F03333]"
+                            >
+                              {firstProduct.title}
+                            </Link>
+                            <div className="text-[11.5px] text-[#999999]">
+                              {order.products.length > 1
+                                ? `+${order.products.length - 1} more item`
+                                : `Qty: ${firstProduct.qty}`}
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      ) : (
+                        <span className="text-[12px] text-[#999999]">
+                          No items
+                        </span>
+                      )}
                     </td>
 
                     <td className="px-4 py-4 text-[#636363]">{order.date}</td>
@@ -213,19 +227,27 @@ export default function AccountOrdersTab({
                 key={item.title}
                 className="flex items-center justify-between gap-3"
               >
-                <div className="flex items-center gap-3">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="h-11 w-11 border border-[#e9e9e9] bg-white object-contain p-1"
-                  />
-                  <span className="font-medium text-black">
-                    {item.title}{" "}
-                    <span className="font-normal text-[#888888]">
-                      × {item.qty}
-                    </span>
-                  </span>
-                </div>
+                  <div className="flex items-center gap-3">
+                    <Link
+                      href={item.href || "/shop"}
+                      className="h-11 w-11 shrink-0 border border-[#e9e9e9] bg-white p-1"
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="h-full w-full object-contain"
+                      />
+                    </Link>
+                    <Link
+                      href={item.href || "/shop"}
+                      className="font-medium text-black transition-colors hover:text-[#F03333]"
+                    >
+                      {item.title}{" "}
+                      <span className="font-normal text-[#888888]">
+                        × {item.qty}
+                      </span>
+                    </Link>
+                  </div>
                 <span className="font-semibold text-black">{item.price}</span>
               </div>
             ))}

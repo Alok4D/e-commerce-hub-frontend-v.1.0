@@ -23,6 +23,7 @@ import {
 } from "@/lib/feature/commerce/cartSlice";
 import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import {
+  useCreateAddressMutation,
   useCreateOrderMutation,
   useGetMyAddressesQuery,
   useGetMyCartQuery,
@@ -94,6 +95,7 @@ export default function CheckoutClient() {
     useVerifyCheckoutOtpMutation();
   const [createOrderApi, { isLoading: isPlacingOrder }] =
     useCreateOrderMutation();
+  const [createAddressApi] = useCreateAddressMutation();
 
   const [showLogin, setShowLogin] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
@@ -129,6 +131,9 @@ export default function CheckoutClient() {
   const [otpInput, setOtpInput] = useState("");
   const [otpError, setOtpError] = useState("");
   const [otpVerified, setOtpVerified] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>("default");
+  const [saveNewAddress, setSaveNewAddress] = useState(false);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -180,7 +185,45 @@ export default function CheckoutClient() {
         state: prev.state || defaultAddress?.division || "",
       };
     });
-  }, [isAuthenticated, meRes, user, addressesRes]);
+    if (defaultAddress?._id && selectedAddressId === "default") {
+      setSelectedAddressId(defaultAddress._id);
+    }
+  }, [isAuthenticated, meRes, user, addressesRes, selectedAddressId]);
+
+  useEffect(() => {
+    if (!otpModalOpen || otpCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setOtpCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpModalOpen, otpCooldown]);
+
+  const applySavedAddress = (addressId: string) => {
+    setSelectedAddressId(addressId);
+    if (addressId === "new") {
+      setForm((prev) => ({
+        ...prev,
+        street1: "",
+        street2: "",
+        city: "",
+        state: "",
+      }));
+      return;
+    }
+    const chosen = addressesRes?.data?.find((a) => a._id === addressId);
+    if (!chosen) return;
+    const { first, last } = splitName(chosen.fullName);
+    setForm((prev) => ({
+      ...prev,
+      firstName: first || prev.firstName,
+      lastName: last || prev.lastName,
+      phone: chosen.phone || prev.phone,
+      street1: chosen.streetAddress || "",
+      street2: "",
+      city: chosen.upazila || chosen.district || "",
+      state: chosen.division || "",
+    }));
+  };
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -268,6 +311,7 @@ export default function CheckoutClient() {
         email: form.email.trim(),
         customerName: `${form.firstName} ${form.lastName}`.trim(),
       }).unwrap();
+      setOtpCooldown(30);
       setOtpModalOpen(true);
     } catch (err) {
       setFormError(
@@ -385,6 +429,23 @@ export default function CheckoutClient() {
           selectedStorage: item.selectedStorage,
         })),
       }).unwrap();
+
+      if (isAuthenticated && saveNewAddress && selectedAddressId === "new") {
+        await createAddressApi({
+          label: "Checkout",
+          fullName: `${form.firstName} ${form.lastName}`.trim(),
+          phone: form.phone.trim(),
+          division: form.state.trim(),
+          district: form.city.trim(),
+          upazila: form.city.trim(),
+          streetAddress: [form.street1.trim(), form.street2.trim()]
+            .filter(Boolean)
+            .join(", "),
+          isDefault: (addressesRes?.data?.length ?? 0) === 0,
+        })
+          .unwrap()
+          .catch(() => null);
+      }
 
       setPlacedTotal(orderRes.data?.totalAmount ?? total);
       setPlacedOrderNumber(orderRes.data?.orderNumber || null);
@@ -638,6 +699,59 @@ export default function CheckoutClient() {
             Billing details
           </h2>
 
+          {isAuthenticated && (addressesRes?.data?.length ?? 0) > 0 && (
+            <div className="mb-6 border border-[#ebebeb] bg-[#fafafa] p-4">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="text-[12.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                  Saved Shipping Addresses
+                </span>
+                <button
+                  type="button"
+                  onClick={() => applySavedAddress("new")}
+                  className={`cursor-pointer text-[12px] font-medium underline underline-offset-2 ${
+                    selectedAddressId === "new"
+                      ? "text-[#F03333]"
+                      : "text-[#636363] hover:text-black"
+                  }`}
+                >
+                  + Enter new address
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {addressesRes?.data?.map((addr) => {
+                  const active = selectedAddressId === addr._id;
+                  return (
+                    <button
+                      key={addr._id}
+                      type="button"
+                      onClick={() => applySavedAddress(addr._id)}
+                      className={`cursor-pointer border p-3 text-left text-[12px] transition-colors ${
+                        active
+                          ? "border-black bg-white"
+                          : "border-[#e4e4e4] bg-white/70 hover:border-[#999999]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 font-semibold text-black">
+                        <span>{addr.label || "Address"}</span>
+                        {addr.isDefault && (
+                          <span className="bg-black px-1.5 py-0.5 text-[9.5px] uppercase text-white">
+                            Default
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 line-clamp-1 text-[#333333]">
+                        {addr.fullName} ({addr.phone})
+                      </p>
+                      <p className="line-clamp-1 text-[#636363]">
+                        {addr.streetAddress}, {addr.upazila}, {addr.division}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="space-y-5">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
@@ -811,6 +925,20 @@ export default function CheckoutClient() {
                 />
               </div>
             </div>
+
+            {isAuthenticated &&
+              ((addressesRes?.data?.length ?? 0) === 0 ||
+                selectedAddressId === "new") && (
+                <label className="inline-flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-black">
+                  <input
+                    type="checkbox"
+                    checked={saveNewAddress}
+                    onChange={(e) => setSaveNewAddress(e.target.checked)}
+                    className="h-4 w-4 accent-black"
+                  />
+                  <span>Save this shipping address to my account</span>
+                </label>
+              )}
 
             {/* Ship to a different address */}
             <div className="border-t border-[#ebebeb] pt-5">
@@ -1197,11 +1325,15 @@ export default function CheckoutClient() {
               <div className="mt-6 flex items-center justify-between gap-3">
                 <button
                   type="button"
-                  disabled={isSendingOtp}
+                  disabled={isSendingOtp || otpCooldown > 0}
                   onClick={() => void triggerOtpChallenge()}
-                  className="cursor-pointer text-[12px] font-medium text-[#636363] underline hover:text-black disabled:opacity-60"
+                  className="cursor-pointer text-[12px] font-medium text-[#636363] underline hover:text-black disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isSendingOtp ? "Sending..." : "Resend Code"}
+                  {isSendingOtp
+                    ? "Sending..."
+                    : otpCooldown > 0
+                      ? `Resend Code (${otpCooldown}s)`
+                      : "Resend Code"}
                 </button>
                 <button
                   type="submit"

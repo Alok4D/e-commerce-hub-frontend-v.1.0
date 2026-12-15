@@ -25,11 +25,25 @@ import {
   useCancelMyOrderMutation,
   useGetMyAddressesQuery,
   useCreateAddressMutation,
+  useUpdateAddressMutation,
+  useSetDefaultAddressMutation,
   useDeleteAddressMutation,
   useGetMyReviewsQuery,
   useGetMyWishlistQuery,
   useToggleWishlistMutation,
 } from "@/lib/feature/commerce/commerceApi";
+import { useGetProductsQuery } from "@/lib/feature/catalog/catalogApi";
+import { getRecentlyViewedIds } from "@/app/(home)/_components/digic-deals/browsingHistory";
+import {
+  digicDealsProducts,
+  laptopProducts,
+  mobileProducts,
+} from "@/app/(home)/_components/digic-deals/digicDealsData";
+import {
+  hashIdToNumber,
+  mapBackendProductToDealCard,
+} from "@/app/(home)/_lib/storefrontMappers";
+import { RecentlyViewedItem } from "./myAccountData";
 import { logOut, updateUser } from "@/lib/feature/auth/authSlice";
 import { useCartActions } from "@/lib/feature/commerce/useCartActions";
 import { parseMoney } from "@/lib/feature/commerce/cartSlice";
@@ -66,8 +80,20 @@ export default function MyAccountClient() {
   const [deleteMyAccountApi] = useDeleteMyAccountMutation();
   const [cancelOrderApi] = useCancelMyOrderMutation();
   const [createAddressApi] = useCreateAddressMutation();
+  const [updateAddressApi] = useUpdateAddressMutation();
+  const [setDefaultAddressApi] = useSetDefaultAddressMutation();
   const [deleteAddressApi] = useDeleteAddressMutation();
   const [toggleWishlistApi] = useToggleWishlistMutation();
+
+  const { data: catalogRes } = useGetProductsQuery({ limit: 100 });
+  const [viewedIds, setViewedIds] = useState<number[]>([]);
+
+  useEffect(() => {
+    const syncViewed = () => setViewedIds(getRecentlyViewedIds());
+    syncViewed();
+    window.addEventListener("electro:viewed", syncViewed);
+    return () => window.removeEventListener("electro:viewed", syncViewed);
+  }, []);
 
   const [guestUser, setGuestUser] = useState<AccountUser>(DEFAULT_ACCOUNT_USER);
 
@@ -121,15 +147,23 @@ export default function MyAccountClient() {
       paymentStatus: o.paymentStatus,
       orderStatus: o.orderStatus,
       shippingMethod: o.shippingMethod,
-      products: o.items.map((it) => ({
-        productId: it.product,
-        title: it.title,
-        image: it.image,
-        qty: it.qty,
-        price: `$${it.price.toFixed(2)}`,
-        numericPrice: it.price,
-        href: "/shop",
-      })),
+      products: o.items.map((it) => {
+        const prodId =
+          typeof it.product === "string" ? it.product : it.product?._id;
+        const prodSlug =
+          typeof it.product === "object" && it.product?.slug
+            ? it.product.slug
+            : undefined;
+        return {
+          productId: prodId,
+          title: it.title,
+          image: it.image,
+          qty: it.qty,
+          price: `$${it.price.toFixed(2)}`,
+          numericPrice: it.price,
+          href: prodSlug ? `/product/${prodSlug}` : "/shop",
+        };
+      }),
     })) as AccountOrder[];
   }, [isAuthenticated, myOrdersRes]);
 
@@ -196,6 +230,31 @@ export default function MyAccountClient() {
       };
     }) as AccountWishlistItem[];
   }, [isAuthenticated, myWishlistRes]);
+
+  const liveRecentlyViewed: RecentlyViewedItem[] = useMemo(() => {
+    if (viewedIds.length === 0) return [];
+    const apiCards = (catalogRes?.data || []).map(mapBackendProductToDealCard);
+    const fallbackPool = [...digicDealsProducts, ...laptopProducts, ...mobileProducts];
+    const pool = apiCards.length > 0 ? apiCards : fallbackPool;
+    const byId = new Map(pool.map((item) => [item.id, item]));
+
+    const resolved: RecentlyViewedItem[] = [];
+    for (const id of viewedIds) {
+      const found = byId.get(id) ?? fallbackPool.find((f) => f.id === id);
+      if (found) {
+        resolved.push({
+          id: found.id ?? hashIdToNumber(found.slug || found.title),
+          title: found.title,
+          price: found.price,
+          originalPrice: found.originalPrice,
+          viewedAt: "Recently viewed",
+          image: found.frontImage,
+          href: found.href,
+        });
+      }
+    }
+    return resolved;
+  }, [viewedIds, catalogRes]);
 
   const handleUpdateUser = async (nextUser: AccountUser) => {
     setGuestUser(nextUser);
@@ -279,6 +338,7 @@ export default function MyAccountClient() {
           externalAddresses={liveAddresses}
           externalReviews={liveReviews}
           externalWishlist={liveWishlist}
+          externalRecentlyViewed={liveRecentlyViewed}
           onCancelExternalOrder={
             isAuthenticated
               ? async (rawOrderId: string) => {
@@ -305,7 +365,7 @@ export default function MyAccountClient() {
           }}
           onSyncAddresses={
             isAuthenticated
-              ? async (nextList, added, removedId) => {
+              ? async (nextList, added, removedId, edited, defaultChangedId) => {
                   if (added) {
                     await createAddressApi({
                       label: added.label,
@@ -319,6 +379,22 @@ export default function MyAccountClient() {
                     });
                   } else if (removedId) {
                     await deleteAddressApi(removedId);
+                  } else if (edited) {
+                    await updateAddressApi({
+                      id: edited.id,
+                      body: {
+                        label: edited.label,
+                        fullName: edited.fullName,
+                        phone: edited.phone,
+                        division: edited.division,
+                        district: edited.district,
+                        upazila: edited.upazila,
+                        streetAddress: edited.streetAddress,
+                        isDefault: edited.isDefault,
+                      },
+                    });
+                  } else if (defaultChangedId) {
+                    await setDefaultAddressApi(defaultChangedId);
                   }
                   void nextList;
                 }

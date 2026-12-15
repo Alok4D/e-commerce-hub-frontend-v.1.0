@@ -15,6 +15,7 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
 import {
   useGetMyCartQuery,
   useGetMyWishlistQuery,
+  useToggleWishlistMutation,
   useUpsertCartItemMutation,
 } from "@/lib/feature/commerce/commerceApi";
 
@@ -23,21 +24,29 @@ function StoreHydrator({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user, isHydrated: authHydrated } = useAppSelector(
     (s) => s.auth
   );
-  const { items: localCartItems, isHydrated: cartHydrated } = useAppSelector(
-    (s) => s.cart
-  );
+  const {
+    items: localCartItems,
+    wishlist: localWishlistItems,
+    isHydrated: cartHydrated,
+  } = useAppSelector((s) => s.cart);
 
   const mergedUserRef = useRef<string | null>(null);
+  const mergedWishlistUserRef = useRef<string | null>(null);
   const isMergingRef = useRef(false);
+  const isMergingWishlistRef = useRef(false);
 
   const [upsertCartItem] = useUpsertCartItemMutation();
+  const [toggleWishlist] = useToggleWishlistMutation();
 
   const { data: cartRes, refetch: refetchCart } = useGetMyCartQuery(undefined, {
     skip: !isAuthenticated,
   });
-  const { data: wishlistRes } = useGetMyWishlistQuery(undefined, {
-    skip: !isAuthenticated,
-  });
+  const { data: wishlistRes, refetch: refetchWishlist } = useGetMyWishlistQuery(
+    undefined,
+    {
+      skip: !isAuthenticated,
+    }
+  );
 
   useEffect(() => {
     store.dispatch(hydrateAuth());
@@ -49,6 +58,7 @@ function StoreHydrator({ children }: { children: React.ReactNode }) {
     if (!authHydrated || !cartHydrated || !isAuthenticated || !user?._id) {
       if (!isAuthenticated) {
         mergedUserRef.current = null;
+        mergedWishlistUserRef.current = null;
       }
       return;
     }
@@ -95,14 +105,55 @@ function StoreHydrator({ children }: { children: React.ReactNode }) {
     }
   }, [isAuthenticated, cartRes, dispatch]);
 
-  // Keep Redux wishlist synced from backend wishlist when authenticated
+  // Merge guest local wishlist into MongoDB wishlist on login, then keep synced
   useEffect(() => {
-    if (!isAuthenticated) return;
-    if (wishlistRes?.success && wishlistRes.data?.products) {
+    if (!authHydrated || !cartHydrated || !isAuthenticated || !user?._id) {
+      return;
+    }
+    if (!wishlistRes?.success || !wishlistRes.data?.products) return;
+
+    if (
+      mergedWishlistUserRef.current !== user._id &&
+      !isMergingWishlistRef.current
+    ) {
+      mergedWishlistUserRef.current = user._id;
+      const serverIds = new Set(wishlistRes.data.products.map((p) => p._id));
+      const missingIds = localWishlistItems
+        .map((w) => w.backendProductId)
+        .filter((id): id is string => Boolean(id))
+        .filter((id) => !serverIds.has(id));
+
+      if (missingIds.length > 0) {
+        isMergingWishlistRef.current = true;
+        Promise.all(
+          missingIds.map((id) =>
+            toggleWishlist(id)
+              .unwrap()
+              .catch(() => null)
+          )
+        ).finally(() => {
+          isMergingWishlistRef.current = false;
+          refetchWishlist();
+        });
+        return;
+      }
+    }
+
+    if (!isMergingWishlistRef.current) {
       const mapped = mapBackendWishlistToLocal(wishlistRes.data.products);
       dispatch(setWishlistFromBackend(mapped));
     }
-  }, [isAuthenticated, wishlistRes, dispatch]);
+  }, [
+    authHydrated,
+    cartHydrated,
+    isAuthenticated,
+    user?._id,
+    wishlistRes,
+    localWishlistItems,
+    toggleWishlist,
+    refetchWishlist,
+    dispatch,
+  ]);
 
   return <>{children}</>;
 }

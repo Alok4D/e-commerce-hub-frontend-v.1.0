@@ -53,7 +53,7 @@ export interface BackendOrder {
   otpVerified: boolean;
   orderNotes?: string;
   items: Array<{
-    product: string;
+    product: string | { _id: string; slug?: string };
     title: string;
     image: string;
     qty: number;

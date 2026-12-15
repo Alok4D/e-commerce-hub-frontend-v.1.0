@@ -8,6 +8,7 @@ import { useLoginMutation } from "@/lib/feature/auth/authApi";
 import { setUser } from "@/lib/feature/auth/authSlice";
 import { useAppDispatch } from "@/lib/hooks/redux";
 import { getErrorMessage } from "@/lib/utils/getErrorMessage";
+import { getPostLoginRedirect } from "@/lib/utils/getPostLoginRedirect";
 import GoogleAuthButton from "@/app/(auth)/_components/GoogleAuthButton";
 
 export default function LoginForm() {
@@ -41,7 +42,9 @@ export default function LoginForm() {
             token: res.data.accessToken,
           })
         );
-        router.push(res.data.user.role === "admin" ? "/dashboard" : "/");
+        router.push(
+          getPostLoginRedirect(res.data.user.role, searchParams.get("redirect"))
+        );
       }
     } catch (err) {
       setErrorMsg(

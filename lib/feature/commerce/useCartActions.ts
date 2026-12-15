@@ -88,7 +88,11 @@ export function useCartActions() {
       if (isAuthenticated && product.backendId) {
         const key = getCartItemKey(localPayload);
         const existing = items.find((i) => getCartItemKey(i) === key);
-        const nextQty = existing ? existing.quantity + (options?.quantity ?? 1) : quantity;
+        const rawNextQty = existing ? existing.quantity + quantity : quantity;
+        const nextQty =
+          product.stock && product.stock > 0
+            ? Math.min(Math.max(moq, rawNextQty), product.stock)
+            : Math.max(moq, rawNextQty);
         try {
           await upsertCartApi({
             productId: product.backendId,

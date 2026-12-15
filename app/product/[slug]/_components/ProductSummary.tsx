@@ -102,7 +102,11 @@ export default function ProductSummary({
         <div>
           <span className="text-[#636363]">Brand : </span>
           <Link
-            href="/shop"
+            href={
+              product.brand
+                ? `/shop?brand=${encodeURIComponent(product.brand)}`
+                : "/shop"
+            }
             className="font-medium text-black transition-colors hover:text-[#F03333]"
           >
             {product.brand}
@@ -193,7 +197,7 @@ export default function ProductSummary({
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border border-[#ebebeb] bg-[#fafafa] px-5 py-3.5">
         <div>
           <h2 className="text-[14px] font-semibold uppercase text-[#F03333]">
-            HungRy Up !
+            Hurry Up !
           </h2>
           <p className="text-[12px] text-[#636363]">Offer end in :</p>
         </div>

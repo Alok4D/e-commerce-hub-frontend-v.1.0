@@ -20,7 +20,18 @@ export default function RecentlyViewedTab({ items }: RecentlyViewedTabProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {items.length === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 border border-[#e9e9e9] bg-[#fafafa] p-6 text-[14px]">
+          <span>You haven&apos;t viewed any products yet.</span>
+          <Link
+            href="/shop"
+            className="bg-black px-6 py-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#F03333]"
+          >
+            Explore Shop
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
           <div
             key={item.id}
@@ -58,7 +69,8 @@ export default function RecentlyViewedTab({ items }: RecentlyViewedTabProps) {
             </div>
           </div>
         ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
