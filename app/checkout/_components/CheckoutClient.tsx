@@ -10,6 +10,7 @@ import {
   Mail,
   X,
   ShoppingBag,
+  Lock,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
 import { setUser } from "@/lib/feature/auth/authSlice";
@@ -33,21 +34,9 @@ import {
   useVerifyCheckoutOtpMutation,
 } from "@/lib/feature/commerce/commerceApi";
 import { CheckoutSkeleton } from "@/components/skeletons/CommerceSkeletons";
-
-const PAYMENT_OPTIONS = [
-  {
-    id: "stripe",
-    label: "Stripe (Credit / Debit Card)",
-    description:
-      "Pay securely via Stripe Hosted Checkout using Visa, Mastercard, or American Express. Instant confirmation without waiting for an OTP.",
-  },
-  {
-    id: "cod",
-    label: "Cash on delivery",
-    description:
-      "Pay with cash upon delivery. Available across all eligible delivery locations after a quick 6-digit email OTP verification.",
-  },
-] as const;
+import PaymentMethodSelector, {
+  type CheckoutPaymentMethod,
+} from "./PaymentMethodSelector";
 
 const FIELD_INPUT_CLASS =
   "h-[46px] w-full border border-[#e4e4e4] bg-white px-4 text-[13px] text-black outline-none transition-colors placeholder:text-[#999999] focus:border-black";
@@ -126,7 +115,8 @@ export default function CheckoutClient() {
         : "free"
   );
   const [shipDifferent, setShipDifferent] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "stripe">("stripe");
+  const [paymentMethod, setPaymentMethod] =
+    useState<CheckoutPaymentMethod>("stripe");
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(
@@ -1224,36 +1214,11 @@ export default function CheckoutClient() {
               </span>
             </div>
 
-            {/* Payment Method (Stripe & Cash on Delivery) */}
-            <div className="mt-5 space-y-3 border-b border-[#ebebeb] pb-5">
-              {PAYMENT_OPTIONS.map((option) => {
-                const selected = paymentMethod === option.id;
-                return (
-                  <div key={option.id}>
-                    <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] font-medium text-black">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        checked={selected}
-                        onChange={() => setPaymentMethod(option.id)}
-                        className="h-3.5 w-3.5 accent-black"
-                      />
-                      <span>{option.label}</span>
-                      {option.id === "stripe" && (
-                        <span className="rounded bg-black px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-                          Test Card
-                        </span>
-                      )}
-                    </label>
-                    {selected && (
-                      <div className="mt-2.5 border border-[#ebebeb] bg-white p-3.5 text-[12px] leading-[1.6] text-[#666666]">
-                        {option.description}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            {/* Payment Method Selector */}
+            <PaymentMethodSelector
+              value={paymentMethod}
+              onChange={setPaymentMethod}
+            />
 
             <p className="mt-4 text-[12px] leading-[1.6] text-[#666666]">
               Your personal data will be used to process your order, support
@@ -1297,15 +1262,26 @@ export default function CheckoutClient() {
             <button
               type="submit"
               disabled={isSendingOtp || isCreatingStripe}
-              className="mt-6 h-[50px] w-full cursor-pointer bg-black text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#F03333] disabled:opacity-60"
+              className={`mt-6 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition-colors disabled:opacity-60 ${
+                paymentMethod === "stripe"
+                  ? "bg-[#635BFF] hover:bg-black"
+                  : "bg-black hover:bg-[#F03333]"
+              }`}
             >
-              {paymentMethod === "stripe"
-                ? isCreatingStripe
-                  ? "Redirecting to Stripe..."
-                  : "Pay with Stripe"
-                : isSendingOtp
-                  ? "Sending OTP..."
-                  : "Verify OTP & Place Order"}
+              {paymentMethod === "stripe" ? (
+                <>
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>
+                    {isCreatingStripe
+                      ? "Redirecting to Stripe..."
+                      : `Pay ${formatMoney(total)} with Stripe`}
+                  </span>
+                </>
+              ) : isSendingOtp ? (
+                "Sending OTP..."
+              ) : (
+                "Verify OTP & Place Order"
+              )}
             </button>
           </div>
         </div>
