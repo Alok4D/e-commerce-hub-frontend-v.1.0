@@ -31,6 +31,8 @@ export interface BackendProduct {
   subcategory?: string;
   brand: { _id: string; name: string; slug: string; logo?: string } | string;
   sellerName: string;
+  vendorSlug?: string;
+  vendor?: { _id: string; shopName: string; shopSlug: string; verifiedBadge?: boolean } | string;
   verifiedSeller: boolean;
   regularPrice: number;
   salePrice?: number;
@@ -54,7 +56,8 @@ export interface BackendProduct {
   rating: number;
   reviewsCount: number;
   popularity: number;
-  status: "published" | "draft";
+  status: "published" | "pending_approval" | "rejected" | "draft";
+  rejectionReason?: string;
   isHot: boolean;
   fbPostId?: string;
   fbPostUrl?: string;
@@ -291,6 +294,30 @@ export const catalogApi = baseApi.injectEndpoints({
       providesTags: ["Products"],
     }),
 
+    getVendorProducts: builder.query<
+      ApiResponse<{ vendor: { _id: string; shopName: string; status: string }; data: BackendProduct[] }>,
+      { status?: string; searchTerm?: string } | void
+    >({
+      query: (params) => ({
+        url: "/products/vendor/my",
+        method: "GET",
+        params: params || undefined,
+      }),
+      providesTags: ["Products", "Vendors"],
+    }),
+
+    approveOrRejectProduct: builder.mutation<
+      ApiResponse<BackendProduct>,
+      { id: string; status: "published" | "rejected"; rejectionReason?: string }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/products/${id}/approval`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Products", "Storefront", "Dashboard", "Vendors"],
+    }),
+
     getProductBySlug: builder.query<
       ApiResponse<{ product: BackendProduct; related: BackendProduct[] }>,
       string
@@ -427,6 +454,8 @@ export const {
   useUpdateBrandMutation,
   useDeleteBrandMutation,
   useGetProductsQuery,
+  useGetVendorProductsQuery,
+  useApproveOrRejectProductMutation,
   useGetProductBySlugQuery,
   useImageSearchProductsMutation,
   useCreateProductMutation,

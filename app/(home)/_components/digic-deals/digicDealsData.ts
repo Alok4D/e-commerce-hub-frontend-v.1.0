@@ -24,6 +24,7 @@ export interface DigicDealProduct {
   href: string;
   verifiedSeller?: boolean;
   sellerName?: string;
+  vendorSlug?: string;
   warranty?: WarrantyOption;
   moq?: number;
 }

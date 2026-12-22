@@ -185,6 +185,16 @@ export default function LoginForm() {
           </Link>
         </p>
 
+        <p className="mt-2 text-center text-[12px] text-[#888888]">
+          Selling products?{" "}
+          <Link
+            href="/vendor-login"
+            className="font-medium text-black underline underline-offset-2 transition-colors hover:text-[#F03333]"
+          >
+            Vendor Portal Login
+          </Link>
+        </p>
+
         {/* Or Divider */}
         <div className="relative my-[26px] text-center">
           <span

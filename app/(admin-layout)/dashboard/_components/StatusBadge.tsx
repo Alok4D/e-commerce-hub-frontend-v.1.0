@@ -28,6 +28,7 @@ export function getToneForStatus(status: string): BadgeTone {
     case "in stock":
       return "green";
     case "pending":
+    case "pending_approval":
     case "unpaid (cod)":
     case "unread":
     case "low stock":
@@ -37,6 +38,8 @@ export function getToneForStatus(status: string): BadgeTone {
     case "admin":
       return "blue";
     case "cancelled":
+    case "rejected":
+    case "suspended":
     case "failed":
     case "blocked":
     case "refunded":
@@ -59,11 +62,12 @@ export default function StatusBadge({
   tone?: BadgeTone;
 }) {
   const resolved = tone ?? getToneForStatus(label);
+  const displayLabel = label.replace(/_/g, " ");
   return (
     <span
       className={`inline-flex items-center rounded-[4px] border px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-[0.03em] ${TONE_CLASSES[resolved]}`}
     >
-      {label}
+      {displayLabel}
     </span>
   );
 }

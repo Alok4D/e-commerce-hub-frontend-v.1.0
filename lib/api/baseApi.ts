@@ -40,6 +40,7 @@ const rawBaseQuery = fetchBaseQuery({
 const AUTH_SKIP_REFRESH_PATHS = new Set([
   "/auth/login",
   "/auth/register",
+  "/auth/vendor-register",
   "/auth/google",
   "/auth/refresh-token",
   "/auth/forgot-password",
@@ -102,6 +103,8 @@ export const baseApi = createApi({
   tagTypes: [
     "Auth",
     "Users",
+    "Vendors",
+    "Payouts",
     "Categories",
     "Brands",
     "Products",

@@ -16,6 +16,7 @@ import {
   LogOut,
   Menu,
   PanelLeft,
+  Store,
   X,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
@@ -30,6 +31,7 @@ const STRICT_ADMIN_AUTH = process.env.NEXT_PUBLIC_STRICT_ADMIN_AUTH !== "false";
 
 const ADMIN_ROUTES = [
   { href: "/dashboard", label: "Overview", icon: Home },
+  { href: "/dashboard/vendors", label: "Vendors & Payouts", icon: Store },
   { href: "/dashboard/categories", label: "Categories & Brands", icon: FolderTree },
   { href: "/dashboard/products", label: "Products", icon: Package },
   { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag },

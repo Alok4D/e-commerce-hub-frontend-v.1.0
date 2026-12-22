@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Search, Eye, Pencil, Trash2, Flame, Share2 } from "lucide-react";
+import {
+  Search,
+  Eye,
+  Pencil,
+  Trash2,
+  Flame,
+  Share2,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 import type {
   AdminBrand,
   AdminCategory,
@@ -23,8 +32,14 @@ interface ProductsTableProps {
   onStockFilterChange: (
     val: "all" | "in-stock" | "out-of-stock"
   ) => void;
+  statusFilter: "all" | "published" | "pending_approval" | "rejected" | "draft";
+  onStatusFilterChange: (
+    val: "all" | "published" | "pending_approval" | "rejected" | "draft"
+  ) => void;
   onPreview: (product: AdminProduct) => void;
   onPostFacebook: (product: AdminProduct) => void;
+  onApproveProduct?: (product: AdminProduct) => void;
+  onRejectProduct?: (product: AdminProduct) => void;
   onDelete: (id: string) => void;
 }
 
@@ -40,14 +55,18 @@ export default function ProductsTable({
   onBrandFilterChange,
   stockFilter,
   onStockFilterChange,
+  statusFilter,
+  onStatusFilterChange,
   onPreview,
   onPostFacebook,
+  onApproveProduct,
+  onRejectProduct,
   onDelete,
 }: ProductsTableProps) {
   return (
     <div className="space-y-4">
       {/* Search & Multi-Facet Filter Bar */}
-      <div className="grid grid-cols-1 gap-3 rounded-[6px] border border-[#ebebeb] bg-white p-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-[6px] border border-[#ebebeb] bg-white p-4 md:grid-cols-5">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#888888]" />
           <input
@@ -97,6 +116,27 @@ export default function ProductsTable({
           <option value="all">All Inventory</option>
           <option value="in-stock">In Stock Only</option>
           <option value="out-of-stock">Out Of Stock Only</option>
+        </select>
+
+        <select
+          value={statusFilter}
+          onChange={(e) =>
+            onStatusFilterChange(
+              e.target.value as
+                | "all"
+                | "published"
+                | "pending_approval"
+                | "rejected"
+                | "draft"
+            )
+          }
+          className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-3 text-[13px] text-black focus:border-black focus:outline-none"
+        >
+          <option value="all">All Statuses</option>
+          <option value="published">Published</option>
+          <option value="pending_approval">Pending Approval</option>
+          <option value="rejected">Rejected</option>
+          <option value="draft">Draft</option>
         </select>
       </div>
 
@@ -152,7 +192,7 @@ export default function ProductsTable({
                           </div>
                           <p className="text-[11px] text-[#767676]">
                             SKU: {product.sku} &middot;{" "}
-                            {product.homeSections.length} sections
+                            {product.sellerName || "Admin Store"}
                           </p>
                         </div>
                       </div>
@@ -221,6 +261,30 @@ export default function ProductsTable({
 
                     <td className="px-4 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        {onApproveProduct &&
+                          (product.status === "pending_approval" ||
+                            product.status === "rejected") && (
+                            <button
+                              type="button"
+                              onClick={() => onApproveProduct(product)}
+                              title="Approve & Publish Product"
+                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"
+                              aria-label={`Approve ${product.title}`}
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        {onRejectProduct && product.status === "pending_approval" && (
+                          <button
+                            type="button"
+                            onClick={() => onRejectProduct(product)}
+                            title="Reject Product"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-[#F03333]/30 bg-[#F03333]/10 text-[#F03333] hover:bg-[#F03333] hover:text-white"
+                            aria-label={`Reject ${product.title}`}
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => onPreview(product)}

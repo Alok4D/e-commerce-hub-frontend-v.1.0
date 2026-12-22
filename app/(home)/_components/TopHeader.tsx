@@ -109,10 +109,27 @@ export default function TopHeader() {
 
         {/* Right Section: Store Locator, Track Your Order, Currency, Auth */}
         <div className="flex shrink-0 items-center">
+          {/* Sell on Electro (md and up) */}
+          <Link
+            href={
+              isAuthenticated && user?.role === "vendor"
+                ? "/vendor-dashboard"
+                : "/vendor-login"
+            }
+            className="hidden items-center gap-1.5 whitespace-nowrap pr-3 font-medium text-[#333e48] transition-colors hover:text-[#F03333] md:inline-flex"
+          >
+            <span>Sell on Electro</span>
+          </Link>
+
+          <span
+            className="hidden h-3.5 w-[1px] bg-[#dcdcdc] md:inline-block"
+            aria-hidden="true"
+          />
+
           {/* Store Locator (md and up) */}
           <Link
             href="/store-locator"
-            className="hidden items-center gap-2 whitespace-nowrap pr-3 text-[#333e48] transition-colors hover:text-[#0062bd] md:inline-flex"
+            className="hidden items-center gap-2 whitespace-nowrap px-3 text-[#333e48] transition-colors hover:text-[#0062bd] md:inline-flex"
           >
             <svg
               width="14"

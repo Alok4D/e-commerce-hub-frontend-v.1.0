@@ -78,6 +78,9 @@ export function mapBackendProductToDealCard(p: BackendProduct): DigicDealProduct
     href: `/product/${p.slug}`,
     verifiedSeller: Boolean(p.verifiedSeller),
     sellerName: p.sellerName || "Electro Official Store",
+    vendorSlug:
+      p.vendorSlug ||
+      (typeof p.vendor === "object" && p.vendor ? p.vendor.shopSlug : undefined),
     warranty: (p.warranty || "1 Year Official") as WarrantyOption,
     moq: p.moq ?? 1,
   };

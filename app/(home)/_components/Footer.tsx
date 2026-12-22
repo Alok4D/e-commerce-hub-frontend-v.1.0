@@ -24,6 +24,7 @@ const findItFastCol2 = [
 
 const customerCareLinks = [
   { label: "My Account", href: "/my-account" },
+  { label: "Vendor Portal", href: "/vendor-login" },
   { label: "Order Tracking", href: "/order-tracking" },
   { label: "Wish List", href: "/wishlist" },
   { label: "Customer Service", href: "/customer-service" },

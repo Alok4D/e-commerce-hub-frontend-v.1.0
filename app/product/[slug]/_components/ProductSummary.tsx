@@ -163,7 +163,7 @@ export default function ProductSummary({
         <div className="flex items-center gap-1.5">
           <span className="text-[#636363]">Sold By : </span>
           <Link
-            href="/shop"
+            href={product.vendorSlug ? `/store/${product.vendorSlug}` : "/shop"}
             className="font-medium text-[#0066cc] hover:underline"
           >
             {product.vendor}

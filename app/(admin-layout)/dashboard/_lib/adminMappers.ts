@@ -38,6 +38,11 @@ export function mapBackendProductToAdmin(p: BackendProduct): AdminProduct {
     warranty: p.warranty || "1 Year Official",
     moq: p.moq ?? 1,
     sellerName: p.sellerName || "Electro Official Store",
+    vendorSlug:
+      p.vendorSlug ||
+      (typeof p.vendor === "object" && p.vendor?.shopSlug
+        ? p.vendor.shopSlug
+        : undefined),
     verifiedSeller: Boolean(p.verifiedSeller),
     tags: p.tags || [],
     colors: p.colors || [],
@@ -47,6 +52,7 @@ export function mapBackendProductToAdmin(p: BackendProduct): AdminProduct {
     rating: p.rating ?? 5,
     reviewsCount: p.reviewsCount ?? 0,
     status: p.status || "published",
+    rejectionReason: p.rejectionReason || undefined,
     fbPostId: p.fbPostId || undefined,
     fbPostUrl: p.fbPostUrl || undefined,
     fbPostedAt: p.fbPostedAt || undefined,

@@ -41,9 +41,11 @@ export default function MainHeader() {
   const dashboardHref =
     isAuthenticated && activeUser?.role === "admin"
       ? "/dashboard"
-      : isAuthenticated
-        ? "/my-account"
-        : "/login";
+      : isAuthenticated && activeUser?.role === "vendor"
+        ? "/vendor-dashboard"
+        : isAuthenticated
+          ? "/my-account"
+          : "/login";
 
   useEffect(() => {
     setAvatarLoadError(false);
@@ -385,14 +387,16 @@ export default function MainHeader() {
                       <p className="text-[10.5px] uppercase tracking-wider text-[#F03333]">
                         {activeUser.role === "admin"
                           ? "Administrator"
-                          : "Customer Account"}
+                          : activeUser.role === "vendor"
+                            ? "Vendor Seller"
+                            : "Customer Account"}
                       </p>
                     </div>
                     <Link
                       href={dashboardHref}
                       className="mt-1 flex items-center gap-2 px-2.5 py-2 text-[12.5px] text-[#333e48] transition-colors hover:bg-[#f5f5f5] hover:text-black"
                     >
-                      {activeUser.role === "admin" ? (
+                      {activeUser.role === "admin" || activeUser.role === "vendor" ? (
                         <LayoutDashboard className="h-3.5 w-3.5 text-[#F03333]" />
                       ) : (
                         <UserIcon className="h-3.5 w-3.5 text-[#F03333]" />
@@ -400,7 +404,9 @@ export default function MainHeader() {
                       <span>
                         {activeUser.role === "admin"
                           ? "Admin Dashboard"
-                          : "My Account"}
+                          : activeUser.role === "vendor"
+                            ? "Vendor Portal"
+                            : "My Account"}
                       </span>
                     </Link>
                     <button

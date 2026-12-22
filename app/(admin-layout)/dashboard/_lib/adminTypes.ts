@@ -44,6 +44,7 @@ export interface AdminProduct {
   warranty?: string;
   moq?: number;
   sellerName?: string;
+  vendorSlug?: string;
   verifiedSeller?: boolean;
   tags?: string[];
   colors: string[];
@@ -52,7 +53,8 @@ export interface AdminProduct {
   homeSections: HomePlacementKey[];
   rating: number;
   reviewsCount: number;
-  status: "published" | "draft";
+  status: "published" | "pending_approval" | "rejected" | "draft";
+  rejectionReason?: string;
   fbPostId?: string;
   fbPostUrl?: string;
   fbPostedAt?: string;
@@ -120,7 +122,7 @@ export interface AdminUserRecord {
   name: string;
   email: string;
   phone: string;
-  role: "user" | "admin";
+  role: "user" | "vendor" | "admin";
   authProvider: "local" | "google";
   status: "active" | "blocked";
   ordersCount: number;

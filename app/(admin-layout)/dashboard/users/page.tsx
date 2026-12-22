@@ -22,7 +22,7 @@ export default function UsersPage() {
   const [changeUserStatus] = useChangeUserStatusAdminMutation();
 
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"all" | "admin" | "user">("all");
+  const [roleFilter, setRoleFilter] = useState<"all" | "admin" | "vendor" | "user">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "blocked">("all");
 
   const users: AdminUserRecord[] = useMemo(() => {

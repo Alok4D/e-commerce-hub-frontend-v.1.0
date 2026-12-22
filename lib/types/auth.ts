@@ -1,4 +1,4 @@
-export type UserRole = "user" | "admin";
+export type UserRole = "user" | "vendor" | "admin";
 export type UserStatus = "active" | "blocked";
 export type AuthProviderType = "local" | "google";
 
@@ -46,6 +46,17 @@ export interface RegisterRequest {
   fullName?: string;
   email: string;
   password: string;
+}
+
+export interface VendorRegisterRequest {
+  name?: string;
+  fullName?: string;
+  email: string;
+  password: string;
+  shopName: string;
+  businessPhone?: string;
+  businessAddress?: string;
+  description?: string;
 }
 
 export interface LoginRequest {

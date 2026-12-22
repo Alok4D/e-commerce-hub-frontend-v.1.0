@@ -8,6 +8,7 @@ import type {
   IUser,
   LoginRequest,
   RegisterRequest,
+  VendorRegisterRequest,
   ResetPasswordRequest,
   UpdateProfileRequest,
   VerifyOtpRequest,
@@ -22,6 +23,18 @@ export const authApi = baseApi.injectEndpoints({
         body: userData,
       }),
       invalidatesTags: ["Auth", "Users"],
+    }),
+
+    vendorRegister: builder.mutation<
+      ApiResponse<AuthTokenData>,
+      VendorRegisterRequest
+    >({
+      query: (vendorData) => ({
+        url: "/auth/vendor-register",
+        method: "POST",
+        body: vendorData,
+      }),
+      invalidatesTags: ["Auth", "Users", "Vendors"],
     }),
 
     login: builder.mutation<ApiResponse<AuthTokenData>, LoginRequest>({
@@ -167,7 +180,7 @@ export const authApi = baseApi.injectEndpoints({
 
     changeUserRoleAdmin: builder.mutation<
       ApiResponse<IUser>,
-      { id: string; role: "user" | "admin" }
+      { id: string; role: "user" | "vendor" | "admin" }
     >({
       query: ({ id, role }) => ({
         url: `/users/${id}/role`,
@@ -181,6 +194,7 @@ export const authApi = baseApi.injectEndpoints({
 
 export const {
   useRegisterMutation,
+  useVendorRegisterMutation,
   useLoginMutation,
   useGoogleLoginMutation,
   useForgotPasswordMutation,

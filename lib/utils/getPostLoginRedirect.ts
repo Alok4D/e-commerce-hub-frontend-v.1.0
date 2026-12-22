@@ -1,6 +1,6 @@
 /**
  * Resolve post-login destination safely from an optional `?redirect=` param,
- * preventing open redirects and keeping non-admins out of `/dashboard`.
+ * preventing open redirects and enforcing role dashboard boundaries.
  */
 export function getPostLoginRedirect(
   role?: string,
@@ -14,10 +14,19 @@ export function getPostLoginRedirect(
 
   if (raw && raw.startsWith("/") && !raw.startsWith("//")) {
     if (raw.startsWith("/dashboard") && role !== "admin") {
+      return role === "vendor" ? "/vendor-dashboard" : "/my-account";
+    }
+    if (
+      raw.startsWith("/vendor-dashboard") &&
+      role !== "vendor" &&
+      role !== "admin"
+    ) {
       return "/my-account";
     }
     return raw;
   }
 
-  return role === "admin" ? "/dashboard" : "/";
+  if (role === "admin") return "/dashboard";
+  if (role === "vendor") return "/vendor-dashboard";
+  return "/";
 }

@@ -2,12 +2,13 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import {
   useGetProductsQuery,
   useGetCategoriesQuery,
   useGetBrandsQuery,
   useDeleteProductMutation,
+  useApproveOrRejectProductMutation,
 } from "@/lib/feature/catalog/catalogApi";
 import { useAppSelector } from "@/lib/hooks/redux";
 import { useAdminStore } from "../_lib/useAdminStore";
@@ -31,13 +32,21 @@ export default function ProductsPage() {
   const { data: apiCats } = useGetCategoriesQuery(undefined, { skip: !isAdminAuth });
   const { data: apiBrands } = useGetBrandsQuery(undefined, { skip: !isAdminAuth });
   const [deleteProduct] = useDeleteProductMutation();
+  const [approveOrRejectProduct, { isLoading: moderating }] =
+    useApproveOrRejectProductMutation();
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [brandFilter, setBrandFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState<"all" | "in-stock" | "out-of-stock">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "published" | "pending_approval" | "rejected" | "draft"
+  >("all");
   const [previewProduct, setPreviewProduct] = useState<AdminProduct | null>(null);
   const [fbPostProduct, setFbPostProduct] = useState<AdminProduct | null>(null);
+  const [rejectProductTarget, setRejectProductTarget] = useState<AdminProduct | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const products: AdminProduct[] = useMemo(() => {
     if (isAdminAuth && apiProds?.data) {
@@ -92,9 +101,42 @@ export default function ProductsPage() {
       }
       if (stockFilter === "in-stock" && p.stock === 0) return false;
       if (stockFilter === "out-of-stock" && p.stock > 0) return false;
+      if (statusFilter !== "all" && p.status !== statusFilter) return false;
       return true;
     });
-  }, [products, search, categoryFilter, brandFilter, stockFilter]);
+  }, [products, search, categoryFilter, brandFilter, stockFilter, statusFilter]);
+
+  const handleApproveProduct = async (product: AdminProduct) => {
+    if (!isAdminAuth) return;
+    try {
+      await approveOrRejectProduct({ id: product.id, status: "published" }).unwrap();
+      setFeedback({ type: "success", text: `"${product.title}" approved and published.` });
+      setTimeout(() => setFeedback(null), 4000);
+    } catch {
+      setFeedback({ type: "error", text: "Failed to approve product." });
+    }
+  };
+
+  const handleConfirmRejectProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rejectProductTarget || !isAdminAuth) return;
+    try {
+      await approveOrRejectProduct({
+        id: rejectProductTarget.id,
+        status: "rejected",
+        rejectionReason: rejectReason.trim() || "Needs updates before publishing.",
+      }).unwrap();
+      setFeedback({
+        type: "success",
+        text: `"${rejectProductTarget.title}" marked as rejected.`,
+      });
+      setTimeout(() => setFeedback(null), 4000);
+      setRejectProductTarget(null);
+      setRejectReason("");
+    } catch {
+      setFeedback({ type: "error", text: "Failed to reject product." });
+    }
+  };
 
   return (
     <div className="mx-auto max-w-full space-y-6">
@@ -112,6 +154,18 @@ export default function ProductsPage() {
           </Link>
         }
       />
+
+      {feedback && (
+        <div
+          className={`rounded-[6px] border px-4 py-3 text-[13px] font-medium ${
+            feedback.type === "success"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-[#F03333]/30 bg-[#F03333]/10 text-[#F03333]"
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
 
       {!hydrated ? (
         <div className="h-64 animate-pulse rounded-[6px] border border-[#ebebeb] bg-white" />
@@ -131,8 +185,15 @@ export default function ProductsPage() {
             onBrandFilterChange={setBrandFilter}
             stockFilter={stockFilter}
             onStockFilterChange={setStockFilter}
+            statusFilter={statusFilter}
+            onStatusFilterChange={setStatusFilter}
             onPreview={(product) => setPreviewProduct(product)}
             onPostFacebook={(product) => setFbPostProduct(product)}
+            onApproveProduct={handleApproveProduct}
+            onRejectProduct={(product) => {
+              setRejectProductTarget(product);
+              setRejectReason(product.rejectionReason || "");
+            }}
             onDelete={async (id) => {
               if (isAdminAuth) {
                 await deleteProduct(id);
@@ -163,6 +224,58 @@ export default function ProductsPage() {
           brands={brands}
           onClose={() => setFbPostProduct(null)}
         />
+      )}
+
+      {rejectProductTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-[8px] bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#ebebeb] pb-3">
+              <h3 className="text-[16px] font-semibold text-black">
+                Reject Product
+              </h3>
+              <button
+                type="button"
+                onClick={() => setRejectProductTarget(null)}
+                className="text-[#767676] hover:text-black"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <form onSubmit={handleConfirmRejectProduct} className="mt-4 space-y-4">
+              <p className="text-[13px] font-medium text-[#555555]">
+                Product: <span className="font-semibold text-black">{rejectProductTarget.title}</span>
+              </p>
+              <div>
+                <label className="mb-1.5 block text-[12.5px] font-semibold text-black">
+                  Rejection Reason (shown to vendor)
+                </label>
+                <textarea
+                  rows={3}
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  placeholder="Describe why this listing cannot be published yet..."
+                  className="w-full rounded-[4px] border border-[#e4e4e4] p-3 text-[13px] text-black focus:border-black focus:outline-none"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRejectProductTarget(null)}
+                  className="h-9 cursor-pointer rounded-[4px] border border-[#e4e4e4] px-4 text-[12.5px] font-semibold text-[#555555]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={moderating}
+                  className="h-9 cursor-pointer rounded-[4px] bg-[#F03333] px-4 text-[12.5px] font-semibold text-white hover:bg-black"
+                >
+                  {moderating ? "Saving..." : "Confirm Rejection"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

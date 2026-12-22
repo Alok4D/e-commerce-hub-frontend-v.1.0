@@ -29,6 +29,8 @@ interface ProductEditorFormProps {
   initialProduct: AdminProduct | null;
   categories: AdminCategory[];
   brands: AdminBrand[];
+  mode?: "admin" | "vendor";
+  backHref?: string;
   onSave: (
     product: AdminProduct,
     isEdit: boolean,
@@ -47,9 +49,12 @@ export default function ProductEditorForm({
   initialProduct,
   categories,
   brands,
+  mode = "admin",
+  backHref = "/dashboard/products",
   onSave,
 }: ProductEditorFormProps) {
   const isEdit = Boolean(initialProduct);
+  const isVendor = mode === "vendor";
 
   const [sku, setSku] = useState(
     initialProduct?.sku ?? `ELC-${Math.floor(1000 + Math.random() * 9000)}`
@@ -75,8 +80,12 @@ export default function ProductEditorForm({
     initialProduct ? String(initialProduct.stock) : "15"
   );
   const [isHot, setIsHot] = useState(initialProduct?.isHot ?? false);
-  const [status, setStatus] = useState<"published" | "draft">(
-    initialProduct?.status ?? "published"
+  const [status, setStatus] = useState<AdminProduct["status"]>(
+    isVendor
+      ? initialProduct?.status === "draft"
+        ? "draft"
+        : "pending_approval"
+      : initialProduct?.status ?? "published"
   );
   const [frontImage, setFrontImage] = useState(
     initialProduct?.frontImage ?? "/images/digic-deals/p1-front.jpg"
@@ -246,6 +255,30 @@ export default function ProductEditorForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {isVendor && (
+        <div
+          className={`rounded-[6px] border px-4 py-3 text-[13px] ${
+            initialProduct?.status === "rejected"
+              ? "border-[#F03333]/30 bg-[#F03333]/10 text-[#F03333]"
+              : "border-amber-200 bg-amber-50 text-amber-800"
+          }`}
+        >
+          {initialProduct?.status === "rejected" ? (
+            <>
+              <strong>Rejected by Admin:</strong>{" "}
+              {initialProduct.rejectionReason ||
+                "Please update the product details and resubmit for approval."}
+            </>
+          ) : (
+            <>
+              <strong>Admin Approval Required:</strong> Submitting or updating a
+              product sets its status to <strong>Pending Approval</strong> until
+              an administrator approves it for the storefront.
+            </>
+          )}
+        </div>
+      )}
+
       {error && (
         <div className="rounded-[6px] border border-[#F03333]/30 bg-[#F03333]/10 px-4 py-3 text-[13px] font-medium text-[#F03333]">
           {error}
@@ -603,17 +636,31 @@ export default function ProductEditorForm({
               </div>
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
-                Official Seller Name
-              </label>
-              <input
-                type="text"
-                value={sellerName}
-                onChange={(e) => setSellerName(e.target.value)}
-                className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13px] text-black focus:border-black focus:outline-none"
-              />
-            </div>
+            {!isVendor && (
+              <>
+                <div>
+                  <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                    Official Seller Name
+                  </label>
+                  <input
+                    type="text"
+                    value={sellerName}
+                    onChange={(e) => setSellerName(e.target.value)}
+                    className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] px-3 text-[13px] text-black focus:border-black focus:outline-none"
+                  />
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-black">
+                  <input
+                    type="checkbox"
+                    checked={verifiedSeller}
+                    onChange={(e) => setVerifiedSeller(e.target.checked)}
+                    className="h-4 w-4 accent-[#F03333]"
+                  />
+                  <span>Show Verified Official Seller Badge</span>
+                </label>
+              </>
+            )}
 
             <div>
               <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
@@ -627,15 +674,27 @@ export default function ProductEditorForm({
               />
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-black">
-              <input
-                type="checkbox"
-                checked={verifiedSeller}
-                onChange={(e) => setVerifiedSeller(e.target.checked)}
-                className="h-4 w-4 accent-[#F03333]"
-              />
-              <span>Show Verified Official Seller Badge</span>
-            </label>
+            {isVendor && (
+              <div>
+                <label className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-[0.04em] text-black">
+                  Submission Mode
+                </label>
+                <select
+                  value={status === "draft" ? "draft" : "pending_approval"}
+                  onChange={(e) =>
+                    setStatus(
+                      e.target.value === "draft" ? "draft" : "pending_approval"
+                    )
+                  }
+                  className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-3 text-[13px] text-black focus:border-black focus:outline-none"
+                >
+                  <option value="pending_approval">
+                    Submit for Admin Approval
+                  </option>
+                  <option value="draft">Save as Private Draft</option>
+                </select>
+              </div>
+            )}
 
             <button
               type="button"
@@ -651,107 +710,111 @@ export default function ProductEditorForm({
             </button>
           </div>
 
-          {/* Facebook Page & Gemini AI Post Card */}
-          <div className="rounded-[6px] border border-[#ebebeb] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#f0f0f0] pb-3">
-              <div className="flex items-center gap-2">
-                <Share2 className="h-4 w-4 text-[#1877F2]" />
-                <h2 className="text-[15px] font-semibold text-black">
-                  Facebook &amp; Gemini AI Post
-                </h2>
-              </div>
-              {initialProduct?.fbPostId && (
-                <span className="rounded bg-blue-50 px-2 py-0.5 text-[10.5px] font-semibold text-[#1877F2]">
-                  FB Posted
-                </span>
-              )}
-            </div>
+          {!isVendor && (
+            <>
+              {/* Facebook Page & Gemini AI Post Card */}
+              <div className="rounded-[6px] border border-[#ebebeb] bg-white p-6">
+                <div className="flex items-center justify-between border-b border-[#f0f0f0] pb-3">
+                  <div className="flex items-center gap-2">
+                    <Share2 className="h-4 w-4 text-[#1877F2]" />
+                    <h2 className="text-[15px] font-semibold text-black">
+                      Facebook &amp; Gemini AI Post
+                    </h2>
+                  </div>
+                  {initialProduct?.fbPostId && (
+                    <span className="rounded bg-blue-50 px-2 py-0.5 text-[10.5px] font-semibold text-[#1877F2]">
+                      FB Posted
+                    </span>
+                  )}
+                </div>
 
-            <div className="mt-4 space-y-4">
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-[4px] border border-[#e4e4e4] bg-[#fafafa] px-3 py-2.5 text-[12.5px] font-medium text-black">
-                <input
-                  type="checkbox"
-                  checked={publishToFacebook}
-                  onChange={(e) => setPublishToFacebook(e.target.checked)}
-                  className="h-4 w-4 accent-[#1877F2]"
-                />
-                <span>
-                  {isEdit
-                    ? "Post / Re-post to Facebook Page after saving"
-                    : "Auto-publish to Facebook Page after saving"}
-                </span>
-              </label>
-
-              <FacebookPostComposer
-                compact
-                productInput={{
-                  title,
-                  regularPrice: parsedRegular,
-                  salePrice: parsedSale > 0 ? parsedSale : undefined,
-                  categoryName:
-                    categories.find((c) => c.id === categoryId)?.name ||
-                    "Electronics",
-                  brandName:
-                    brands.find((b) => b.id === brandId)?.name || "Electro",
-                  warranty,
-                  moq: Math.max(1, Number(moq) || 1),
-                  description,
-                  specs: specsText
-                    .split("\n")
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                  tags: tagsText
-                    .split(",")
-                    .map((t) => t.trim())
-                    .filter(Boolean),
-                  slug: slug.trim() || slugify(title),
-                  frontImage,
-                  fbPostUrl: initialProduct?.fbPostUrl,
-                }}
-                language={fbLanguage}
-                onChangeLanguage={setFbLanguage}
-                caption={fbCaption}
-                onChangeCaption={setFbCaption}
-              />
-            </div>
-          </div>
-
-          {/* Storefront Placements Card */}
-          <div className="rounded-[6px] border border-[#ebebeb] bg-white p-6">
-            <h2 className="border-b border-[#f0f0f0] pb-3 text-[15px] font-semibold text-black">
-              Homepage Sections
-            </h2>
-            <div className="mt-4 space-y-2">
-              {HOME_PLACEMENT_OPTIONS.map((opt) => {
-                const active = homeSections.includes(opt.key);
-                return (
-                  <label
-                    key={opt.key}
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-[4px] border px-3 py-2 text-[12.5px] ${
-                      active
-                        ? "border-[#F03333]/40 bg-[#F03333]/5 font-medium text-black"
-                        : "border-[#e4e4e4] bg-white text-[#636363]"
-                    }`}
-                  >
+                <div className="mt-4 space-y-4">
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-[4px] border border-[#e4e4e4] bg-[#fafafa] px-3 py-2.5 text-[12.5px] font-medium text-black">
                     <input
                       type="checkbox"
-                      checked={active}
-                      onChange={() => togglePlacement(opt.key)}
-                      className="h-3.5 w-3.5 accent-[#F03333]"
+                      checked={publishToFacebook}
+                      onChange={(e) => setPublishToFacebook(e.target.checked)}
+                      className="h-4 w-4 accent-[#1877F2]"
                     />
-                    <span>{opt.label}</span>
+                    <span>
+                      {isEdit
+                        ? "Post / Re-post to Facebook Page after saving"
+                        : "Auto-publish to Facebook Page after saving"}
+                    </span>
                   </label>
-                );
-              })}
-            </div>
-          </div>
+
+                  <FacebookPostComposer
+                    compact
+                    productInput={{
+                      title,
+                      regularPrice: parsedRegular,
+                      salePrice: parsedSale > 0 ? parsedSale : undefined,
+                      categoryName:
+                        categories.find((c) => c.id === categoryId)?.name ||
+                        "Electronics",
+                      brandName:
+                        brands.find((b) => b.id === brandId)?.name || "Electro",
+                      warranty,
+                      moq: Math.max(1, Number(moq) || 1),
+                      description,
+                      specs: specsText
+                        .split("\n")
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                      tags: tagsText
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter(Boolean),
+                      slug: slug.trim() || slugify(title),
+                      frontImage,
+                      fbPostUrl: initialProduct?.fbPostUrl,
+                    }}
+                    language={fbLanguage}
+                    onChangeLanguage={setFbLanguage}
+                    caption={fbCaption}
+                    onChangeCaption={setFbCaption}
+                  />
+                </div>
+              </div>
+
+              {/* Storefront Placements Card */}
+              <div className="rounded-[6px] border border-[#ebebeb] bg-white p-6">
+                <h2 className="border-b border-[#f0f0f0] pb-3 text-[15px] font-semibold text-black">
+                  Homepage Sections
+                </h2>
+                <div className="mt-4 space-y-2">
+                  {HOME_PLACEMENT_OPTIONS.map((opt) => {
+                    const active = homeSections.includes(opt.key);
+                    return (
+                      <label
+                        key={opt.key}
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-[4px] border px-3 py-2 text-[12.5px] ${
+                          active
+                            ? "border-[#F03333]/40 bg-[#F03333]/5 font-medium text-black"
+                            : "border-[#e4e4e4] bg-white text-[#636363]"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={active}
+                          onChange={() => togglePlacement(opt.key)}
+                          className="h-3.5 w-3.5 accent-[#F03333]"
+                        />
+                        <span>{opt.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* Bottom Save Bar */}
       <div className="flex flex-wrap items-center justify-end gap-3 rounded-[6px] border border-[#ebebeb] bg-white px-6 py-4">
         <Link
-          href="/dashboard/products"
+          href={backHref}
           className="inline-flex h-[42px] items-center rounded-[4px] border border-[#e4e4e4] px-5 text-[12.5px] font-medium text-[#636363] transition-colors hover:border-black hover:text-black"
         >
           Cancel
@@ -765,9 +828,15 @@ export default function ProductEditorForm({
           <span>
             {saving
               ? "Saving..."
-              : isEdit
-                ? "Update Product"
-                : "Publish Product"}
+              : isVendor
+                ? status === "draft"
+                  ? "Save Draft"
+                  : isEdit
+                    ? "Update & Resubmit"
+                    : "Submit for Approval"
+                : isEdit
+                  ? "Update Product"
+                  : "Publish Product"}
           </span>
         </button>
       </div>

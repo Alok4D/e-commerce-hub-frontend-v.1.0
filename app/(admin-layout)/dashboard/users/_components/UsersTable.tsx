@@ -9,8 +9,8 @@ interface UsersTableProps {
   users: AdminUserRecord[];
   search: string;
   onSearchChange: (val: string) => void;
-  roleFilter: "all" | "admin" | "user";
-  onRoleFilterChange: (val: "all" | "admin" | "user") => void;
+  roleFilter: "all" | "admin" | "vendor" | "user";
+  onRoleFilterChange: (val: "all" | "admin" | "vendor" | "user") => void;
   statusFilter: "all" | "active" | "blocked";
   onStatusFilterChange: (val: "all" | "active" | "blocked") => void;
   onToggleRole: (id: string) => void;
@@ -45,12 +45,13 @@ export default function UsersTable({
         <select
           value={roleFilter}
           onChange={(e) =>
-            onRoleFilterChange(e.target.value as "all" | "admin" | "user")
+            onRoleFilterChange(e.target.value as "all" | "admin" | "vendor" | "user")
           }
           className="h-[40px] w-full rounded-[4px] border border-[#e4e4e4] bg-white px-3 text-[13px] text-black focus:border-black focus:outline-none"
         >
           <option value="all">All Roles</option>
           <option value="user">Customer (User)</option>
+          <option value="vendor">Vendor Seller</option>
           <option value="admin">Administrator</option>
         </select>
 
@@ -113,7 +114,13 @@ export default function UsersTable({
                   <td className="px-4 py-3.5">
                     <StatusBadge
                       label={u.role}
-                      tone={u.role === "admin" ? "blue" : "neutral"}
+                      tone={
+                        u.role === "admin"
+                          ? "blue"
+                          : u.role === "vendor"
+                          ? "amber"
+                          : "neutral"
+                      }
                     />
                   </td>
                   <td className="px-4 py-3.5">
