@@ -105,7 +105,6 @@ export default function ElehausNewTopSalesSection({
       );
     });
     if (matched.length >= slidesToShow) return matched;
-    // Pad with remaining catalog items so the row always fills cleanly
     const matchedIds = new Set(matched.map((m) => m.id));
     const filler = allCatalogCards.filter((p) => !matchedIds.has(p.id));
     return [...matched, ...filler].slice(0, Math.max(8, slidesToShow + 2));
