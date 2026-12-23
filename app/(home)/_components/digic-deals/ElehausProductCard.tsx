@@ -44,17 +44,17 @@ export default function ElehausProductCard({
 
   const cardInner = (
     <div className="group/elehaus relative flex h-full flex-col overflow-hidden border border-[#f0f2f5] bg-[#f0f2f5]">
-      {/* Product Thumb (a.product-item-thumb: 270x264 ratio, overflow-hidden, hover scale(1.05) 0.5s ease-in-out) */}
+      {/* Product Thumb (a.product-item-thumb: 270x264 ratio, padding 0, overflow-hidden, hover scale(1.05) 0.5s ease-in-out) */}
       <Link
         href={product.href}
         onClick={() => trackRecentlyViewed(product.id)}
-        className="relative flex aspect-[270/264] w-full items-center justify-center overflow-hidden p-6"
+        className="relative flex aspect-[270/264] w-full items-center justify-center overflow-hidden p-0"
       >
         <img
           src={product.frontImage}
           alt={product.title}
           draggable={false}
-          className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 ease-in-out select-none group-hover/elehaus:scale-105"
+          className="h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 ease-in-out select-none group-hover/elehaus:scale-105"
         />
       </Link>
 
@@ -223,9 +223,9 @@ export default function ElehausProductCard({
       </div>
 
       {/* Product Info (.product-item-info.text-center.pb-6: padding 0 30px 30px) */}
-      <div className="relative flex flex-1 flex-col items-center px-[15px] pb-[30px] pt-0 text-center sm:px-[26px]">
+      <div className="relative flex flex-1 flex-col items-center px-[15px] pb-[30px] pt-0 text-center sm:px-[30px]">
         {/* Title (h5.product-item-title.mb-2: Work Sans 16px/25px, weight 500, #353535 -> hover #e73c17) */}
-        <h5 className="mb-[8px] font-work-sans text-[14px] font-medium leading-[1.5625] text-[#353535] lg:text-[16px]">
+        <h5 className="mb-[8px] min-h-[44px] font-work-sans text-[14px] font-medium leading-[1.5625] text-[#353535] lg:min-h-[50px] lg:text-[16px]">
           <Link
             href={product.href}
             onClick={() => trackRecentlyViewed(product.id)}
