@@ -3,7 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
+import type { ProductCardVariantOption } from "@/lib/feature/catalog/catalogApi";
+import { useProductCardVariant } from "../StorefrontVariantContext";
 import { DigicDealProduct } from "./digicDealsData";
+import ElehausProductCard from "./ElehausProductCard";
 import QuickViewModal from "./QuickViewModal";
 import { useCompare } from "@/app/compare/_components/CompareContext";
 import { useCartActions } from "@/lib/feature/commerce/useCartActions";
@@ -12,12 +15,16 @@ import { trackRecentlyViewed } from "./browsingHistory";
 interface DigicDealCardProps {
   product: DigicDealProduct;
   variant?: "deals" | "showcase";
+  cardVariantOverride?: ProductCardVariantOption;
 }
 
 export default function DigicDealCard({
   product,
   variant = "deals",
+  cardVariantOverride,
 }: DigicDealCardProps) {
+  const globalCardVariant = useProductCardVariant();
+  const activeCardVariant = cardVariantOverride ?? globalCardVariant;
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
   const { addToCompare, isInCompare } = useCompare();
@@ -26,6 +33,10 @@ export default function DigicDealCard({
   const compared = isInCompare(product.id);
   const wishlisted = isWishlisted(product);
   const isShowcase = variant === "showcase";
+
+  if (activeCardVariant === "elehaus") {
+    return <ElehausProductCard product={product} variant={variant} />;
+  }
 
   const handleAddToCart = async () => {
     if (product.outOfStock) return;

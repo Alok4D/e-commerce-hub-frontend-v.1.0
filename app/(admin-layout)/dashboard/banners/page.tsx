@@ -18,6 +18,7 @@ import {
   useUpdateStorefrontSettingsMutation,
   type BackendBanner,
   type HeroVariantOption,
+  type ProductCardVariantOption,
 } from "@/lib/feature/catalog/catalogApi";
 import { useAppSelector } from "@/lib/hooks/redux";
 import AdminPageHeader from "../_components/AdminPageHeader";
@@ -64,6 +65,28 @@ const VARIANT_CARDS: Array<{
   },
 ];
 
+const PRODUCT_CARD_VARIANTS: Array<{
+  id: ProductCardVariantOption;
+  title: string;
+  badge: string;
+  description: string;
+}> = [
+  {
+    id: "digic",
+    title: "Variant 1 — Digic Classic Card",
+    badge: "Original Style",
+    description:
+      "White card with hover image swap, bottom slide-up action bar with tooltips, Verified Seller & MOQ badges.",
+  },
+  {
+    id: "elehaus",
+    title: "Variant 2 — Elehaus Modern Card",
+    badge: "Elehaus Style",
+    description:
+      "Light #f0f2f5 card, top-left NEW/Sale pill, top-right staggered vertical circular icons, image zoom & centered Work Sans typography.",
+  },
+];
+
 type FilterTab = "all" | "variant1" | "variant2" | "variant3" | "promo";
 
 const FILTER_TABS: Array<{ key: FilterTab; label: string }> = [
@@ -106,6 +129,8 @@ export default function BannersAdminPage() {
 
   const activeVariant: HeroVariantOption =
     adminRes?.data?.settings?.heroVariant ?? "home2";
+  const activeCardVariant: ProductCardVariantOption =
+    adminRes?.data?.settings?.productCardVariant ?? "elehaus";
   const banners = useMemo(() => {
     const raw = adminRes?.data?.banners || [];
     // Hide unused bento slots unless specifically edited, focusing on user-facing hero & promos
@@ -145,6 +170,16 @@ export default function BannersAdminPage() {
     if (variant === activeVariant || updatingVariant) return;
     await updateSettings({ heroVariant: variant }).unwrap();
     notify(`Storefront banner variant switched to "${variant.toUpperCase()}".`);
+  };
+
+  const handleSelectCardVariant = async (cardVariant: ProductCardVariantOption) => {
+    if (cardVariant === activeCardVariant || updatingVariant) return;
+    await updateSettings({ productCardVariant: cardVariant }).unwrap();
+    notify(
+      `Product card design switched to "${
+        cardVariant === "elehaus" ? "Elehaus Modern" : "Digic Classic"
+      }".`
+    );
   };
 
   const handleToggleActive = async (banner: BackendBanner) => {
@@ -265,6 +300,71 @@ export default function BannersAdminPage() {
                     {selected ? "Active on Homepage" : "Set as Active Variant"}
                   </button>
                 </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Product Card Design Variant Switcher */}
+      <div className="rounded-[6px] border border-[#ebebeb] bg-white p-5">
+        <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#ebebeb] pb-3">
+          <div className="flex items-center gap-2">
+            <Layers className="h-4 w-4 text-[#F03333]" />
+            <h2 className="text-[15px] font-semibold text-black">
+              Active Product Card Variant
+            </h2>
+          </div>
+          <span className="rounded-[4px] bg-[#fafafa] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#555555]">
+            Current: {activeCardVariant}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {PRODUCT_CARD_VARIANTS.map((card) => {
+            const selected = activeCardVariant === card.id;
+            return (
+              <div
+                key={card.id}
+                onClick={() => handleSelectCardVariant(card.id)}
+                className={`cursor-pointer rounded-[6px] border p-4 transition-all ${
+                  selected
+                    ? "border-[#F03333] bg-[#fffafa] ring-1 ring-[#F03333]"
+                    : "border-[#e4e4e4] bg-white hover:border-black"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-[3px] bg-black px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                    {card.badge}
+                  </span>
+                  {selected && (
+                    <span className="inline-flex items-center gap-1 rounded-[3px] bg-[#F03333] px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Active
+                    </span>
+                  )}
+                </div>
+                <h3 className="mt-3 text-[14px] font-semibold text-black">
+                  {card.title}
+                </h3>
+                <p className="mt-1 text-[12px] leading-[1.5] text-[#636363]">
+                  {card.description}
+                </p>
+                <button
+                  type="button"
+                  disabled={selected || updatingVariant}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectCardVariant(card.id);
+                  }}
+                  className={`mt-3 w-full cursor-pointer rounded-[4px] py-2 text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors ${
+                    selected
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-black text-white hover:bg-[#F03333]"
+                  }`}
+                >
+                  {selected ? "Active Storefront Card" : "Set as Active Card"}
+                </button>
               </div>
             );
           })}

@@ -78,6 +78,7 @@ export type BannerSlot =
   | "home6-bento";
 
 export type HeroVariantOption = "home10" | "home6" | "home2" | "both";
+export type ProductCardVariantOption = "digic" | "elehaus";
 
 export interface BackendBanner {
   _id: string;
@@ -98,6 +99,7 @@ export interface StorefrontHomePayload {
   banners: BackendBanner[];
   settings?: {
     heroVariant: HeroVariantOption;
+    productCardVariant?: ProductCardVariantOption;
   };
   categories: BackendCategory[];
   brands: BackendBrand[];
@@ -117,6 +119,7 @@ export interface StorefrontAdminPayload {
   banners: BackendBanner[];
   settings: {
     heroVariant: HeroVariantOption;
+    productCardVariant?: ProductCardVariantOption;
   };
 }
 
@@ -150,8 +153,14 @@ export const catalogApi = baseApi.injectEndpoints({
     }),
 
     updateStorefrontSettings: builder.mutation<
-      ApiResponse<{ heroVariant: HeroVariantOption }>,
-      { heroVariant: HeroVariantOption }
+      ApiResponse<{
+        heroVariant: HeroVariantOption;
+        productCardVariant?: ProductCardVariantOption;
+      }>,
+      {
+        heroVariant?: HeroVariantOption;
+        productCardVariant?: ProductCardVariantOption;
+      }
     >({
       query: (body) => ({
         url: "/storefront/settings",
