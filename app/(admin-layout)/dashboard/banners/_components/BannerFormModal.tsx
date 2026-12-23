@@ -8,6 +8,7 @@ import ImageUploadField from "../../_components/ImageUploadField";
 const SLOT_OPTIONS: Array<{ value: BannerSlot; label: string }> = [
   { value: "hero", label: "Variant 1 — Home 10 Hero Slide" },
   { value: "home6-hero", label: "Variant 2 — Home 6 Hero Slide" },
+  { value: "home2-hero", label: "Variant 3 — Home 2 Hero Slide" },
   { value: "dual", label: "Dual Promo Banner (2-Col)" },
   { value: "super-value", label: "Super Value Deals Banner" },
   { value: "showcase", label: "Category Showcase Side Banner" },

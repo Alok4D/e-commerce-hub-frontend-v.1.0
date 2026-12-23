@@ -72,11 +72,12 @@ export type BannerSlot =
   | "super-value"
   | "showcase"
   | "qled"
+  | "home2-hero"
   | "home6-hero"
   | "home6-spotlight"
   | "home6-bento";
 
-export type HeroVariantOption = "home10" | "home6" | "both";
+export type HeroVariantOption = "home10" | "home6" | "home2" | "both";
 
 export interface BackendBanner {
   _id: string;

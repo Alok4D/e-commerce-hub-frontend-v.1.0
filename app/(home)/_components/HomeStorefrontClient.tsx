@@ -6,6 +6,7 @@ import {
 } from "@/lib/feature/catalog/catalogApi";
 import HeroHome10Section from "./HeroHome10Section";
 import HeroHome6Section from "./HeroHome6Section";
+import HeroHome2Section from "./HeroHome2Section";
 import DigicCategoriesSection from "./DigicCategoriesSection";
 import DigicDealsSection from "./DigicDealsSection";
 import DigicDualBanners from "./DigicDualBanners";
@@ -40,11 +41,13 @@ export default function HomeStorefrontClient({
     banners.find((b) => b.key === "showcase-mobiles") || showcaseBanners[1];
   const superValueBanner = banners.find((b) => b.slot === "super-value");
   const qledBanner = banners.find((b) => b.slot === "qled");
-  const heroVariant = data?.settings?.heroVariant ?? "both";
+  const heroVariant = data?.settings?.heroVariant ?? "home2";
 
   return (
     <>
-      {heroVariant === "home6" ? (
+      {heroVariant === "home2" ? (
+        <HeroHome2Section banners={data?.banners} />
+      ) : heroVariant === "home6" ? (
         <HeroHome6Section banners={data?.banners} />
       ) : (
         <HeroHome10Section banners={data?.banners} />

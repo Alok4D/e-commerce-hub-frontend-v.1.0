@@ -47,6 +47,14 @@ const VARIANT_CARDS: Array<{
     previewImage: "/images/home6-showcase/slider6-2.jpg",
   },
   {
+    id: "home2",
+    title: "Variant 3 — PlayStation VR & Apple Showcase (Home 2)",
+    badge: "Top Hero Only",
+    description:
+      "Full-width Digic Home 2 Revolution Slider with masked horizontal text wipes, skewed CTA entrance & pill bullets.",
+    previewImage: "/images/home2-hero/slider2-1.jpg",
+  },
+  {
     id: "both",
     title: "Both Variants (Home 10 Top + Home 6 Showcase)",
     badge: "Dual Showcase",
@@ -56,18 +64,20 @@ const VARIANT_CARDS: Array<{
   },
 ];
 
-type FilterTab = "all" | "variant1" | "variant2" | "promo";
+type FilterTab = "all" | "variant1" | "variant2" | "variant3" | "promo";
 
 const FILTER_TABS: Array<{ key: FilterTab; label: string }> = [
   { key: "all", label: "All Banners" },
   { key: "variant1", label: "Variant 1 (Home 10)" },
   { key: "variant2", label: "Variant 2 (Home 6)" },
+  { key: "variant3", label: "Variant 3 (Home 2)" },
   { key: "promo", label: "Promo & Category Banners" },
 ];
 
 const SLOT_BADGE_MAP: Record<string, string> = {
   hero: "Variant 1 Hero",
   "home6-hero": "Variant 2 Hero",
+  "home2-hero": "Variant 3 Hero",
   dual: "Dual Banner",
   "super-value": "Super Value",
   showcase: "Side Showcase",
@@ -95,7 +105,7 @@ export default function BannersAdminPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const activeVariant: HeroVariantOption =
-    adminRes?.data?.settings?.heroVariant ?? "both";
+    adminRes?.data?.settings?.heroVariant ?? "home2";
   const banners = useMemo(() => {
     const raw = adminRes?.data?.banners || [];
     // Hide unused bento slots unless specifically edited, focusing on user-facing hero & promos
@@ -110,6 +120,9 @@ export default function BannersAdminPage() {
     }
     if (filterTab === "variant2") {
       return banners.filter((b) => b.slot === "home6-hero");
+    }
+    if (filterTab === "variant3") {
+      return banners.filter((b) => b.slot === "home2-hero");
     }
     if (filterTab === "promo") {
       return banners.filter(
@@ -162,7 +175,7 @@ export default function BannersAdminPage() {
     <div className="mx-auto max-w-full space-y-6">
       <AdminPageHeader
         title="Banners & Hero Variants"
-        subtitle="Switch between Variant 1 (Home 10) and Variant 2 (Home 6) hero styles and customize banner images & text."
+        subtitle="Switch between Variant 1 (Home 10), Variant 2 (Home 6), and Variant 3 (Home 2) hero styles and customize banner images & text."
         actionButton={
           <button
             type="button"
@@ -199,7 +212,7 @@ export default function BannersAdminPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {VARIANT_CARDS.map((card) => {
             const selected = activeVariant === card.id;
             return (
@@ -403,7 +416,13 @@ export default function BannersAdminPage() {
       {modalOpen && (
         <BannerFormModal
           initialBanner={editingBanner}
-          defaultSlot={filterTab === "variant2" ? "home6-hero" : "hero"}
+          defaultSlot={
+            filterTab === "variant2"
+              ? "home6-hero"
+              : filterTab === "variant3"
+                ? "home2-hero"
+                : "hero"
+          }
           onClose={() => {
             setModalOpen(false);
             setEditingBanner(null);
