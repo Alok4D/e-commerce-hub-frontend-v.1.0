@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { BackendBanner } from "@/lib/feature/catalog/catalogApi";
@@ -146,6 +146,23 @@ export default function HeroHome6Section({
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const sliderBoxRef = useRef<HTMLDivElement | null>(null);
+  const [boxSize, setBoxSize] = useState({ w: 1920, h: 582 });
+
+  useEffect(() => {
+    const el = sliderBoxRef.current;
+    if (!el) return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setBoxSize({ w: rect.width, h: rect.height });
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const safeIdx = activeIndex % slides.length;
 
@@ -199,6 +216,7 @@ export default function HeroHome6Section({
     >
       {/* Top Hero Slider (.slider-6: 1920x582 -> 500 -> 400) */}
       <div
+        ref={sliderBoxRef}
         className="group relative h-[400px] w-full overflow-hidden  bg-[#edf3fd] sm:h-[500px] lg:h-[582px]"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
@@ -223,34 +241,37 @@ export default function HeroHome6Section({
               gridTemplateRows: `repeat(${activeSlide.rows}, minmax(0, 1fr))`,
             }}
           >
-            {tiles.map((tile) => (
-              <div key={tile.index} className="h-full w-full overflow-hidden">
-                <div
-                  className="animate-rs-tile-1 h-full w-full"
-                  style={
-                    {
-                      backgroundImage: `url('${activeSlide.image}')`,
-                      backgroundSize: `${activeSlide.cols * 100}% ${activeSlide.rows * 100}%`,
-                      backgroundPosition: `${
-                        activeSlide.cols > 1
-                          ? (tile.col / (activeSlide.cols - 1)) * 100
-                          : 50
-                      }% ${
-                        activeSlide.rows > 1
-                          ? (tile.row / (activeSlide.rows - 1)) * 100
-                          : 50
-                      }%`,
-                      animationDelay: `${tile.delayMs}ms`,
-                      "--tx": tile.tx,
-                      "--ty": tile.ty,
-                      "--tr": tile.tr,
-                      "--tsx": tile.tsx,
-                      "--tsy": tile.tsy,
-                    } as React.CSSProperties
-                  }
-                />
-              </div>
-            ))}
+            {tiles.map((tile) => {
+              const imgAspect = 1920 / 582;
+              const coverW = Math.max(boxSize.w, boxSize.h * imgAspect);
+              const coverH = Math.max(boxSize.h, boxSize.w / imgAspect);
+              const tileW = boxSize.w / activeSlide.cols;
+              const tileH = boxSize.h / activeSlide.rows;
+              const offsetX = -(tile.col * tileW + (coverW - boxSize.w) / 2);
+              const offsetY = -(tile.row * tileH + (coverH - boxSize.h) / 2);
+
+              return (
+                <div key={tile.index} className="h-full w-full overflow-hidden">
+                  <div
+                    className="animate-rs-tile-1 h-full w-full"
+                    style={
+                      {
+                        backgroundImage: `url('${activeSlide.image}')`,
+                        backgroundSize: `${coverW}px ${coverH}px`,
+                        backgroundPosition: `${offsetX}px ${offsetY}px`,
+                        backgroundRepeat: "no-repeat",
+                        animationDelay: `${tile.delayMs}ms`,
+                        "--tx": tile.tx,
+                        "--ty": tile.ty,
+                        "--tr": tile.tr,
+                        "--tsx": tile.tsx,
+                        "--tsy": tile.tsy,
+                      } as React.CSSProperties
+                    }
+                  />
+                </div>
+              );
+            })}
           </div>
         )}
 

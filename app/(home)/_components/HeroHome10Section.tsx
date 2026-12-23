@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { BackendBanner } from "@/lib/feature/catalog/catalogApi";
 import { mapHeroBanners } from "../_lib/storefrontMappers";
@@ -174,6 +174,23 @@ export default function HeroHome10Section({
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const sliderBoxRef = useRef<HTMLDivElement | null>(null);
+  const [boxSize, setBoxSize] = useState({ w: 1920, h: 762 });
+
+  useEffect(() => {
+    const el = sliderBoxRef.current;
+    if (!el) return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setBoxSize({ w: rect.width, h: rect.height });
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const safeActiveIdx = activeIndex % slides.length;
 
@@ -231,7 +248,10 @@ export default function HeroHome10Section({
       aria-label="Hero Slider"
     >
       {/* Full-width responsive slider height matching Digic Home 10 (400px -> 500px -> 650px -> 762px) */}
-      <div className="relative h-[400px] w-full sm:h-[500px] lg:h-[650px] xl:h-[762px]">
+      <div
+        ref={sliderBoxRef}
+        className="relative h-[400px] w-full sm:h-[500px] lg:h-[650px] xl:h-[762px]"
+      >
         {/* Base Slide Image (pure vibrant colors, no dark gradient overlay) */}
         <div className="absolute inset-0 z-10 overflow-hidden">
           <img
@@ -252,36 +272,39 @@ export default function HeroHome10Section({
               gridTemplateRows: `repeat(${activeSlide.rows}, minmax(0, 1fr))`,
             }}
           >
-            {tiles.map((tile) => (
-              /* Outer Masked Tile Cell (overflow-hidden keeps sharp rectangular mosaic edges) */
-              <div key={tile.index} className="h-full w-full overflow-hidden">
-                {/* Inner Animated Background Slice */}
-                <div
-                  className={`h-full w-full ${tileAnimClass}`}
-                  style={
-                    {
-                      backgroundImage: `url('${activeSlide.image}')`,
-                      backgroundSize: `${activeSlide.cols * 100}% ${activeSlide.rows * 100}%`,
-                      backgroundPosition: `${
-                        activeSlide.cols > 1
-                          ? (tile.col / (activeSlide.cols - 1)) * 100
-                          : 50
-                      }% ${
-                        activeSlide.rows > 1
-                          ? (tile.row / (activeSlide.rows - 1)) * 100
-                          : 50
-                      }%`,
-                      animationDelay: `${tile.delayMs}ms`,
-                      "--tx": tile.tx,
-                      "--ty": tile.ty,
-                      "--tr": tile.tr,
-                      "--tsx": tile.tsx,
-                      "--tsy": tile.tsy,
-                    } as React.CSSProperties
-                  }
-                />
-              </div>
-            ))}
+            {tiles.map((tile) => {
+              const imgAspect = 1920 / 762;
+              const coverW = Math.max(boxSize.w, boxSize.h * imgAspect);
+              const coverH = Math.max(boxSize.h, boxSize.w / imgAspect);
+              const tileW = boxSize.w / activeSlide.cols;
+              const tileH = boxSize.h / activeSlide.rows;
+              const offsetX = -(tile.col * tileW + (coverW - boxSize.w) / 2);
+              const offsetY = -(tile.row * tileH + (coverH - boxSize.h) / 2);
+
+              return (
+                /* Outer Masked Tile Cell (overflow-hidden keeps sharp rectangular mosaic edges) */
+                <div key={tile.index} className="h-full w-full overflow-hidden">
+                  {/* Inner Animated Background Slice */}
+                  <div
+                    className={`h-full w-full ${tileAnimClass}`}
+                    style={
+                      {
+                        backgroundImage: `url('${activeSlide.image}')`,
+                        backgroundSize: `${coverW}px ${coverH}px`,
+                        backgroundPosition: `${offsetX}px ${offsetY}px`,
+                        backgroundRepeat: "no-repeat",
+                        animationDelay: `${tile.delayMs}ms`,
+                        "--tx": tile.tx,
+                        "--ty": tile.ty,
+                        "--tr": tile.tr,
+                        "--tsx": tile.tsx,
+                        "--tsy": tile.tsy,
+                      } as React.CSSProperties
+                    }
+                  />
+                </div>
+              );
+            })}
           </div>
         )}
 

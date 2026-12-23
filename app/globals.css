@@ -377,46 +377,44 @@
   animation: rsSlideMaskUp 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.33s both;
 }
 
-/* Digic Home 2 Revolution Slider (#rev_slider_120_1) Animations */
-@keyframes rsHome2Tile1 {
+/* Digic Home 2 Revolution Slider (#rev_slider_120_1) Smooth GPU Animations */
+@keyframes rsHome2BgIn {
   0% {
     opacity: 0;
-    filter: blur(2px);
-    transform: scale(1.2, 1.5);
+    transform: scale3d(1.03, 1.03, 1);
   }
   100% {
     opacity: 1;
-    filter: blur(0px);
-    transform: scale(1, 1);
+    transform: scale3d(1, 1, 1);
   }
 }
 
-@keyframes rsHome2Tile2 {
+@keyframes rsHome2EyebrowIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, -50%, 0) scale(0.7, 0.7);
+    transform: translate3d(0, 100%, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1, 1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes rsHome2Tile3 {
+@keyframes rsHome2WipeIn {
   0% {
     opacity: 0;
-    transform: scale(1.5, 1.5) rotate(10deg);
+    transform: translate3d(-44px, 0, 0);
   }
   100% {
     opacity: 1;
-    transform: scale(1, 1) rotate(0deg);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes rsHome2BtnSkewIn {
   0% {
     opacity: 0;
-    transform: translate3d(100%, 0, 0) skewX(-45deg);
+    transform: translate3d(44px, 0, 0) skewX(-16deg);
   }
   100% {
     opacity: 1;
@@ -424,44 +422,34 @@
   }
 }
 
-.animate-rs-h2-tile-1 {
-  animation: rsHome2Tile1 0.75s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+.animate-rs-h2-bg {
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: rsHome2BgIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-rs-h2-tile-2 {
-  animation: rsHome2Tile2 0.55s cubic-bezier(0.76, 0, 0.24, 1) both;
-}
-
-.animate-rs-h2-tile-3 {
-  animation: rsHome2Tile3 0.65s cubic-bezier(0.215, 0.61, 0.355, 1) both;
-}
-
-/* Eyebrow layer-0: sX:2;sY:2 -> 1, power2.out, st:390ms, sp:1000ms */
 .animate-rs-h2-eyebrow {
-  animation: rsTitleZoomOut2 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.39s both;
-}
-
-/* Main Title layer-1: mask x:100% -> 0, inner x:-175% -> 0, power3.out, st:370ms, sp:1000ms */
-.animate-rs-h2-title-mask {
-  animation: rsMaskFromRight 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.37s both;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: rsHome2EyebrowIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
 }
 
 .animate-rs-h2-title-inner {
-  animation: rsInnerFromLeft175 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.37s both;
-}
-
-/* Description layer-12: mask x:100% -> 0, inner x:-175% -> 0, power3.out, st:380ms, sp:1000ms */
-.animate-rs-h2-desc-mask {
-  animation: rsMaskFromRight 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.38s both;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: rsHome2WipeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
 }
 
 .animate-rs-h2-desc-inner {
-  animation: rsInnerFromLeft175 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.38s both;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: rsHome2WipeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
 }
 
-/* CTA Button layer-11: x:100%, skX:-45 -> 0, power3.out, st:380ms, sp:1000ms */
 .animate-rs-h2-btn {
-  animation: rsHome2BtnSkewIn 1s cubic-bezier(0.215, 0.61, 0.355, 1) 0.38s both;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: rsHome2BtnSkewIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
 }
 
 button, a{
