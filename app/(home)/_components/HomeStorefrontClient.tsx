@@ -17,7 +17,7 @@ import ElehausDailyDealsSection from "./ElehausDailyDealsSection";
 import DigicTabProductsSection from "./DigicTabProductsSection";
 import DigicSuperValueBanner from "./DigicSuperValueBanner";
 import DigicCategoryShowcase from "./DigicCategoryShowcase";
-import DigicTvHomeTheaterSection from "./DigicTvHomeTheaterSection";
+import ElehausBestsellerProductsSection from "./ElehausBestsellerProductsSection";
 import HotAccessoriesSection from "./HotAccessoriesSection";
 // import BrandCarousel from "./sections/BrandCarousel";
 import ElehausBrandLogosSection from "./ElehausBrandLogosSection";
@@ -46,7 +46,6 @@ export default function HomeStorefrontClient({
   const mobileBanner =
     banners.find((b) => b.key === "showcase-mobiles") || showcaseBanners[1];
   const superValueBanner = banners.find((b) => b.slot === "super-value");
-  const qledBanner = banners.find((b) => b.slot === "qled");
   const heroVariant = data?.settings?.heroVariant ?? "home2";
   const productCardVariant = data?.settings?.productCardVariant ?? "elehaus";
 
@@ -91,10 +90,7 @@ export default function HomeStorefrontClient({
         products={mobileProducts}
         apiProducts={data?.sections?.mobiles}
       />
-      <DigicTvHomeTheaterSection
-        products={data?.sections?.tvTheater}
-        qledBanner={qledBanner}
-      />
+      <ElehausBestsellerProductsSection />
       <HotAccessoriesSection products={data?.sections?.hotAccessories} />
       {/* <BrandCarousel brands={data?.brands} /> */}
       <ElehausDualPromoBannersSection />
