@@ -37,7 +37,7 @@ export default function ElehausPromoBannersSection() {
   return (
     <section
       aria-label="Promotional banners"
-      className="w-full bg-white pb-[70px] font-work-sans lg:pb-[90px] xl:pb-[100px]"
+      className="w-full bg-white pb-[30px] font-work-sans lg:pb-[60px] xl:pb-[60px]"
     >
       <div className="mx-auto max-w-[1780px] px-[15px]">
         <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2 xl:grid-cols-3">

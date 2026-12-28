@@ -295,7 +295,7 @@ export default function ElehausDailyDealsSection() {
   return (
     <section
       aria-label="Daily Deals"
-      className="w-full bg-white py-[80px] font-work-sans text-[#3f3f3f] lg:py-[90px] xl:py-[110px]"
+      className="w-full bg-white py-[30px] font-work-sans text-[#3f3f3f] lg:py-[60px] xl:py-[60px]"
     >
       <div className="mx-auto max-w-[1780px] px-[15px]">
         <div className="grid grid-cols-1 gap-[36px] xl:grid-cols-12 xl:gap-[30px]">
