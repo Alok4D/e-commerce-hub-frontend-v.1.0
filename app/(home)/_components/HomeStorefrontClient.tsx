@@ -61,8 +61,11 @@ export default function HomeStorefrontClient({
       <DigicCategoriesSection categories={data?.categories} />
       <ElehausNewTopSalesSection sections={data?.sections} />
       {/* <DigicDealsSection products={data?.sections?.deals} /> */}
-      <ElehausDailyDealsSection />
-      <ElehausPromoBannersSection />
+      <ElehausDailyDealsSection
+        deals={data?.sections?.elehausDailyDeals}
+        tabs={data?.sections?.elehausDailyTabs}
+      />
+      <ElehausPromoBannersSection banners={data?.elehausPromoBanners} />
       {/* <DigicDualBanners banners={data?.banners} /> */}
       {/* <DigicTabProductsSection
         latest={data?.sections?.latest}
@@ -90,11 +93,13 @@ export default function HomeStorefrontClient({
         products={mobileProducts}
         apiProducts={data?.sections?.mobiles}
       />
-      <ElehausBestsellerProductsSection />
+      <ElehausBestsellerProductsSection
+        tabs={data?.sections?.elehausBestsellerTabs}
+      />
       {/* <HotAccessoriesSection products={data?.sections?.hotAccessories} /> */}
       {/* <BrandCarousel brands={data?.brands} /> */}
-      <ElehausDualPromoBannersSection />
-      <ElehausBrandLogosSection />
+      <ElehausDualPromoBannersSection banners={data?.elehausDualPromoBanners} />
+      <ElehausBrandLogosSection brands={data?.elehausBrands} />
       {heroVariant === "both" && <HeroHome6Section banners={data?.banners} />}
     </StorefrontVariantProvider>
   );

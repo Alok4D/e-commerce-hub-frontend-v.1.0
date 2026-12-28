@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import type { BackendBrand } from "@/lib/feature/catalog/catalogApi";
 
-const ELEHAUS_BRAND_LOGOS = [
+const FALLBACK_BRAND_LOGOS = [
   { id: "brand-1", image: "/images/elehaus-brands/1.png", alt: "Prestige" },
   { id: "brand-2", image: "/images/elehaus-brands/2.png", alt: "Oceandor" },
   { id: "brand-3", image: "/images/elehaus-brands/3.png", alt: "Prestiges" },
@@ -10,7 +11,7 @@ const ELEHAUS_BRAND_LOGOS = [
   { id: "brand-5", image: "/images/elehaus-brands/5.png", alt: "Retrobrand" },
   { id: "brand-6", image: "/images/elehaus-brands/6.png", alt: "Prestige" },
   { id: "brand-7", image: "/images/elehaus-brands/7.png", alt: "Oceandor" },
-] as const;
+];
 
 function ElehausArrowLeftIcon() {
   return (
@@ -42,7 +43,16 @@ function ElehausArrowRightIcon() {
   );
 }
 
-export default function ElehausBrandLogosSection() {
+export default function ElehausBrandLogosSection({
+  brands,
+}: {
+  brands?: BackendBrand[];
+}) {
+  const items =
+    brands && brands.length > 0
+      ? brands.map((b) => ({ id: b._id, image: b.logo, alt: b.name }))
+      : FALLBACK_BRAND_LOGOS;
+
   const [slidesToShow, setSlidesToShow] = useState(7);
   const [slideIndex, setSlideIndex] = useState(0);
 
@@ -60,7 +70,7 @@ export default function ElehausBrandLogosSection() {
     return () => window.removeEventListener("resize", updateCols);
   }, []);
 
-  const maxSlide = Math.max(0, ELEHAUS_BRAND_LOGOS.length - slidesToShow);
+  const maxSlide = Math.max(0, items.length - slidesToShow);
   const clampedIndex = Math.min(slideIndex, maxSlide);
 
   const handlePrev = () => {
@@ -74,7 +84,7 @@ export default function ElehausBrandLogosSection() {
   return (
     <section
       aria-label="Brand Logos"
-      className="w-full bg-white py-[25px] lg:py-[50px] xl:py-[50px]"
+      className="w-full bg-white py-[80px] lg:py-[90px] xl:py-[110px]"
     >
       <div className="mx-auto max-w-[1780px] px-[15px]">
         <div className="group/brands relative border border-[#e1e1e1] bg-white">
@@ -89,7 +99,7 @@ export default function ElehausBrandLogosSection() {
                   }%, 0, 0)`,
                 }}
               >
-                {ELEHAUS_BRAND_LOGOS.map((brand) => (
+                {items.map((brand) => (
                   <div
                     key={brand.id}
                     className="flex min-h-[134px] shrink-0 items-center justify-center border-r border-[#e1e1e1] px-4"

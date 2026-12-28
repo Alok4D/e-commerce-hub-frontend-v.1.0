@@ -1,16 +1,21 @@
 "use client";
 
+import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import type { BackendBanner } from "@/lib/feature/catalog/catalogApi";
+import { splitBannerTwoLines } from "../_lib/storefrontMappers";
 
-const ELEHAUS_PROMO_BANNERS = [
+const FALLBACK_PROMO_BANNERS = [
   {
     id: "smart-watch-android",
     subtitle: "Sparing Sales Coming",
     titleLine1: "Smart Watch",
     titleLine2: "Android",
+    ctaLabel: "Shop Now",
     image: "/images/elehaus-banners/banner-13.jpg",
     alt: "Smart Watch Android",
+    bgColor: "#646bc2",
     href: "/shop",
   },
   {
@@ -18,8 +23,10 @@ const ELEHAUS_PROMO_BANNERS = [
     subtitle: "Sparing Sales Coming",
     titleLine1: "New Smart Phone",
     titleLine2: "With Touch",
+    ctaLabel: "Shop Now",
     image: "/images/elehaus-banners/banner-14.jpg",
     alt: "New Smart Phone With Touch",
+    bgColor: "#111111",
     href: "/shop",
   },
   {
@@ -27,21 +34,45 @@ const ELEHAUS_PROMO_BANNERS = [
     subtitle: "Sparing Sales Coming",
     titleLine1: "Smart Phone",
     titleLine2: "With Pen",
+    ctaLabel: "Shop Now",
     image: "/images/elehaus-banners/banner-15.jpg",
     alt: "Smart Phone With Pen",
+    bgColor: "#646bc2",
     href: "/shop",
   },
-] as const;
+];
 
-export default function ElehausPromoBannersSection() {
+export default function ElehausPromoBannersSection({
+  banners,
+}: {
+  banners?: BackendBanner[];
+}) {
+  const items =
+    banners && banners.length > 0
+      ? banners.slice(0, 3).map((b) => {
+          const [line1, line2] = splitBannerTwoLines(b.title);
+          return {
+            id: b._id || b.key,
+            subtitle: b.subtitle || "Sparing Sales Coming",
+            titleLine1: line1 || b.title,
+            titleLine2: line2,
+            ctaLabel: b.ctaLabel || "Shop Now",
+            image: b.image,
+            alt: b.title.replace(/\n/g, " "),
+            bgColor: b.accentColor || "#646bc2",
+            href: b.ctaHref || "/shop",
+          };
+        })
+      : FALLBACK_PROMO_BANNERS;
+
   return (
     <section
       aria-label="Promotional banners"
-      className="w-full bg-white pb-[30px] font-work-sans lg:pb-[60px] xl:pb-[60px]"
+      className="w-full bg-white pb-[70px] font-work-sans lg:pb-[90px] xl:pb-[100px]"
     >
       <div className="mx-auto max-w-[1780px] px-[15px]">
         <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2 xl:grid-cols-3">
-          {ELEHAUS_PROMO_BANNERS.map((banner, index) => (
+          {items.map((banner, index) => (
             <div
               key={banner.id}
               className={
@@ -50,10 +81,13 @@ export default function ElehausPromoBannersSection() {
                   : ""
               }
             >
-              <div className="group relative z-[1] overflow-hidden bg-[#646bc2] before:pointer-events-none before:absolute before:left-[-280px] before:top-[-50%] before:z-10 before:h-[200%] before:w-[80px] before:rotate-[35deg] before:bg-white/[0.09] before:transition-all before:duration-[2000ms] before:ease-[cubic-bezier(0.19,1,0.22,1)] before:content-[''] after:pointer-events-none after:absolute after:left-[180%] after:top-[-50%] after:z-10 after:h-[200%] after:w-[80px] after:rotate-[35deg] after:bg-white/[0.09] after:transition-all after:duration-[2000ms] after:ease-[cubic-bezier(0.19,1,0.22,1)] after:content-[''] hover:before:left-[180%] hover:after:left-[-280px]">
+              <div
+                style={{ backgroundColor: banner.bgColor }}
+                className="group relative z-[1] overflow-hidden before:pointer-events-none before:absolute before:left-[-280px] before:top-[-50%] before:z-10 before:h-[200%] before:w-[80px] before:rotate-[35deg] before:bg-white/[0.09] before:transition-all before:duration-[2000ms] before:ease-[cubic-bezier(0.19,1,0.22,1)] before:content-[''] after:pointer-events-none after:absolute after:left-[180%] after:top-[-50%] after:z-10 after:h-[200%] after:w-[80px] after:rotate-[35deg] after:bg-white/[0.09] after:transition-all after:duration-[2000ms] after:ease-[cubic-bezier(0.19,1,0.22,1)] after:content-[''] hover:before:left-[180%] hover:after:left-[-280px]"
+              >
                 <Link
                   href={banner.href}
-                  aria-label={`${banner.titleLine1} ${banner.titleLine2}`}
+                  aria-label={`${banner.titleLine1} ${banner.titleLine2}`.trim()}
                   className="block"
                 >
                   <img
@@ -73,14 +107,16 @@ export default function ElehausPromoBannersSection() {
 
                   <h2 className="mb-[8px] text-[22px] font-semibold leading-[1.2] text-white sm:text-[24px] md:text-[26px] xl:mb-[21px] xl:text-[30px]">
                     {banner.titleLine1}
-                    <span className="block">{banner.titleLine2}</span>
+                    {banner.titleLine2 && (
+                      <span className="block">{banner.titleLine2}</span>
+                    )}
                   </h2>
 
                   <Link
                     href={banner.href}
                     className="pointer-events-auto inline-flex items-center gap-[6px] text-[12px] font-semibold uppercase tracking-[0.02em] text-white no-underline transition-colors duration-300 hover:text-[#e73c17] xl:text-[14px]"
                   >
-                    <span>Shop Now</span>
+                    <span>{banner.ctaLabel}</span>
                     <ArrowRight
                       className="h-[12px] w-[12px] transition-transform duration-300 group-hover:translate-x-[2px]"
                       strokeWidth={2.4}

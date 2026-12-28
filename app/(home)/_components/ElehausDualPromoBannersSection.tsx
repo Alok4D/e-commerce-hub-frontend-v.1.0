@@ -3,13 +3,16 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import type { BackendBanner } from "@/lib/feature/catalog/catalogApi";
+import { splitBannerTwoLines } from "../_lib/storefrontMappers";
 
-const ELEHAUS_DUAL_BANNERS = [
+const FALLBACK_DUAL_BANNERS = [
   {
     id: "smart-tv-pen",
     subtitle: "Get 50% Off",
     titleLine1: "Smart Television",
     titleLine2: "With Pen",
+    ctaLabel: "Shop Now",
     image: "/images/elehaus-banners/banner-16.jpg",
     alt: "Smart Television With Pen",
     bgColor: "#534b7a",
@@ -20,22 +23,45 @@ const ELEHAUS_DUAL_BANNERS = [
     subtitle: "Get 50% Off",
     titleLine1: "Smart Phone",
     titleLine2: "With Pen",
+    ctaLabel: "Shop Now",
     image: "/images/elehaus-banners/banner-17.jpg",
     alt: "Smart Phone With Pen",
     bgColor: "#8f1523",
     href: "/shop",
   },
-] as const;
+];
 
-export default function ElehausDualPromoBannersSection() {
+export default function ElehausDualPromoBannersSection({
+  banners,
+}: {
+  banners?: BackendBanner[];
+}) {
+  const items =
+    banners && banners.length > 0
+      ? banners.slice(0, 2).map((b) => {
+          const [line1, line2] = splitBannerTwoLines(b.title);
+          return {
+            id: b._id || b.key,
+            subtitle: b.subtitle || "Get 50% Off",
+            titleLine1: line1 || b.title,
+            titleLine2: line2,
+            ctaLabel: b.ctaLabel || "Shop Now",
+            image: b.image,
+            alt: b.title.replace(/\n/g, " "),
+            bgColor: b.accentColor || "#534b7a",
+            href: b.ctaHref || "/shop",
+          };
+        })
+      : FALLBACK_DUAL_BANNERS;
+
   return (
     <section
       aria-label="Featured promotional banners"
-      className="w-full bg-white font-work-sans "
+      className="w-full bg-white pt-[70px] font-work-sans lg:pt-[85px] xl:pt-[100px]"
     >
       <div className="mx-auto max-w-[1780px] px-[15px]">
         <div className="grid grid-cols-1 gap-[24px] lg:grid-cols-2 lg:gap-[30px]">
-          {ELEHAUS_DUAL_BANNERS.map((banner) => (
+          {items.map((banner) => (
             <div
               key={banner.id}
               style={{ backgroundColor: banner.bgColor }}
@@ -43,7 +69,7 @@ export default function ElehausDualPromoBannersSection() {
             >
               <Link
                 href={banner.href}
-                aria-label={`${banner.titleLine1} ${banner.titleLine2}`}
+                aria-label={`${banner.titleLine1} ${banner.titleLine2}`.trim()}
                 className="block"
               >
                 <img
@@ -63,14 +89,16 @@ export default function ElehausDualPromoBannersSection() {
 
                 <h2 className="mb-[14px] text-[20px] font-semibold uppercase leading-[1.3] text-white sm:mb-[20px] sm:text-[24px] xl:text-[32px] 2xl:mb-[32px] 2xl:text-[36px] 2xl:leading-[39px]">
                   {banner.titleLine1}
-                  <span className="block">{banner.titleLine2}</span>
+                  {banner.titleLine2 && (
+                    <span className="block">{banner.titleLine2}</span>
+                  )}
                 </h2>
 
                 <Link
                   href={banner.href}
                   className="pointer-events-auto hidden min-h-[34px] items-center justify-center gap-[8px] rounded-[4px] bg-[#e73c17] px-[14px] text-[12px] font-semibold uppercase leading-[34px] text-white no-underline transition-colors duration-300 hover:bg-white hover:text-black sm:inline-flex xl:min-h-[38px] xl:min-w-[130px] xl:text-[14px] xl:leading-[36px]"
                 >
-                  <span>Shop Now</span>
+                  <span>{banner.ctaLabel}</span>
                   <ArrowRight className="h-[13px] w-[13px]" strokeWidth={2.5} />
                 </Link>
               </div>

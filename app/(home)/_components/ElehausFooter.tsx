@@ -3,6 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, Rss } from "lucide-react";
+import {
+  useGetStorefrontHomeQuery,
+  useSubscribeNewsletterMutation,
+} from "@/lib/feature/catalog/catalogApi";
 
 const FOOTER_LINK_COLUMNS = [
   {
@@ -46,33 +50,61 @@ const FOOTER_LINK_COLUMNS = [
   },
 ] as const;
 
-const FOOTER_BOTTOM_LINKS = [
-  { label: "Our Stores", href: "/shop" },
-  { label: "Shipping", href: "/shop" },
-  { label: "Payments", href: "/contact" },
-  { label: "Checkout", href: "/checkout" },
-  { label: "Discount", href: "/shop" },
-  { label: "Terms & Conditions", href: "/contact" },
-  { label: "Policy Shipping", href: "/contact" },
-  { label: "Returns", href: "/contact" },
-  { label: "Refunds", href: "/contact" },
-] as const;
-
 export default function ElehausFooter() {
+  const { data: storefrontRes } = useGetStorefrontHomeQuery();
+  const [subscribeNewsletter, { isLoading: isSubscribing }] =
+    useSubscribeNewsletterMutation();
+  const footerSetting = storefrontRes?.data?.settings?.footer;
+
+  const newsletterTitle =
+    footerSetting?.newsletterTitle || "Join our newsletter & 10% Off";
+  const newsletterSubtitle =
+    footerSetting?.newsletterSubtitle ||
+    "Sign up for our newsletter to get up-to-date from us";
+  const contactEmail = footerSetting?.contactEmail || "demo@example.com";
+  const contactAddressLine1 =
+    footerSetting?.contactAddressLine1 || "Your address goes here.";
+  const contactAddressLine2 =
+    footerSetting?.contactAddressLine2 || "123, Address.";
+  const contactPhones =
+    footerSetting?.contactPhones && footerSetting.contactPhones.length > 0
+      ? footerSetting.contactPhones
+      : ["+ 0 123 456 789", "+ 0 129 456 789"];
+  const copyrightBrand = footerSetting?.copyrightBrand || "Electro";
+
   const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
   const toggleSection = (id: string) => {
     setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleSubscribe = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail("");
-    setTimeout(() => setSubscribed(false), 4000);
+    const trimmed = email.trim();
+    if (!trimmed) return;
+    setFeedback(null);
+    try {
+      const res = await subscribeNewsletter({
+        email: trimmed,
+        source: "elehaus-footer",
+      }).unwrap();
+      setFeedback({
+        type: "success",
+        text: res.message || "Thank you for subscribing!",
+      });
+      setEmail("");
+      setTimeout(() => setFeedback(null), 5000);
+    } catch (err) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ||
+        "Could not subscribe right now. Please try again.";
+      setFeedback({ type: "error", text: message });
+    }
   };
 
   return (
@@ -97,10 +129,10 @@ export default function ElehausFooter() {
                   />
                   <div>
                     <h3 className="mb-[1px] text-[22px] font-medium leading-[1.2] text-white xl:text-[26px]">
-                      Join our newsletter &amp; 10% Off
+                      {newsletterTitle}
                     </h3>
                     <p className="m-0 text-[14px] leading-[1.6] text-white sm:text-[15px]">
-                      Sign up for our newsletter to get up-to-date from us
+                      {newsletterSubtitle}
                     </p>
                   </div>
                 </div>
@@ -123,14 +155,21 @@ export default function ElehausFooter() {
                   />
                   <button
                     type="submit"
-                    className="absolute right-0 top-0 inline-block h-[52px] w-[126px] cursor-pointer rounded-r-[40px] border-none bg-[#e73c17] px-[7px] py-[3px] font-poppins text-[14px] font-medium uppercase leading-[47px] text-white transition-colors duration-200 hover:bg-[#bd3113]"
+                    disabled={isSubscribing}
+                    className="absolute right-0 top-0 inline-block h-[52px] w-[126px] cursor-pointer rounded-r-[40px] border-none bg-[#e73c17] px-[7px] py-[3px] font-poppins text-[14px] font-medium uppercase leading-[47px] text-white transition-colors duration-200 hover:bg-[#bd3113] disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    Subscribe
+                    {isSubscribing ? "..." : "Subscribe"}
                   </button>
                 </form>
-                {subscribed && (
-                  <p className="mt-2 text-center text-[13px] font-medium text-white lg:text-left">
-                    Thank you for subscribing!
+                {feedback && (
+                  <p
+                    className={`mt-2 text-center text-[13px] font-medium lg:text-left ${
+                      feedback.type === "error"
+                        ? "text-[#ffb4a2]"
+                        : "text-white"
+                    }`}
+                  >
+                    {feedback.text}
                   </p>
                 )}
               </div>
@@ -378,10 +417,10 @@ export default function ElehausFooter() {
                     <span className="md:block">
                       contact us{" "}
                       <a
-                        href="mailto:demo@example.com"
+                        href={`mailto:${contactEmail}`}
                         className="font-bold text-[#e73c17] transition-colors duration-200 hover:text-[#bd3113]"
                       >
-                        demo@example.com
+                        {contactEmail}
                       </a>
                     </span>
                   </p>
@@ -393,8 +432,10 @@ export default function ElehausFooter() {
                       className="mr-[26px] min-w-[25px] object-contain"
                     />
                     <p className="m-0 text-[14px] font-medium leading-[1.625] text-[#c8c8c8] xl:text-[16px]">
-                      Your address goes here.{" "}
-                      <span className="md:block">123, Address.</span>
+                      {contactAddressLine1}{" "}
+                      {contactAddressLine2 && (
+                        <span className="md:block">{contactAddressLine2}</span>
+                      )}
                     </p>
                   </div>
 
@@ -405,18 +446,15 @@ export default function ElehausFooter() {
                       className="mr-[26px] min-w-[25px] object-contain"
                     />
                     <div className="flex flex-col text-[14px] font-medium leading-[1.625] text-[#c8c8c8] xl:text-[16px]">
-                      <a
-                        href="tel:+0123456789"
-                        className="transition-colors duration-200 hover:text-[#e73c17]"
-                      >
-                        + 0 123 456 789
-                      </a>
-                      <a
-                        href="tel:+0129456789"
-                        className="transition-colors duration-200 hover:text-[#e73c17]"
-                      >
-                        + 0 129 456 789
-                      </a>
+                      {contactPhones.map((phone) => (
+                        <a
+                          key={phone}
+                          href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                          className="transition-colors duration-200 hover:text-[#e73c17]"
+                        >
+                          {phone}
+                        </a>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -433,7 +471,7 @@ export default function ElehausFooter() {
                   href="/"
                   className="font-semibold text-[#e73c17] transition-colors duration-200 hover:text-[#ff5733]"
                 >
-                  Electro
+                  {copyrightBrand}
                 </Link>
                 . All rights reserved.
               </p>  

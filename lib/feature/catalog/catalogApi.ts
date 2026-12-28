@@ -19,6 +19,8 @@ export interface BackendBrand {
   slug: string;
   logo: string;
   website?: string;
+  brandGroup?: "digic" | "elehaus" | "both";
+  sortOrder?: number;
   isActive: boolean;
 }
 
@@ -39,6 +41,8 @@ export interface BackendProduct {
   effectivePrice: number;
   priceRangeText?: string;
   discountBadge?: string;
+  badgeLabel?: string;
+  sectionOrder?: Record<string, number>;
   stock: number;
   outOfStock: boolean;
   moq: number;
@@ -75,10 +79,23 @@ export type BannerSlot =
   | "home2-hero"
   | "home6-hero"
   | "home6-spotlight"
-  | "home6-bento";
+  | "home6-bento"
+  | "elehaus-promo-3"
+  | "elehaus-promo-2";
 
 export type HeroVariantOption = "home10" | "home6" | "home2" | "both";
 export type ProductCardVariantOption = "digic" | "elehaus";
+
+export interface StorefrontFooterSetting {
+  newsletterTitle?: string;
+  newsletterSubtitle?: string;
+  appDesc?: string;
+  contactEmail?: string;
+  contactAddressLine1?: string;
+  contactAddressLine2?: string;
+  contactPhones?: string[];
+  copyrightBrand?: string;
+}
 
 export interface BackendBanner {
   _id: string;
@@ -97,12 +114,16 @@ export interface BackendBanner {
 
 export interface StorefrontHomePayload {
   banners: BackendBanner[];
+  elehausPromoBanners?: BackendBanner[];
+  elehausDualPromoBanners?: BackendBanner[];
   settings?: {
     heroVariant: HeroVariantOption;
     productCardVariant?: ProductCardVariantOption;
+    footer?: StorefrontFooterSetting;
   };
   categories: BackendCategory[];
   brands: BackendBrand[];
+  elehausBrands?: BackendBrand[];
   sections: {
     deals: BackendProduct[];
     latest: BackendProduct[];
@@ -112,6 +133,17 @@ export interface StorefrontHomePayload {
     mobiles: BackendProduct[];
     tvTheater: BackendProduct[];
     hotAccessories: BackendProduct[];
+    elehausDailyDeals?: BackendProduct[];
+    elehausDailyTabs?: {
+      audioVideo: BackendProduct[];
+      gaming: BackendProduct[];
+      headphone: BackendProduct[];
+    };
+    elehausBestsellerTabs?: {
+      audioVideo: BackendProduct[];
+      gaming: BackendProduct[];
+      headphone: BackendProduct[];
+    };
   };
 }
 
@@ -444,6 +476,17 @@ export const catalogApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Products", "Dashboard"],
     }),
+
+    subscribeNewsletter: builder.mutation<
+      ApiResponse<{ _id: string; email: string; source: string; isActive: boolean }>,
+      { email: string; source?: string }
+    >({
+      query: (body) => ({
+        url: "/newsletter/subscribe",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -474,4 +517,5 @@ export const {
   useGetFacebookStatusQuery,
   useGenerateAiFbCaptionMutation,
   usePublishProductToFacebookMutation,
+  useSubscribeNewsletterMutation,
 } = catalogApi;
