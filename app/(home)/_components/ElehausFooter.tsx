@@ -86,26 +86,28 @@ export default function ElehausFooter() {
       >
         <div className="mx-auto max-w-[1780px] px-[15px]">
           <div className="py-[50px] lg:py-[28px]">
-            <div className="flex flex-col items-center justify-center gap-[20px] lg:flex-row lg:gap-[40px]">
-              {/* Left: Icon + Text (.newsletter-two-content) */}
-              <div className="flex w-full max-w-[580px] flex-col items-center text-center lg:flex-row lg:text-left">
-                <img
-                  src="/images/elehaus-footer/newsletter-icon.png"
-                  alt="Newsletter"
-                  className="mb-[10px] min-w-[50px] brightness-[100] lg:mb-0 lg:mr-[30px]"
-                />
-                <div>
-                  <h3 className="mb-[2px] text-[22px] font-medium leading-[1.25] text-white xl:text-[26px]">
-                    Join our newsletter &amp; 10% Off
-                  </h3>
-                  <p className="m-0 text-[14px] text-white/95 sm:text-[15px]">
-                    Sign up for our newsletter to get up-to-date from us
-                  </p>
+            <div className="grid grid-cols-1 items-center gap-[20px] lg:grid-cols-12 lg:gap-[30px]">
+              {/* Left: Icon + Text (col-lg-5 offset-lg-1) */}
+              <div className="lg:col-span-5 lg:col-start-2">
+                <div className="flex flex-col items-center text-center lg:flex-row lg:text-left">
+                  <img
+                    src="/images/elehaus-footer/newsletter-icon.png"
+                    alt="Newsletter"
+                    className="mb-[10px] h-auto min-w-[50px] brightness-[100] lg:mb-0 lg:mr-[30px]"
+                  />
+                  <div>
+                    <h3 className="mb-[1px] text-[22px] font-medium leading-[1.2] text-white xl:text-[26px]">
+                      Join our newsletter &amp; 10% Off
+                    </h3>
+                    <p className="m-0 text-[14px] leading-[1.6] text-white sm:text-[15px]">
+                      Sign up for our newsletter to get up-to-date from us
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* Right: Pill Subscribe Form (.newsletter-two-form) */}
-              <div className="w-full max-w-[560px]">
+              {/* Right: Pill Subscribe Form (col-lg-5 ms-lg-6) */}
+              <div className="lg:col-span-5 lg:pl-[24px]">
                 <form
                   onSubmit={handleSubscribe}
                   className="relative overflow-hidden rounded-[40px]"
