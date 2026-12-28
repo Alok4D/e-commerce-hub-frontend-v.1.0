@@ -129,7 +129,7 @@ export default function ElehausNewTopSalesSection({
 
   return (
     <section className="w-full bg-white font-work-sans text-[#3f3f3f]">
-      <div className="mx-auto max-w-[1780px] px-[15px]">
+      <div className="mx-auto max-w-[1780px] px-[15px] pt-[50px]">
         {/* Exact Elehaus Heading + Negative-Margin Right-Aligned Tabs (.product-tab-content) */}
         <h2 className="-mt-2 mb-[32px] text-center text-[24px] font-semibold leading-[1.2] text-[#222222] lg:text-left xl:text-[30px]">
           New Top Sales!
