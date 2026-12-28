@@ -14,7 +14,7 @@ import ElehausPromoBannersSection from "./ElehausPromoBannersSection";
 import ElehausDailyDealsSection from "./ElehausDailyDealsSection";
 // import DigicDealsSection from "./DigicDealsSection";
 // import DigicDualBanners from "./DigicDualBanners";
-import DigicTabProductsSection from "./DigicTabProductsSection";
+// import DigicTabProductsSection from "./DigicTabProductsSection";
 import DigicSuperValueBanner from "./DigicSuperValueBanner";
 import DigicCategoryShowcase from "./DigicCategoryShowcase";
 import ElehausBestsellerProductsSection from "./ElehausBestsellerProductsSection";
@@ -64,11 +64,11 @@ export default function HomeStorefrontClient({
       <ElehausDailyDealsSection />
       <ElehausPromoBannersSection />
       {/* <DigicDualBanners banners={data?.banners} /> */}
-      <DigicTabProductsSection
+      {/* <DigicTabProductsSection
         latest={data?.sections?.latest}
         topRating={data?.sections?.topRating}
         bestSelling={data?.sections?.bestSelling}
-      />
+      /> */}
       <DigicSuperValueBanner banner={superValueBanner} />
       <DigicCategoryShowcase
         title="Laptops & Computers"
@@ -91,7 +91,7 @@ export default function HomeStorefrontClient({
         apiProducts={data?.sections?.mobiles}
       />
       <ElehausBestsellerProductsSection />
-      <HotAccessoriesSection products={data?.sections?.hotAccessories} />
+      {/* <HotAccessoriesSection products={data?.sections?.hotAccessories} /> */}
       {/* <BrandCarousel brands={data?.brands} /> */}
       <ElehausDualPromoBannersSection />
       <ElehausBrandLogosSection />
