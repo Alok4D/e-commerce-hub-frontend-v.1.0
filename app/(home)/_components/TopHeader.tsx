@@ -30,7 +30,7 @@ export default function TopHeader() {
 
   return (
     <div className="w-full border-b border-[#ebebeb] bg-white font-open-sans text-[12px] text-[#333e48] lg:text-[13px]">
-      <div className="mx-auto flex max-w-[1430px] items-center justify-between gap-2 px-3.5 py-2 sm:px-6 lg:px-8 lg:py-2.5">
+      <div className="mx-auto flex max-w-[1780px] items-center justify-between gap-2 px-[15px] py-2 lg:py-2.5">
         {/* Left Section: Compact Call + Track Order on mobile, Phone + Email on desktop */}
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-4 lg:gap-7">
           <a

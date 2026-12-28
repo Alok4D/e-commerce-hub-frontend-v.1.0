@@ -193,7 +193,7 @@ export default function HeroHome2Section({
         })}
 
         {/* Foreground Animated Layers (aligned at x:610px on 1920px grid => 355px offset inside 1440px container) */}
-        <div className="relative z-20 mx-auto flex h-full max-w-[1440px] items-center px-6 sm:pl-12 lg:pl-[300px] xl:pl-[355px]">
+        <div className="relative z-20 mx-auto flex h-full max-w-[1780px] items-center px-[15px] sm:pl-12 lg:pl-[300px] xl:pl-[360px]">
           <div
             key={`h2-layers-${activeSlide.id}-${transitionKey}`}
             className="max-w-[560px] pb-4"
@@ -264,7 +264,7 @@ export default function HeroHome2Section({
         {/* Digic Home 2 Exact Pagination Dots (.bullet-2: 5x5 white circle -> 22x5 white pill at bottom 30px, aligned with text X) */}
         {slides.length > 1 && (
           <div className="pointer-events-none absolute inset-x-0 bottom-[20px] z-30 md:bottom-[30px]">
-            <div className="mx-auto max-w-[1440px] px-6 sm:pl-12 lg:pl-[300px] xl:pl-[355px]">
+            <div className="mx-auto max-w-[1780px] px-[15px] sm:pl-12 lg:pl-[300px] xl:pl-[360px]">
               <div className="pointer-events-auto inline-flex items-center">
                 {slides.map((slide, idx) => {
                   const isSelected = idx === safeIdx;

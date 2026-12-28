@@ -100,7 +100,7 @@ export default function MainHeader() {
 
   return (
     <div className="relative z-40 w-full bg-white font-open-sans text-[#333e48]">
-      <div className="mx-auto flex max-w-[1430px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:flex-nowrap lg:gap-7 lg:px-8">
+      <div className="mx-auto flex max-w-[1780px] flex-wrap items-center justify-between gap-4 px-[15px] py-5 lg:flex-nowrap lg:gap-7">
         {/* Left: Exact Electro Vector SVG Logo */}
         <div className="flex shrink-0 items-center">
           <Link href="/" aria-label="Electro" className="inline-block">
@@ -135,7 +135,7 @@ export default function MainHeader() {
         {/* Center: Upgraded Multi-Attribute Search Bar + Image Search */}
         <form
           onSubmit={handleSearchSubmit}
-          className="relative order-3 flex w-full items-center rounded-full border-2 border-[#FED700] bg-white lg:order-2 lg:max-w-[650px] xl:max-w-[700px]"
+          className="relative order-3 flex w-full items-center rounded-full border-2 border-[#FED700] bg-white lg:order-2 lg:max-w-[680px] xl:max-w-[820px] 2xl:max-w-[920px]"
         >
           <input
             type="text"
@@ -500,7 +500,7 @@ export default function MainHeader() {
 
       {/* Digic Navigation Bar: Full-bleed white left + visible 38px diagonal black slant */}
       <div className="relative z-30 w-full border-t border-[#ebebeb] bg-white font-poppins lg:bg-[linear-gradient(to_right,#ffffff_50%,#000000_50%)]">
-        <div className="mx-auto flex max-w-[1440px] items-stretch px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1780px] items-stretch px-[15px]">
           {/* Left: White All Categories with Techno Store Hover & Flyout Animations */}
           <AllCategoriesMenu />
 

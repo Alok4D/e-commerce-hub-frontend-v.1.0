@@ -52,7 +52,7 @@ export default function DigicCategoriesSection({
 
   return (
     <section className="mb-[0px] w-full bg-[#F1F4F9] pb-[55px] pt-[50px] font-poppins text-[13px] text-[#636363]">
-      <div className="mx-auto max-w-[1430px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1780px] px-[15px]">
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
           {items.map((cat) => (
             <div key={cat.label} className="text-center">
@@ -63,7 +63,7 @@ export default function DigicCategoriesSection({
                 <img
                   src={cat.image}
                   alt={cat.label}
-                  className="digic-cat-img mx-auto block h-[155px] w-[155px] max-w-full rounded-full object-cover"
+                  className="digic-cat-img mx-auto block h-[155px] w-[155px] max-w-full rounded-full object-cover xl:h-[175px] xl:w-[175px]"
                 />
 
                 {/* Hover Dark Overlay (rgba(0,0,0,0.25)) */}
