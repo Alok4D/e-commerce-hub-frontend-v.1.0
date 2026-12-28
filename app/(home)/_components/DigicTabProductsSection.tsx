@@ -21,7 +21,7 @@ export default function DigicTabProductsSection({
 }) {
   const [activeTab, setActiveTab] = useState<TabProductKey>("latest");
   const [slideIndex, setSlideIndex] = useState(0);
-  const [slidesToShow, setSlidesToShow] = useState(5);
+  const [slidesToShow, setSlidesToShow] = useState(6);
 
   // Pointer drag / swipe support matching Slick Carousel
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -33,7 +33,8 @@ export default function DigicTabProductsSection({
   useEffect(() => {
     const updateColumns = () => {
       const w = window.innerWidth;
-      if (w >= 1440) setSlidesToShow(5);
+      if (w >= 1400) setSlidesToShow(6);
+      else if (w >= 1200) setSlidesToShow(5);
       else if (w >= 1024) setSlidesToShow(4);
       else if (w >= 768) setSlidesToShow(3);
       else setSlidesToShow(2);
@@ -122,7 +123,7 @@ export default function DigicTabProductsSection({
 
   return (
     <section className="mb-[70px] w-full bg-white font-poppins text-[13px] text-[#636363]">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1780px] px-[15px]">
         {/* Centered Filter Tabs: Latest Products | Top Rating | Best Selling */}
         <TabProductsHeader
           activeTab={activeTab}

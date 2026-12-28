@@ -38,12 +38,13 @@ export default function DigicCategoryShowcase({
 
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [slidesToShow, setSlidesToShow] = useState(4);
+  const [slidesToShow, setSlidesToShow] = useState(5);
 
   useEffect(() => {
     const updateSlides = () => {
       const w = window.innerWidth;
-      if (w >= 1200) setSlidesToShow(4);
+      if (w >= 1400) setSlidesToShow(5);
+      else if (w >= 1200) setSlidesToShow(4);
       else if (w >= 992) setSlidesToShow(3);
       else setSlidesToShow(2);
     };
@@ -68,7 +69,7 @@ export default function DigicCategoryShowcase({
 
   return (
     <section className="mb-[30px] w-full bg-white font-poppins text-[13px] text-[#636363]">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1780px] px-[15px]">
         {/* Top Row: Section Title (.title-block-2: 24px Poppins #000000) + Brand Tabs + 21x21 Arrows */}
         <div className="mb-[25px] flex flex-wrap items-center justify-between gap-4 border-b border-[#ebebeb]">
           <h2 className="relative inline-block pb-[10px] text-[24px] font-medium leading-[34px] text-black before:absolute before:bottom-[-1px] before:left-0 before:h-[3px] before:w-full before:bg-[#F03333]">
