@@ -43,9 +43,9 @@ export default function DigicCategoryShowcase({
   useEffect(() => {
     const updateSlides = () => {
       const w = window.innerWidth;
-      if (w >= 1400) setSlidesToShow(5);
-      else if (w >= 1200) setSlidesToShow(4);
-      else if (w >= 992) setSlidesToShow(3);
+      if (w >= 1700) setSlidesToShow(5);
+      else if (w >= 1400) setSlidesToShow(4);
+      else if (w >= 1024) setSlidesToShow(3);
       else setSlidesToShow(2);
     };
     updateSlides();
@@ -127,8 +127,8 @@ export default function DigicCategoryShowcase({
           </div>
         </div>
 
-        {/* Left Banner (295px) + Right 4-Column Product Carousel aligned at top & bottom */}
-        <div className="flex flex-col gap-[15px] lg:flex-row lg:items-stretch">
+        {/* Left Banner (264px) + Right Carousel matched to New Top Sales! card width (~270px) & 26px gap */}
+        <div className="flex flex-col gap-[26px] lg:flex-row lg:items-stretch">
           {/* Left Vertical Banner (.bwp-widget-banner.layout-4: 264x387) */}
           <div className="group relative w-full shrink-0 overflow-hidden bg-[#f5f5f5] lg:w-[264px]">
             <Link href={effectiveBannerHref} className="block h-full">
@@ -171,20 +171,20 @@ export default function DigicCategoryShowcase({
 
           {/* Right Product Cards Carousel using DigicDealCard */}
           <div className="min-w-0 flex-1">
-            <div className="-mx-[3.5px] h-full overflow-hidden">
+            <div className="-mx-[13px] h-full overflow-hidden">
               <div
-                className="flex h-full transition-transform duration-500 ease-out"
+                className="flex h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]"
                 style={{
-                  transform: `translateX(-${(clampedIndex * 100) / slidesToShow}%)`,
+                  transform: `translate3d(-${(clampedIndex * 100) / slidesToShow}%, 0, 0)`,
                 }}
               >
                 {orderedProducts.map((product) => (
                   <div
                     key={`${activeTab}-${product.id}`}
-                    className="shrink-0 px-[3.5px]"
+                    className="shrink-0 px-[13px]"
                     style={{ width: `${100 / slidesToShow}%` }}
                   >
-                    <DigicDealCard product={product} variant="showcase" />
+                    <DigicDealCard product={product} />
                   </div>
                 ))}
               </div>
