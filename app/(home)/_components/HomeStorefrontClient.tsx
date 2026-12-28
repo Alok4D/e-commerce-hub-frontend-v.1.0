@@ -10,8 +10,10 @@ import HeroHome2Section from "./HeroHome2Section";
 import { StorefrontVariantProvider } from "./StorefrontVariantContext";
 import DigicCategoriesSection from "./DigicCategoriesSection";
 import ElehausNewTopSalesSection from "./ElehausNewTopSalesSection";
+import ElehausPromoBannersSection from "./ElehausPromoBannersSection";
+import ElehausDailyDealsSection from "./ElehausDailyDealsSection";
 import DigicDealsSection from "./DigicDealsSection";
-import DigicDualBanners from "./DigicDualBanners";
+// import DigicDualBanners from "./DigicDualBanners";
 import DigicTabProductsSection from "./DigicTabProductsSection";
 import DigicSuperValueBanner from "./DigicSuperValueBanner";
 import DigicCategoryShowcase from "./DigicCategoryShowcase";
@@ -58,7 +60,9 @@ export default function HomeStorefrontClient({
       <DigicCategoriesSection categories={data?.categories} />
       <ElehausNewTopSalesSection sections={data?.sections} />
       <DigicDealsSection products={data?.sections?.deals} />
-      <DigicDualBanners banners={data?.banners} />
+      <ElehausPromoBannersSection />
+      <ElehausDailyDealsSection />
+      {/* <DigicDualBanners banners={data?.banners} /> */}
       <DigicTabProductsSection
         latest={data?.sections?.latest}
         topRating={data?.sections?.topRating}
