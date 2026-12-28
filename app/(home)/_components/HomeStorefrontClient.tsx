@@ -21,6 +21,7 @@ import DigicTvHomeTheaterSection from "./DigicTvHomeTheaterSection";
 import HotAccessoriesSection from "./HotAccessoriesSection";
 // import BrandCarousel from "./sections/BrandCarousel";
 import ElehausBrandLogosSection from "./ElehausBrandLogosSection";
+import ElehausDualPromoBannersSection from "./ElehausDualPromoBannersSection";
 import { HomeSkeletonBody } from "./HomeSkeleton";
 import { laptopProducts, mobileProducts } from "./digic-deals/digicDealsData";
 
@@ -96,6 +97,7 @@ export default function HomeStorefrontClient({
       />
       <HotAccessoriesSection products={data?.sections?.hotAccessories} />
       {/* <BrandCarousel brands={data?.brands} /> */}
+      <ElehausDualPromoBannersSection />
       <ElehausBrandLogosSection />
       {heroVariant === "both" && <HeroHome6Section banners={data?.banners} />}
     </StorefrontVariantProvider>
