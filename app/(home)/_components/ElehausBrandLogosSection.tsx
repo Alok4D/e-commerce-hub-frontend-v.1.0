@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 const ELEHAUS_BRAND_LOGOS = [
   { id: "brand-1", image: "/images/elehaus-brands/1.png", alt: "Prestige" },
@@ -74,7 +74,7 @@ export default function ElehausBrandLogosSection() {
   return (
     <section
       aria-label="Brand Logos"
-      className="w-full bg-white py-[80px] lg:py-[90px] xl:py-[110px]"
+      className="w-full bg-white py-[25px] lg:py-[50px] xl:py-[50px]"
     >
       <div className="mx-auto max-w-[1780px] px-[15px]">
         <div className="group/brands relative border border-[#e1e1e1] bg-white">

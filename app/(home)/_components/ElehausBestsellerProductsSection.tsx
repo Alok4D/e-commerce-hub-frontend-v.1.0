@@ -215,7 +215,7 @@ export default function ElehausBestsellerProductsSection() {
   return (
     <section
       aria-label="Bestseller Products"
-      className="w-full bg-white py-[80px] font-work-sans text-[#3f3f3f] lg:py-[90px] xl:py-[110px]"
+      className="w-full bg-white pb-[40px] pt-[32px] font-work-sans text-[#3f3f3f] lg:pb-[50px] lg:pt-[42px] xl:pb-[60px] xl:pt-[52px]"
     >
       <div className="mx-auto max-w-[1780px] px-[15px]">
         {/* Exact Elehaus Heading + Negative-Margin Right-Aligned Tabs */}
@@ -227,7 +227,7 @@ export default function ElehausBestsellerProductsSection() {
           <ul
             role="tablist"
             aria-label="Bestseller Products categories"
-            className="mb-[40px] mt-0 flex flex-wrap items-center justify-center border-b-2 border-[#f0f2f5] md:mb-[50px] lg:-mt-[60px] lg:justify-end"
+            className="mb-[30px] mt-0 flex flex-wrap items-center justify-center border-b-2 border-[#f0f2f5] md:mb-[36px] lg:-mt-[60px] lg:justify-end"
           >
             {BESTSELLER_TABS.map((tab) => {
               const isActive = tab.key === activeTab;
