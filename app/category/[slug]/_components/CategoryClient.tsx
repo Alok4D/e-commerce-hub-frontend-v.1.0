@@ -181,7 +181,7 @@ export default function CategoryClient({
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-0 font-poppins sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1780px] px-[15px] pb-10 pt-0 font-poppins">
       <div className="flex flex-col gap-8 lg:flex-row">
         {/* Desktop Sidebar */}
         <div className="hidden lg:block">
@@ -226,6 +226,7 @@ export default function CategoryClient({
             brands={sidebarBrands}
             ratingCounts={sidebarRatings}
             featuredProducts={catalogProducts}
+            showFeaturedProducts={false}
           />
         </div>
 
@@ -292,6 +293,7 @@ export default function CategoryClient({
                 brands={sidebarBrands}
                 ratingCounts={sidebarRatings}
                 featuredProducts={catalogProducts}
+                showFeaturedProducts={false}
               />
             </div>
           </div>
@@ -343,7 +345,7 @@ export default function CategoryClient({
               className={`grid grid-cols-2 gap-4 ${
                 viewMode === "grid-3"
                   ? "md:grid-cols-3"
-                  : "md:grid-cols-3 xl:grid-cols-4"
+                  : "md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
               }`}
             >
               {paginatedProducts.map((product) => (

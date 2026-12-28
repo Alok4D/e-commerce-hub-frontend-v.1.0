@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import Link from "next/link";
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import CheckoutSuccessClient from "./_components/CheckoutSuccessClient";
 
 export default function CheckoutSuccessPage() {
@@ -43,7 +44,8 @@ export default function CheckoutSuccessPage() {
         <CheckoutSuccessClient />
       </Suspense>
 
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

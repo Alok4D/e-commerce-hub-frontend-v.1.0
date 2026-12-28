@@ -1,7 +1,8 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import CompareClient from "./_components/CompareClient";
 
 export default function ComparePage() {
@@ -27,7 +28,8 @@ export default function ComparePage() {
       </div>
 
       <CompareClient />
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

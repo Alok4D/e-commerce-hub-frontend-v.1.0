@@ -258,7 +258,7 @@ export default function ShopClient() {
         }}
       /> */}
 
-      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-0 font-poppins sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1780px] px-[15px] pb-16 pt-0 font-poppins">
         <div className="flex flex-col gap-8 lg:flex-row">
           {/* Desktop Sidebar */}
           <div className="hidden lg:block">
@@ -431,7 +431,7 @@ export default function ShopClient() {
                 className={`grid grid-cols-2 gap-4 ${
                   viewMode === "grid-3"
                     ? "md:grid-cols-3"
-                    : "md:grid-cols-3 xl:grid-cols-4"
+                    : "md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
                 }`}
               >
                 {paginatedProducts.map((product) => (

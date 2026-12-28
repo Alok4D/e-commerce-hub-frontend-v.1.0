@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import Link from "next/link";
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import CheckoutClient from "./_components/CheckoutClient";
 import { CheckoutSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
@@ -38,7 +39,8 @@ export default function CheckoutPage() {
       <Suspense fallback={<CheckoutSkeleton />}>
         <CheckoutClient />
       </Suspense>
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

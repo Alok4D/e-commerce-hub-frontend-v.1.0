@@ -1,6 +1,7 @@
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import { getCategoryMeta } from "./_components/categoryConfig";
 import CategoryBreadcrumb from "./_components/CategoryBreadcrumb";
 import CategoryClient from "./_components/CategoryClient";
@@ -19,7 +20,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <MainHeader />
       <CategoryBreadcrumb title={meta.title} />
       <CategoryClient initialCategory={meta.categoryFilter} />
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

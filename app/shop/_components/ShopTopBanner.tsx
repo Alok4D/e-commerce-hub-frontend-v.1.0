@@ -31,7 +31,7 @@ export default function ShopTopBanner({
   const clampedIndex = Math.min(activeIndex, maxIndex);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pt-8 font-poppins sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1780px] px-[15px] pt-8 font-poppins">
       {/* Main Shop Promo Banner */}
       <div className="mb-8 overflow-hidden">
         <Link href="/shop" className="block overflow-hidden">

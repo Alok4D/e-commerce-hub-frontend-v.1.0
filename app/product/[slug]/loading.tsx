@@ -1,6 +1,7 @@
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import { ProductDetailSkeleton } from "./_components/ProductDetailSkeleton";
 
 export default function ProductLoading() {
@@ -9,7 +10,8 @@ export default function ProductLoading() {
       <TopHeader />
       <MainHeader />
       <ProductDetailSkeleton />
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

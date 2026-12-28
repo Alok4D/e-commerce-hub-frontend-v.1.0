@@ -1,6 +1,7 @@
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import BlogBreadcrumb from "@/app/blog/_components/BlogBreadcrumb";
 import BlogSidebar from "@/app/blog/_components/BlogSidebar";
 import { getBlogPostBySlug } from "@/app/blog/_components/blogData";
@@ -54,7 +55,8 @@ export default async function BlogPostDetailPage({
         </div>
       </main>
 
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

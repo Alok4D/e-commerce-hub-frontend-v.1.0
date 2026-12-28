@@ -1,8 +1,9 @@
-import React from "react";
+﻿import React from "react";
 import Link from "next/link";
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 
 interface QuickLink {
   label: string;
@@ -96,7 +97,8 @@ export default function StoreInfoShell({
         </div>
       </main>
 
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

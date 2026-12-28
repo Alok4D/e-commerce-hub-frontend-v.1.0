@@ -1,7 +1,8 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import CartClient from "./_components/CartClient";
 
 export default function CartPage() {
@@ -27,7 +28,8 @@ export default function CartPage() {
       </div>
 
       <CartClient />
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

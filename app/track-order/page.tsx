@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import Link from "next/link";
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import OrderTrackingClient from "./_components/OrderTrackingClient";
 import { OrderTrackingSkeleton } from "@/components/skeletons/CommerceSkeletons";
 
@@ -31,7 +32,8 @@ export default function TrackOrderPage() {
       <Suspense fallback={<OrderTrackingSkeleton />}>
         <OrderTrackingClient />
       </Suspense>
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

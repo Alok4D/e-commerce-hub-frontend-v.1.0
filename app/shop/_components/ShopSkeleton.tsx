@@ -54,7 +54,7 @@ export function ShopSkeletonBody() {
   return (
     <div className="animate-pulse font-poppins">
       {/* Top Banner + Category Strip Skeleton (commented out to match ShopClient)
-      <div className="mx-auto max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1780px] px-[15px] pt-8">
         <div className="mb-8 h-[180px] w-full bg-[#f2f4f7] sm:h-[260px]" />
         <div className="mb-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -74,7 +74,7 @@ export function ShopSkeletonBody() {
       */}
 
       {/* Main Sidebar + Product Catalog Skeleton */}
-      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1780px] px-[15px] pb-16 pt-8">
         <div className="flex flex-col gap-8 lg:flex-row">
           {/* Sidebar Skeleton */}
           <div className="hidden w-[328px] shrink-0 space-y-8 lg:block">

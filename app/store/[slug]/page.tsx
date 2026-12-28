@@ -1,6 +1,7 @@
 import TopHeader from "@/app/(home)/_components/TopHeader";
 import MainHeader from "@/app/(home)/_components/MainHeader";
-import Footer from "@/app/(home)/_components/Footer";
+// import Footer from "@/app/(home)/_components/Footer";
+import ElehausFooter from "@/app/(home)/_components/ElehausFooter";
 import StoreProfileClient from "./_components/StoreProfileClient";
 
 interface StorePageProps {
@@ -17,7 +18,8 @@ export default async function PublicStorePage({ params }: StorePageProps) {
 
       <StoreProfileClient slug={slug} />
 
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }
