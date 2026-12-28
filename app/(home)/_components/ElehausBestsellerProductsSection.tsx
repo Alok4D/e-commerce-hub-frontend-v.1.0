@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Heart, Search, Shuffle, Star } from "lucide-react";
+import { Eye, Heart, Shuffle, Star } from "lucide-react";
 
 type BestsellerTabKey = "audio-video" | "gamming" | "heahphone";
 type BadgeType = "sale" | "new" | "sold-out" | "hot";
@@ -292,7 +292,7 @@ export default function ElehausBestsellerProductsSection() {
                     aria-label="Quick view"
                     className="invisible my-[3px] flex h-[36px] w-[36px] -translate-y-[15px] cursor-pointer items-center justify-center rounded-full border border-[#eaebec] bg-[#f0f2f5] text-black opacity-0 transition-all duration-300 delay-150 hover:text-[#e73c17] group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
                   >
-                    <Search className="h-[15px] w-[15px]" strokeWidth={1.8} />
+                    <Eye className="h-[16px] w-[16px]" strokeWidth={1.8} />
                   </button>
                 </div>
 

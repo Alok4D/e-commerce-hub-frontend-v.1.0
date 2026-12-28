@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Heart, Search, Shuffle, Star } from "lucide-react";
+import { Eye, Heart, Shuffle, Star } from "lucide-react";
 
 /**
  * Exact `arrow-left` glyph extracted from Elehaus's
@@ -361,7 +361,7 @@ export default function ElehausDailyDealsSection() {
                           aria-label="Quick view"
                           className="flex h-[36px] w-[36px] -translate-y-2 cursor-pointer items-center justify-center rounded-full border border-[#eaebec] bg-[#f0f2f5] text-black opacity-0 transition-all duration-300 delay-150 hover:border-[#e73c17] hover:bg-[#e73c17] hover:text-white group-hover:translate-y-0 group-hover:opacity-100"
                         >
-                          <Search className="h-[15px] w-[15px]" strokeWidth={1.8} />
+                          <Eye className="h-[16px] w-[16px]" strokeWidth={1.8} />
                         </button>
                       </div>
 

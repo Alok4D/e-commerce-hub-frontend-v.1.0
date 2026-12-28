@@ -128,7 +128,7 @@ export default function ElehausProductCard({
           </svg>
         </button>
 
-        {/* 3rd Button: Quick View Magnifier (Slides down from -15px on card hover, 250ms stagger) */}
+        {/* 3rd Button: Quick View Eye (Slides down from -15px on card hover, 250ms stagger) */}
         <button
           type="button"
           onClick={() => setQuickViewOpen(true)}
@@ -143,17 +143,17 @@ export default function ElehausProductCard({
           className="invisible my-[3px] flex h-[40px] w-[40px] -translate-y-[15px] cursor-pointer items-center justify-center rounded-full border border-[#cbcbcb] bg-[#cbcbcb] text-[#515050] opacity-0 hover:border-[#e73c17] hover:bg-[#e73c17] hover:text-white group-hover/elehaus:visible group-hover/elehaus:translate-y-0 group-hover/elehaus:opacity-100"
         >
           <svg
-            width="16"
-            height="16"
+            width="17"
+            height="17"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="1.7"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
 
