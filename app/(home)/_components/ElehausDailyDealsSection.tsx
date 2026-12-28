@@ -2,14 +2,45 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Heart,
-  Search,
-  Shuffle,
-  Star,
-} from "lucide-react";
+import { Heart, Search, Shuffle, Star } from "lucide-react";
+
+/**
+ * Exact `arrow-left` glyph extracted from Elehaus's
+ * `assets/fonts/Simple-Line-Icons.svg?v=2.4.0` (.icon-arrow-left).
+ */
+function ElehausArrowLeftIcon({ className = "h-[16px] w-[16px]" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 1024 1024"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <g transform="translate(0, 960) scale(1, -1)">
+        <path d="M752.145 960c8.68457 0 17.5723 -3.43359 24.2373 -10.0986c13.3301 -13.3301 13.3301 -35.1436 0 -48.4736l-456.256 -456.458l449.591 -449.591c13.3301 -13.3301 13.3301 -35.1436 0 -48.4736c-13.3301 -13.33 -35.1426 -13.3301 -48.4727 0l-473.827 473.827 c-13.3301 13.3301 -13.3301 35.1436 0 48.4736l480.492 480.694c6.66504 6.66504 15.5518 10.0986 24.2363 10.0986z" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Exact `arrow-right` glyph extracted from Elehaus's
+ * `assets/fonts/Simple-Line-Icons.svg?v=2.4.0` (.icon-arrow-right).
+ */
+function ElehausArrowRightIcon({ className = "h-[16px] w-[16px]" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 1024 1024"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <g transform="translate(0, 960) scale(1, -1)">
+        <path d="M271.653 -63.1924c-8.68457 0 -17.5732 3.43262 -24.2383 10.0977c-13.3301 13.3301 -13.3301 35.1436 0 48.4736l456.256 456.458l-449.591 449.591c-13.3301 13.3301 -13.3301 35.1436 0 48.4736c13.3301 13.33 35.1436 13.3301 48.4736 0l473.827 -473.827 c13.3301 -13.3301 13.3301 -35.1426 0 -48.4727l-480.492 -480.694c-6.66504 -6.66504 -15.5518 -10.0986 -24.2363 -10.0986z" />
+      </g>
+    </svg>
+  );
+}
 
 /**
  * Exact `handbag` (U+E035) glyph extracted from Elehaus's
@@ -264,34 +295,34 @@ export default function ElehausDailyDealsSection() {
   return (
     <section
       aria-label="Daily Deals"
-      className="w-full bg-white pb-[80px] pt-[10px] font-work-sans text-[#3f3f3f] lg:pb-[95px] xl:pb-[110px]"
+      className="w-full bg-white py-[80px] font-work-sans text-[#3f3f3f] lg:py-[90px] xl:py-[110px]"
     >
       <div className="mx-auto max-w-[1780px] px-[15px]">
         <div className="grid grid-cols-1 gap-[36px] xl:grid-cols-12 xl:gap-[30px]">
           {/* ================= LEFT: Daily Deals! Slider (.daily-deals-style2) ================= */}
-          <div className="xl:col-span-4">
+          <div className="xl:col-span-5 2xl:col-span-4">
             <div className="rounded-[3px]">
-              {/* Red Header Bar with Chevron Arrows */}
-              <div className="relative z-10 flex items-center justify-between rounded-t-[3px] bg-[#e73c17] px-[24px] py-[16px]">
-                <h3 className="m-0 text-[20px] font-semibold leading-none text-white xl:text-[22px]">
+              {/* Red Header Bar (height ~52px: padding 18px 15px, line-height 1) */}
+              <div className="relative z-10 flex items-center justify-between rounded-t-[3px] bg-[#e73c17] px-[24px] py-[17px]">
+                <h3 className="m-0 text-[18px] font-medium leading-none text-white 2xl:text-[20px]">
                   Daily Deals!
                 </h3>
-                <div className="flex items-center gap-[8px]">
+                <div className="flex items-center gap-[7px]">
                   <button
                     type="button"
                     onClick={handlePrev}
                     aria-label="Previous daily deal"
-                    className="cursor-pointer text-white transition-colors duration-200 hover:text-white/70"
+                    className="cursor-pointer text-white transition-colors duration-300 hover:text-[#cccccc]"
                   >
-                    <ChevronLeft className="h-[19px] w-[19px]" strokeWidth={2} />
+                    <ElehausArrowLeftIcon className="h-[16px] w-[16px]" />
                   </button>
                   <button
                     type="button"
                     onClick={handleNext}
                     aria-label="Next daily deal"
-                    className="cursor-pointer text-white transition-colors duration-200 hover:text-white/70"
+                    className="cursor-pointer text-white transition-colors duration-300 hover:text-[#cccccc]"
                   >
-                    <ChevronRight className="h-[19px] w-[19px]" strokeWidth={2} />
+                    <ElehausArrowRightIcon className="h-[16px] w-[16px]" />
                   </button>
                 </div>
               </div>
@@ -334,33 +365,33 @@ export default function ElehausDailyDealsSection() {
                         </button>
                       </div>
 
-                      {/* Left Side: Countdown + Info */}
-                      <div className="w-full px-[20px] pb-[16px] pt-[30px] sm:flex-1 sm:py-[36px] sm:pl-[26px] sm:pr-[8px] xl:pl-[24px]">
-                        {/* Double-Ring Countdown (.countdown1) */}
-                        <div className="mb-[26px] flex items-center justify-center gap-[14px] sm:justify-start 2xl:gap-[18px]">
+                      {/* Left Side: Countdown + Info (exact Elehaus 251x313, padding 50px 0 50px 40px) */}
+                      <div className="w-full min-w-0 px-[20px] pb-[16px] pt-[30px] sm:flex-1 sm:py-[40px] sm:pl-[30px] sm:pr-0 2xl:py-[50px] 2xl:pl-[40px] 2xl:pr-0">
+                        {/* Double-Ring Countdown (.countdown1: outer 50x50, inner ::before 40x40) */}
+                        <div className="mb-[24px] flex items-center justify-center gap-[14px] sm:justify-start 2xl:gap-[18px]">
                           {countdownUnits.map((unit) => (
                             <div key={unit.label} className="text-center">
-                              <span className="relative mb-[8px] flex h-[48px] w-[48px] items-center justify-center rounded-full border-2 border-[#e73c17] text-[17px] font-medium text-black before:absolute before:inset-[3px] before:rounded-full before:border before:border-[#e2e2e2] before:content-[''] 2xl:h-[50px] 2xl:w-[50px] 2xl:text-[18px]">
+                              <span className="relative mb-[8px] flex h-[50px] w-[50px] items-center justify-center rounded-full border-2 border-[#e73c17] text-[18px] font-medium leading-none text-black before:absolute before:inset-[3px] before:h-[40px] before:w-[40px] before:rounded-full before:border before:border-[#e2e2e2] before:content-['']">
                                 {unit.value}
                               </span>
-                              <span className="block text-[12px] font-semibold uppercase leading-none text-black 2xl:text-[13px]">
+                              <span className="block text-[13px] font-semibold uppercase leading-none text-black 2xl:text-[14px]">
                                 {unit.label}
                               </span>
                             </div>
                           ))}
                         </div>
 
-                        <h5 className="mb-[10px] text-[15px] font-medium leading-[1.55] text-[#353535] 2xl:text-[16px]">
+                        <h5 className="mb-[7px] text-[16px] font-medium leading-[1.5625] text-[#353535]">
                           <Link
                             href={deal.href}
-                            className="transition-colors duration-200 hover:text-[#e73c17]"
+                            className="inline-block transition-colors duration-200 hover:text-[#e73c17]"
                           >
                             {deal.title}
                           </Link>
                         </h5>
 
-                        <div className="relative pr-[58px]">
-                          <div className="mb-[14px] font-poppins text-[18px] font-medium leading-none text-[#e73c17]">
+                        <div className="relative pr-[60px]">
+                          <div className="mb-[17px] font-poppins text-[18px] font-medium leading-none text-[#e73c17]">
                             {deal.price}
                           </div>
 
@@ -376,17 +407,17 @@ export default function ElehausDailyDealsSection() {
                         </div>
                       </div>
 
-                      {/* Right Side: Product Image */}
+                      {/* Right Side: Product Image (exact Elehaus 308x328, flush zero padding) */}
                       <Link
                         href={deal.href}
-                        className="flex w-[220px] shrink-0 items-center justify-center overflow-hidden p-[12px] sm:w-[210px] md:w-[260px] xl:w-[190px] 2xl:w-[250px]"
+                        className="flex w-[260px] shrink-0 items-center justify-center overflow-hidden p-0 sm:w-[250px] md:w-[308px] xl:w-[220px] 2xl:h-[328px] 2xl:w-[308px]"
                       >
                         <img
                           src={deal.image}
                           alt={deal.title}
                           width={308}
                           height={328}
-                          className="h-auto w-full object-contain transition-transform duration-500 ease-in-out group-hover:scale-[1.03]"
+                          className="h-auto w-full object-contain transition-transform duration-500 ease-in-out group-hover:scale-[1.03] 2xl:h-[328px] 2xl:w-[308px]"
                         />
                       </Link>
                     </div>
@@ -397,7 +428,7 @@ export default function ElehausDailyDealsSection() {
           </div>
 
           {/* ================= RIGHT: Tabbed 3x2 Product List (.product-tab3-content) ================= */}
-          <div className="xl:col-span-8">
+          <div className="xl:col-span-7 2xl:col-span-8">
             <div className="product-tab3-content">
               {/* Grey Rounded Tab Header Bar */}
               <ul

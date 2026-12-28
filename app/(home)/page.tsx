@@ -1,7 +1,8 @@
 import TopHeader from "./_components/TopHeader";
 import MainHeader from "./_components/MainHeader";
 import HomeStorefrontClient from "./_components/HomeStorefrontClient";
-import Footer from "./_components/Footer";
+// import Footer from "./_components/Footer";
+import ElehausFooter from "./_components/ElehausFooter";
 import type { StorefrontHomePayload } from "@/lib/feature/catalog/catalogApi";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,8 @@ export default async function Page() {
       <MainHeader />
       <HomeStorefrontClient initialData={initialData} />
 
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }

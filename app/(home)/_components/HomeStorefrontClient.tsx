@@ -12,14 +12,15 @@ import DigicCategoriesSection from "./DigicCategoriesSection";
 import ElehausNewTopSalesSection from "./ElehausNewTopSalesSection";
 import ElehausPromoBannersSection from "./ElehausPromoBannersSection";
 import ElehausDailyDealsSection from "./ElehausDailyDealsSection";
-import DigicDealsSection from "./DigicDealsSection";
+// import DigicDealsSection from "./DigicDealsSection";
 // import DigicDualBanners from "./DigicDualBanners";
 import DigicTabProductsSection from "./DigicTabProductsSection";
 import DigicSuperValueBanner from "./DigicSuperValueBanner";
 import DigicCategoryShowcase from "./DigicCategoryShowcase";
 import DigicTvHomeTheaterSection from "./DigicTvHomeTheaterSection";
 import HotAccessoriesSection from "./HotAccessoriesSection";
-import BrandCarousel from "./sections/BrandCarousel";
+// import BrandCarousel from "./sections/BrandCarousel";
+import ElehausBrandLogosSection from "./ElehausBrandLogosSection";
 import { HomeSkeletonBody } from "./HomeSkeleton";
 import { laptopProducts, mobileProducts } from "./digic-deals/digicDealsData";
 
@@ -59,9 +60,9 @@ export default function HomeStorefrontClient({
       )}
       <DigicCategoriesSection categories={data?.categories} />
       <ElehausNewTopSalesSection sections={data?.sections} />
-      <DigicDealsSection products={data?.sections?.deals} />
-      <ElehausPromoBannersSection />
+      {/* <DigicDealsSection products={data?.sections?.deals} /> */}
       <ElehausDailyDealsSection />
+      <ElehausPromoBannersSection />
       {/* <DigicDualBanners banners={data?.banners} /> */}
       <DigicTabProductsSection
         latest={data?.sections?.latest}
@@ -94,7 +95,8 @@ export default function HomeStorefrontClient({
         qledBanner={qledBanner}
       />
       <HotAccessoriesSection products={data?.sections?.hotAccessories} />
-      <BrandCarousel brands={data?.brands} />
+      {/* <BrandCarousel brands={data?.brands} /> */}
+      <ElehausBrandLogosSection />
       {heroVariant === "both" && <HeroHome6Section banners={data?.banners} />}
     </StorefrontVariantProvider>
   );

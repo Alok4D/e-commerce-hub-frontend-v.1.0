@@ -1,6 +1,7 @@
 import TopHeader from "./_components/TopHeader";
 import MainHeader from "./_components/MainHeader";
-import Footer from "./_components/Footer";
+// import Footer from "./_components/Footer";
+import ElehausFooter from "./_components/ElehausFooter";
 import { HomeSkeletonBody } from "./_components/HomeSkeleton";
 
 export default function HomeLoading() {
@@ -9,7 +10,8 @@ export default function HomeLoading() {
       <TopHeader />
       <MainHeader />
       <HomeSkeletonBody />
-      <Footer />
+      {/* <Footer /> */}
+      <ElehausFooter />
     </div>
   );
 }
